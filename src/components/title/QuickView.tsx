@@ -128,12 +128,18 @@ export function QuickView() {
 
   return (
     <div
-      className={`quick-view-overlay fixed inset-0 bg-[rgba(10,10,10,0.55)] ${visible ? "open" : ""}`}
+      className={`fixed inset-0 z-[100] bg-[rgba(10,10,10,0.55)] transition-opacity duration-300 ${
+        visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+      }`}
       role="presentation"
       onMouseDown={closeView}
     >
       <aside
-        className={`quick-view-drawer fixed inset-y-0 right-0 z-[101] flex w-[min(520px,100vw)] flex-col overflow-hidden bg-offscript-surface ${visible ? "open" : ""}`}
+        className={`fixed inset-y-0 right-0 z-[101] flex w-[min(520px,100vw)] flex-col overflow-hidden bg-offscript-surface max-[820px]:inset-x-3 max-[820px]:bottom-0 max-[820px]:top-auto max-[820px]:h-auto max-[820px]:max-h-[min(72dvh,620px)] max-[820px]:w-auto max-[820px]:rounded-t-[10px] ${
+          visible
+            ? "visible translate-x-0 max-[820px]:translate-y-0 [transition:transform_.4s_cubic-bezier(0.2,0.7,0.2,1)]"
+            : "invisible translate-x-full max-[820px]:translate-x-0 max-[820px]:translate-y-full [transition:transform_.4s_cubic-bezier(0.2,0.7,0.2,1),visibility_0s_.4s]"
+        }`}
         role="dialog"
         aria-modal="true"
         aria-label="Quick view"
@@ -161,7 +167,7 @@ export function QuickView() {
             </button>
           </div>
         </header>
-        <div className="quick-view-content min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="grid gap-[22px] px-[clamp(20px,4vw,36px)] pb-14 pt-7">
             <div className="grid min-w-0 grid-cols-[84px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-[18px]">
               <div className="w-[84px] sm:w-[120px]">

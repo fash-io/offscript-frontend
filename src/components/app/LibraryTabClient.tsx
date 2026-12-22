@@ -20,6 +20,8 @@ const tabs = [
 type LibraryTab = (typeof tabs)[number][0];
 type LibraryFilter = "all" | "movies" | "tv";
 type LibrarySort = "added" | "alpha" | "year";
+const menuItemClass =
+  "px-3 py-2.5 text-left text-sm text-offscript-muted hover:bg-[#333] hover:text-offscript-text";
 
 export default function LibraryTabClient({ tab: requestedTab }: { tab: string }) {
   const router = useRouter();
@@ -99,21 +101,26 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
 
   return (
     <main className="min-h-screen">
-      <div className="app-library-content">
+      <div className="mx-auto max-w-[1084px]">
         <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
           Library<span className="text-offscript-lime">.</span>
         </DisplayText>
         <p className="why mt-1.5">Your personal entertainment space. Private by default.</p>
-        <nav className="app-page-tabs" aria-label="Library sections">
+        <nav className="my-[26px] mb-[22px] flex gap-[clamp(18px,3.4vw,40px)] overflow-x-auto [scrollbar-width:none]" aria-label="Library sections">
           {tabs.map(([key, label]) => (
-            <Link aria-current={tab === key ? "page" : undefined} href={`/library/${key}`} key={key}>
+            <Link
+              className="flex-none whitespace-nowrap border-b-[3px] border-transparent py-2 font-display text-[clamp(26px,4.2vw,46px)] font-black uppercase leading-none tracking-[.01em] text-offscript-muted no-underline [font-stretch:62%] [aria-current=page]:border-offscript-lime [aria-current=page]:text-offscript-text"
+              aria-current={tab === key ? "page" : undefined}
+              href={`/library/${key}`}
+              key={key}
+            >
               {label} <span className="mono ml-1 text-[12px]">{counts[key]}</span>
             </Link>
           ))}
         </nav>
 
         {tab !== "collections" && all.length > 0 && (
-          <div className="app-library-controls">
+          <div className="mb-[26px] flex flex-wrap items-center justify-between gap-3.5">
             <div className="flex gap-2 overflow-x-auto">
               {([["all", "All"], ["movies", "Movies"], ["tv", "TV Shows"]] as const).map(([key, label]) => (
                 <button
@@ -158,14 +165,14 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
             <EmptyLibraryState tab={tab} copy={emptyCopy[tab]} />
           )
         ) : filtered.length ? (
-          <div className="app-library-grid">
+          <div className="grid grid-flow-dense grid-cols-6 items-end gap-x-5 gap-y-[30px] max-[900px]:grid-cols-2 max-[420px]:gap-x-3 max-[420px]:gap-y-6">
             {filtered.map((title) => {
               const slug = slugify(title.name);
               const isWide = title.shape === "l";
               const target = title.kind === "Series" ? `/series/${slug}` : `/film/${slug}`;
               return (
-                <article className="app-library-card" data-wide={isWide} key={slug}>
-                  <Link className="app-library-artwork" href={target} aria-label={`Open ${title.name}`}>
+                <article className={`relative grid min-w-0 content-end gap-[3px] ${isWide ? "col-span-2" : ""}`} key={slug}>
+                  <Link className="mb-1.5 block" href={target} aria-label={`Open ${title.name}`}>
                     <Artwork title={title} variant={title.shape} />
                   </Link>
                   <strong className="text-[15px] leading-[1.3]">{title.name}</strong>
@@ -178,14 +185,14 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
                       Manage
                     </button>
                     {openMenu === slug && (
-                      <div className="app-library-menu" role="menu">
-                        <Link className="px-3 py-2.5 text-sm text-offscript-muted no-underline hover:bg-[#333]" href={target} role="menuitem" onClick={() => setOpenMenu(null)}>Open title</Link>
-                        {tab === "watchlist" && <button type="button" role="menuitem" onClick={() => moveTitle(slug, "watching")}>Mark as Currently Watching</button>}
-                        {tab === "watching" && <button type="button" role="menuitem" onClick={() => moveTitle(slug, "watched")}>Mark as Watched</button>}
-                        {tab === "watched" && <button type="button" role="menuitem" onClick={() => moveTitle(slug, "watching")}>Move to Currently Watching</button>}
-                        {tab !== "watchlist" && <button type="button" role="menuitem" onClick={() => moveTitle(slug, "watchlist")}>Move to Watchlist</button>}
-                        {tab === "watchlist" && <button type="button" role="menuitem" onClick={() => moveTitle(slug, "watched")}>Mark as Watched</button>}
-                        <button type="button" role="menuitem" onClick={() => moveTitle(slug, "remove")}>Remove</button>
+                      <div className="absolute left-0 top-full z-[8] flex min-w-[220px] flex-col border border-[#333] bg-offscript-surface" role="menu">
+                        <Link className={`${menuItemClass} no-underline`} href={target} role="menuitem" onClick={() => setOpenMenu(null)}>Open title</Link>
+                        {tab === "watchlist" && <button className={menuItemClass} type="button" role="menuitem" onClick={() => moveTitle(slug, "watching")}>Mark as Currently Watching</button>}
+                        {tab === "watching" && <button className={menuItemClass} type="button" role="menuitem" onClick={() => moveTitle(slug, "watched")}>Mark as Watched</button>}
+                        {tab === "watched" && <button className={menuItemClass} type="button" role="menuitem" onClick={() => moveTitle(slug, "watching")}>Move to Currently Watching</button>}
+                        {tab !== "watchlist" && <button className={menuItemClass} type="button" role="menuitem" onClick={() => moveTitle(slug, "watchlist")}>Move to Watchlist</button>}
+                        {tab === "watchlist" && <button className={menuItemClass} type="button" role="menuitem" onClick={() => moveTitle(slug, "watched")}>Mark as Watched</button>}
+                        <button className={menuItemClass} type="button" role="menuitem" onClick={() => moveTitle(slug, "remove")}>Remove</button>
                       </div>
                     )}
                   </div>
@@ -194,9 +201,9 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
             })}
           </div>
         ) : all.length > 0 ? (
-          <div className="app-empty-state">
+          <div className="max-w-[560px] py-[clamp(28px,6vw,72px)]">
             <p className="mono text-offscript-lime">No results</p>
-            <h2 className="font-display font-black uppercase">Nothing matches that filter.</h2>
+            <h2 className="mb-3 mt-[10px] text-[clamp(30px,5vw,56px)] font-display font-black uppercase">Nothing matches that filter.</h2>
             <button className="rounded-[3px] border border-[#f4f0e8] px-4 py-[7px] text-[13px]" type="button" onClick={() => setFilter("all")}>Show everything</button>
           </div>
         ) : (
@@ -217,10 +224,10 @@ function EmptyLibraryState({
   onOpenWatchlist?: () => void;
 }) {
   return (
-    <div className="app-empty-state">
+    <div className="max-w-[560px] py-[clamp(28px,6vw,72px)]">
       <p className="mono text-offscript-lime">{tab === "collections" ? "Collections" : tabs.find(([key]) => key === tab)?.[1]}</p>
-      <h2 className="font-display font-black uppercase">{copy.title}</h2>
-      <p>{copy.description}</p>
+      <h2 className="mb-3 mt-[10px] text-[clamp(30px,5vw,56px)] font-display font-black uppercase">{copy.title}</h2>
+      <p className="mb-[18px] text-offscript-muted">{copy.description}</p>
       <Link className="inline-block rounded-[3px] border border-[#f4f0e8] px-4 py-[7px] text-[13px] no-underline" href={copy.href} onClick={onOpenWatchlist}>
         {copy.action}
       </Link>

@@ -35,12 +35,12 @@ export default function EditProfilePage() {
 
   return (
     <main className="min-h-screen">
-      <div className="app-edit-page">
+      <div className="mx-auto max-w-[1084px]">
         <Link className="mono border-b border-offscript-lime pb-1 text-offscript-text no-underline" href="/profile">← Profile</Link>
         <DisplayText as="h1" className="mt-5 text-[clamp(56px,11vw,120px)]">Edit profile<span className="text-offscript-lime">.</span></DisplayText>
-        <div className="app-edit-grid">
+        <div className="mt-[26px] grid grid-cols-[minmax(0,1fr)_340px] gap-[clamp(24px,5vw,64px)] max-[900px]:grid-cols-1">
           <form className="grid content-start gap-4" onSubmit={save} noValidate>
-            <div className="app-ob-avatar">
+            <div className="my-[18px] flex items-center gap-4">
               <Avatar hue={hue} size="large" />
               <div>
                 <button className="rounded-[3px] border border-offscript-text px-4 py-[7px] text-[13px]" type="button" onClick={() => setHue((current) => (current + 80) % 360)}>Change photo</button>
@@ -71,9 +71,9 @@ export default function EditProfilePage() {
             </div>
           </form>
 
-          <aside className="app-profile-preview">
+          <aside className="sticky top-[90px] self-start border-t border-[#333] pt-3.5 max-[900px]:static max-[900px]:order-first">
             <p className="mono text-offscript-lime">How people see you</p>
-            <div className="app-profile-preview-card">
+            <div className="mt-3 grid grid-cols-[auto_1fr] items-center gap-3.5">
               <Avatar hue={hue} size="large" />
               <div>
                 <strong className="text-[22px]">{displayName || "Your name"}</strong>

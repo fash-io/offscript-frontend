@@ -94,7 +94,7 @@ export function AuthCredentialsForm({
         </p>
       )}
 
-      <div className="app-auth-divider flex items-center gap-3">
+      <div className="my-0.5 flex items-center gap-3 font-mono text-[11px] font-medium text-offscript-muted before:h-px before:flex-1 before:bg-[#333] before:content-[''] after:h-px after:flex-1 after:bg-[#333] after:content-['']">
         <span>OR</span>
       </div>
 

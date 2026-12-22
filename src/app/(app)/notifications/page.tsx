@@ -80,9 +80,10 @@ export default function NotificationsPage() {
             Mark all as read
           </button>
         </div>
-        <nav className="app-page-tabs" role="tablist" aria-label="Notification categories">
+        <nav className="my-[26px] mb-[22px] flex gap-[clamp(18px,3.4vw,40px)] overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Notification categories">
           {tabs.map((item) => (
             <button
+              className="flex-none whitespace-nowrap border-b-[3px] border-transparent py-2 font-display text-[clamp(26px,4.2vw,46px)] font-black uppercase leading-none tracking-[.01em] text-offscript-muted [font-stretch:62%] aria-selected:border-offscript-lime aria-selected:text-offscript-text"
               aria-selected={tab === item.key}
               key={item.key}
               role="tab"
@@ -93,13 +94,12 @@ export default function NotificationsPage() {
             </button>
           ))}
         </nav>
-        <div className="app-page-tabs-selected" aria-hidden="true" />
         {groups.length ? groups.map(({ group, items }) => (
           <section key={group}>
             <p className="mono mt-[26px] mb-1 text-offscript-lime">{group}</p>
             {items.map((item) => (
               <button
-                className="app-notification-row"
+                className="flex w-full items-center gap-3.5 border-t border-[#333] py-3.5 text-left"
                 data-unread={item.unread}
                 key={item.id}
                 type="button"
@@ -110,21 +110,21 @@ export default function NotificationsPage() {
                 ) : (
                   <InitialAvatar hue={avatarHues[item.username ?? ""] ?? 200} initials={(item.username ?? "?").slice(0, 1).toUpperCase()} large />
                 )}
-                <span className="app-notification-copy grid gap-0.5">
+                <span className={`grid min-w-0 flex-1 gap-0.5 leading-[1.4] [&_strong]:font-semibold [&_strong]:text-offscript-text ${item.unread ? "text-offscript-text" : "text-offscript-muted"}`}>
                   <span>{item.message}</span>
                   <span className="mono">{item.age}</span>
                 </span>
-                {item.unread && <span className="app-unread-dot" aria-label="Unread" />}
+                {item.unread && <span className="size-2 shrink-0 rounded-full bg-offscript-lime" aria-label="Unread" />}
               </button>
             ))}
           </section>
         )) : (
-          <div className="app-empty-state">
+          <div className="max-w-[560px] py-[clamp(28px,6vw,72px)]">
             <p className="mono text-offscript-lime">Notifications</p>
-            <DisplayText as="h2" className="text-[clamp(30px,5vw,56px)]">
+            <DisplayText as="h2" className="mt-2.5 mb-3 text-[clamp(30px,5vw,56px)]">
               {notifications.length === 0 || tab === "all" ? "All quiet." : "Nothing here."}
             </DisplayText>
-            <p>
+            <p className="mb-[18px] text-offscript-muted">
               {notifications.length === 0 || tab === "all"
                 ? "Replies, mentions, new followers and OFFSCRIPT news will show up here. Join a conversation to get things moving."
                 : "Nothing in this tab yet."}

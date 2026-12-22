@@ -56,7 +56,7 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
   if (step === 5) {
     return (
       <main className="min-h-screen">
-        <div className="app-ob">
+        <div className="mx-auto max-w-[640px] px-5 pb-20 pt-[clamp(24px,5vw,56px)]">
           <p className="mono text-offscript-lime">All set</p>
           <DisplayText as="h1" className="mt-4 text-[clamp(40px,5vw,60px)]">
             You&apos;re in.
@@ -90,14 +90,14 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
 
   return (
     <main className="min-h-screen">
-      <div className="app-ob">
-        <header className="app-ob-header">
+      <div className="mx-auto max-w-[640px] px-5 pb-20 pt-[clamp(24px,5vw,56px)]">
+        <header className="mb-7 flex items-center gap-4">
           <Link className="shrink-0 font-display text-xl font-black uppercase no-underline [font-stretch:80%]" href="/home">
             OFFSCRIPT<i className="text-offscript-lime">.</i>
           </Link>
-          <div className="app-ob-progress" aria-label={`Step ${step} of 4`}>
+          <div className="flex flex-1 gap-1.5" aria-label={`Step ${step} of 4`}>
             {[1, 2, 3, 4].map((item) => (
-              <span key={item} data-active={item <= step} />
+              <span className="h-[3px] flex-1 bg-[#333] data-[active=true]:bg-offscript-lime" key={item} data-active={item <= step} />
             ))}
           </div>
           <span className="mono">0{step} / 04</span>
@@ -112,7 +112,7 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
             <p className="mt-3 text-sm text-offscript-muted">
               Your display name can be anything. Your username is unique to you.
             </p>
-            <div className="app-ob-avatar">
+            <div className="my-[18px] flex items-center gap-4">
               <button
                 className="grid size-24 shrink-0 place-items-center rounded-full text-[30px] font-semibold text-[#171717]"
                 style={{ background: `linear-gradient(135deg,hsl(${avatarHue} 80% 62%),hsl(${avatarHue + 50} 60% 45%))` }}
@@ -152,10 +152,10 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
             <p className="mt-3 text-sm text-offscript-muted">
               Help OFFSCRIPT understand the kind of entertainment you enjoy. Pick as many as you like.
             </p>
-            <div className="app-genre-grid mt-6">
+            <div className="mt-6 grid grid-cols-3 gap-2.5 max-[900px]:grid-cols-2">
               {genres.map(([genre, hue]) => (
                 <button
-                  className="app-genre-tile"
+                  className="flex aspect-[3/2] min-w-0 items-end bg-[hsl(var(--genre-hue)_35%_16%)] p-3.5 text-left font-display text-[clamp(22px,3.4vw,30px)] font-black uppercase leading-none [font-stretch:62%] [overflow-wrap:anywhere] aria-pressed:bg-offscript-lime aria-pressed:text-offscript-background max-[900px]:text-[clamp(18px,5.2vw,26px)]"
                   style={{ "--genre-hue": hue } as React.CSSProperties}
                   key={genre}
                   type="button"
@@ -187,14 +187,14 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
           <>
             <DisplayText as="h1" className="max-w-[14ch] text-[clamp(40px,5vw,60px)]">Good taste finds good company.</DisplayText>
             <p className="mt-3 text-sm text-offscript-muted">A few members worth knowing. Follow none, some or all.</p>
-            <div className="app-onboarding-members mt-5">
+            <div className="mt-5 grid grid-cols-2 gap-x-7 gap-y-0 max-[900px]:grid-cols-1">
               {suggestions.map(([personUsername, reason]) => {
                 const person = communityPeople.find((item) => item.username === personUsername);
                 if (!person) return null;
                 const isFollowing = followed.includes(personUsername);
                 return (
-                  <article className="app-onboarding-member" key={personUsername}>
-                    <Link className="app-onboarding-member-profile no-underline" href={`/members/${personUsername}`}>
+                  <article className="grid content-start gap-1.5 border-t border-[#333] py-3.5" key={personUsername}>
+                  <Link className="flex items-center gap-3 no-underline" href={`/members/${personUsername}`}>
                       <Avatar hue={person.hue} size="small" />
                       <span>
                         <strong className="block">{person.name}</strong>
@@ -218,7 +218,7 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
             <p className="mt-3 max-w-[56ch] text-sm text-offscript-muted">
               My Best is the five films or shows that best represent your taste. It sits on your profile and helps people understand you.
             </p>
-            <div className="app-mybest-preview relative mt-5 h-[300px] overflow-hidden" style={{ "--h": 30 } as React.CSSProperties}>
+            <div className="relative mt-5 h-[300px] overflow-hidden" style={{ "--h": 30 } as React.CSSProperties}>
               {exampleBest.map((name, index) => {
                 const title = titles.find((item) => item.name === name);
                 const [x, y, width, rotation] = bannerSlots[index];
@@ -237,7 +237,7 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
           </>
         )}
 
-        <footer className="app-onboarding-footer">
+        <footer className="mt-[34px] flex items-center justify-between gap-3.5 border-t border-[#333] pt-4">
           <button className="text-sm text-offscript-muted underline underline-offset-4 disabled:opacity-40" type="button" disabled={step === 1} onClick={() => router.push(`/onboarding/${step - 1}`)}>
             Back
           </button>

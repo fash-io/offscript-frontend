@@ -65,11 +65,11 @@ export function MemberProfile({
     );
 
   const bannerPositions = [
-    { desktop: ["47%", "8%", "160px", "-3deg"], mobile: ["8%", "4%", "42%", "0"] },
-    { desktop: ["62%", "46%", "128px", "2deg"], mobile: ["52%", "12%", "32%", "0"] },
-    { desktop: ["70%", "5%", "180px", "1deg"], mobile: ["30%", "26%", "38%", "0"] },
-    { desktop: ["85%", "30%", "112px", "-2deg"], mobile: ["72%", "22%", "24%", "0"] },
-    { desktop: ["50%", "60%", "104px", "3deg"], mobile: ["4%", "24%", "26%", "0"] },
+    { desktop: ["47%", "8%", "160px", "-3deg"], mobile: ["8%", "4%", "42%"] },
+    { desktop: ["62%", "46%", "128px", "2deg"], mobile: ["52%", "12%", "32%"] },
+    { desktop: ["70%", "5%", "180px", "1deg"], mobile: ["30%", "26%", "38%"] },
+    { desktop: ["85%", "30%", "112px", "-2deg"], mobile: ["72%", "22%", "24%"] },
+    { desktop: ["50%", "60%", "104px", "3deg"], mobile: ["4%", "24%", "26%"] },
   ];
 
   return (
@@ -86,7 +86,7 @@ export function MemberProfile({
         {bestPosters.map((title, index) => (
           <Link
             aria-label={`Open ${title.name}`}
-            className="member-banner-poster absolute w-[var(--poster-width)] rotate-[var(--poster-rotation)] shadow-[0_18px_40px_rgba(0,0,0,.35)]"
+            className="absolute left-[var(--desktop-left)] top-[var(--desktop-top)] w-[var(--poster-width)] rotate-[var(--poster-rotation)] shadow-[0_18px_40px_rgba(0,0,0,.35)] max-[820px]:left-[var(--mobile-left)] max-[820px]:top-[var(--mobile-top)] max-[820px]:w-[var(--mobile-poster-width)] max-[820px]:rotate-0"
             href={
               title.kind === "Series"
                 ? `/series/${slugify(title.name)}`
@@ -95,10 +95,13 @@ export function MemberProfile({
             key={title.name}
             style={
               {
-                left: bannerPositions[index]?.desktop[0],
-                top: bannerPositions[index]?.desktop[1],
+                "--desktop-left": bannerPositions[index]?.desktop[0],
+                "--desktop-top": bannerPositions[index]?.desktop[1],
+                "--mobile-left": bannerPositions[index]?.mobile[0],
+                "--mobile-top": bannerPositions[index]?.mobile[1],
                 "--poster-width": bannerPositions[index]?.desktop[2],
                 "--poster-rotation": bannerPositions[index]?.desktop[3],
+                "--mobile-poster-width": bannerPositions[index]?.mobile[2],
               } as React.CSSProperties
             }
           >

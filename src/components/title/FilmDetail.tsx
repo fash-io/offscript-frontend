@@ -402,8 +402,13 @@ function RelatedTitles({ title, items }: { title: string; items: Title[] }) {
       </div>
       <div
         aria-live="polite"
-        className="my-6 flex flex-wrap items-start gap-x-3.5 gap-y-[18px] related-films-page"
-        data-direction={direction ?? undefined}
+        className={`my-6 flex flex-wrap items-start gap-x-3.5 gap-y-[18px] motion-reduce:animate-none ${
+          direction === "next"
+            ? "animate-related-films-next"
+            : direction === "previous"
+              ? "animate-related-films-previous"
+              : ""
+        }`}
         key={page}
       >
         {visibleItems.map((item) => (
