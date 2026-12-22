@@ -21,9 +21,10 @@ export function ApplicationNavigation() {
   const [searchText, setSearchText] = useState("");
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const { openQuickView } = useQuickView();
+  const homeHref = loggedIn ? routes.appHome : routes.home;
 
   const desktopItems: NavItem[] = [
-    { label: "Home", href: routes.appHome },
+    { label: "Home", href: homeHref },
     { label: "Conversations", href: routes.conversations },
     { label: "People", href: routes.people },
     { label: "Explore", href: routes.discovery },
@@ -31,14 +32,14 @@ export function ApplicationNavigation() {
   ];
   const mobileItems: NavItem[] = loggedIn
     ? [
-        { label: "Home", href: routes.appHome },
+        { label: "Home", href: homeHref },
         { label: "Conversations", href: routes.conversations, mobileLabel: "Talk" },
         { label: "People", href: routes.people },
         { label: "Library", href: routes.library },
         { label: "Profile", href: routes.profile, mobileLabel: "You" },
       ]
     : [
-        { label: "Home", href: routes.appHome },
+        { label: "Home", href: homeHref },
         { label: "Conversations", href: routes.conversations, mobileLabel: "Talk" },
         { label: "People", href: routes.people },
         { label: "Explore", href: routes.discovery },
@@ -46,7 +47,7 @@ export function ApplicationNavigation() {
       ];
 
   const isActive = (href: string) =>
-    href === routes.appHome
+    href === routes.home || href === routes.appHome
       ? pathname === "/" || pathname === routes.appHome
       : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -58,7 +59,7 @@ export function ApplicationNavigation() {
         <div className="flex h-full items-center gap-[clamp(14px,2.4vw,30px)]">
           <Link
             className="shrink-0 font-display text-xl font-black uppercase leading-none tracking-[.02em] text-inherit no-underline [font-stretch:80%]"
-            href={routes.appHome}
+            href={homeHref}
           >
             OFFSCRIPT<i className="text-offscript-lime">.</i>
           </Link>
