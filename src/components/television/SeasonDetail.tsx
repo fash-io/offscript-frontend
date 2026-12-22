@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSeriesProgress } from "@/components/providers/SeriesProgressProvider";
-import { EpisodeList } from "@/components/television/SeriesDetail";
+import { EpisodeList } from "@/components/television/SeriesSeasonBrowser";
 import { SeriesConversations } from "@/components/television/SeriesConversations";
 import { SeriesHero } from "@/components/television/SeriesHero";
 import { SeriesPageBar } from "@/components/television/SeriesPageBar";
