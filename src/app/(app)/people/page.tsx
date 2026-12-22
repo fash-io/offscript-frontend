@@ -66,7 +66,7 @@ export default function PeoplePage() {
   const forYouMembers = communityPeople.slice(0, 3);
 
   return (
-    <PageShell className="pt-[calc(92px+env(safe-area-inset-top,0px))]">
+    <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
       <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
         People<span className="text-offscript-lime">.</span>
       </DisplayText>

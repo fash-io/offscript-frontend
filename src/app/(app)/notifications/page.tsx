@@ -80,7 +80,7 @@ export default function NotificationsPage() {
             Mark all as read
           </button>
         </div>
-        <nav className="v9-page-tabs" role="tablist" aria-label="Notification categories">
+        <nav className="app-page-tabs" role="tablist" aria-label="Notification categories">
           {tabs.map((item) => (
             <button
               aria-selected={tab === item.key}
@@ -93,13 +93,13 @@ export default function NotificationsPage() {
             </button>
           ))}
         </nav>
-        <div className="v9-page-tabs-selected" aria-hidden="true" />
+        <div className="app-page-tabs-selected" aria-hidden="true" />
         {groups.length ? groups.map(({ group, items }) => (
           <section key={group}>
             <p className="mono mt-[26px] mb-1 text-offscript-lime">{group}</p>
             {items.map((item) => (
               <button
-                className="v9-notification-row"
+                className="app-notification-row"
                 data-unread={item.unread}
                 key={item.id}
                 type="button"
@@ -110,16 +110,16 @@ export default function NotificationsPage() {
                 ) : (
                   <InitialAvatar hue={avatarHues[item.username ?? ""] ?? 200} initials={(item.username ?? "?").slice(0, 1).toUpperCase()} large />
                 )}
-                <span className="v9-notification-copy grid gap-0.5">
+                <span className="app-notification-copy grid gap-0.5">
                   <span>{item.message}</span>
                   <span className="mono">{item.age}</span>
                 </span>
-                {item.unread && <span className="v9-unread-dot" aria-label="Unread" />}
+                {item.unread && <span className="app-unread-dot" aria-label="Unread" />}
               </button>
             ))}
           </section>
         )) : (
-          <div className="v9-empty-state">
+          <div className="app-empty-state">
             <p className="mono text-offscript-lime">Notifications</p>
             <DisplayText as="h2" className="text-[clamp(30px,5vw,56px)]">
               {notifications.length === 0 || tab === "all" ? "All quiet." : "Nothing here."}

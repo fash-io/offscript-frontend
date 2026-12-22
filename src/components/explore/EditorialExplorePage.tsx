@@ -106,7 +106,7 @@ export function EditorialExplorePage() {
 
   return (
     <main className="min-h-screen pb-[120px]">
-      <section className="px-[clamp(16px,4vw,48px)] pb-[clamp(16px,2.5vw,28px)] pt-[clamp(28px,8vw,70px)]">
+      <section className="px-page-gutter pb-[clamp(16px,2.5vw,28px)] pt-[clamp(28px,8vw,70px)]">
         <p className="mono mt-3 mb-3">OFFSCRIPT / DISCOVER</p>
         <DisplayText
           as="h1"
@@ -142,7 +142,7 @@ export function EditorialExplorePage() {
 
       {activeCategory === "all" ? (
         <>
-      <section className="relative grid grid-cols-12 items-end gap-x-6 px-[clamp(16px,4vw,48px)] pb-[clamp(48px,7vw,100px)] pt-[clamp(20px,3vw,36px)] max-[820px]:block">
+      <section className="relative grid grid-cols-12 items-end gap-x-6 px-page-gutter pb-[clamp(48px,7vw,100px)] pt-[clamp(20px,3vw,36px)] max-[820px]:block">
         <div className="relative col-[1/8] row-start-1 min-h-[clamp(320px,46vw,620px)] max-[820px]:min-h-[72vw]">
           {spotlightTitles.map((title, index) => {
             const position =
@@ -247,7 +247,7 @@ export function EditorialExplorePage() {
         </div>
       </section>
 
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <div className="mb-6">
           <p className="mono text-offscript-lime">Trending right now</p>
           <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
@@ -312,7 +312,7 @@ export function EditorialExplorePage() {
         <ConversationFeed />
       </section>
 
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <div className="mb-6">
           <p className="mono text-offscript-lime">Find your next watch</p>
           <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
@@ -361,7 +361,7 @@ export function EditorialExplorePage() {
         <ExploreBrowseBy />
       </section>
 
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <div className="mb-6">
           <p className="mono text-offscript-lime">Conversations worth having</p>
           <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
@@ -377,7 +377,7 @@ export function EditorialExplorePage() {
         </Link>
       </section>
 
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <div className="mb-6">
           <p className="mono text-offscript-lime">Collections worth exploring</p>
           <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
@@ -398,7 +398,7 @@ export function EditorialExplorePage() {
         </div>
       </section>
 
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <div className="mb-6">
           <p className="mono text-offscript-lime">People worth knowing</p>
           <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
@@ -485,7 +485,7 @@ export function EditorialExplorePage() {
         </div>
       </section>
 
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <div className="mb-6">
           <p className="mono text-offscript-lime">Under the Radar</p>
           <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
@@ -621,7 +621,7 @@ function ExploreQuickBrowse({ category }: { category: QuickBrowseCategory }) {
       .slice(0, 10);
 
     return (
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <QuickBrowseHeader category={category} heading="A focused selection" />
         <div className="flex flex-wrap items-start gap-x-[clamp(14px,3vw,40px)] gap-y-7">
           {previewTitles.map((title, index) => (
@@ -645,7 +645,7 @@ function ExploreQuickBrowse({ category }: { category: QuickBrowseCategory }) {
 
   if (category === "conversations") {
     return (
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <QuickBrowseHeader
           category={category}
           heading="Conversations worth having"
@@ -661,7 +661,7 @@ function ExploreQuickBrowse({ category }: { category: QuickBrowseCategory }) {
 
   if (category === "collections") {
     return (
-      <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+      <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
         <QuickBrowseHeader
           category={category}
           heading="Collections worth exploring"
@@ -679,7 +679,7 @@ function ExploreQuickBrowse({ category }: { category: QuickBrowseCategory }) {
   }
 
   return (
-    <section className="px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,100px)]">
+    <section className="px-page-gutter py-[clamp(48px,7vw,100px)]">
       <QuickBrowseHeader category={category} heading="People worth knowing" />
       <p className="mono mb-3 text-offscript-lime">
         The people behind the stories

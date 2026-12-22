@@ -97,7 +97,7 @@ export function ExploreTitleBrowser({
 
   return (
     <main className="min-h-screen pb-[120px]">
-      <section className="px-[clamp(16px,4vw,48px)] pb-5 pt-[clamp(28px,4vw,56px)]">
+      <section className="px-page-gutter pb-5 pt-[clamp(28px,4vw,56px)]">
         <p className="mono mt-3 mb-3 text-offscript-lime">
           OFFSCRIPT / DISCOVER / BROWSE
         </p>
@@ -114,7 +114,7 @@ export function ExploreTitleBrowser({
 
       <ExploreCategoryNavigation active={category} />
 
-      <section className="px-[clamp(16px,4vw,48px)] py-8">
+      <section className="px-page-gutter py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-5">
           <button
             aria-expanded={filtersOpen}

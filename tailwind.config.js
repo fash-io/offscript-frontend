@@ -5,17 +5,24 @@ module.exports = {
     extend: {
       colors: {
         offscript: {
-          background: "#171717",
-          surface: "#242424",
-          text: "#F4F0E8",
-          muted: "#A3A3A3",
-          lime: "#D8FF3E",
+          background: "var(--color-background)",
+          surface: "var(--color-surface)",
+          text: "var(--color-foreground)",
+          muted: "var(--color-muted)",
+          lime: "var(--color-accent)",
         },
       },
       fontFamily: {
-        display: ["Archivo", "Impact", "sans-serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        display: ["var(--font-display)"],
+        sans: ["var(--font-body)"],
+        mono: ["var(--font-mono)"],
+      },
+      spacing: {
+        "page-gutter": "var(--page-gutter)",
+        section: "var(--section-spacing)",
+        header: "var(--header-height)",
+        "mobile-nav": "var(--mobile-nav-height)",
+        content: "var(--content-width)",
       },
     },
   },

@@ -82,7 +82,7 @@ export function FilmDetail({ title }: { title: Title }) {
 
   return (
     <main className="min-h-screen">
-      <header className="sticky top-0 left-0 z-[5] flex items-center justify-between bg-[rgba(23,23,23,0.72)] px-[clamp(16px,4vw,48px)] py-[calc(14px+env(safe-area-inset-top,0px))] backdrop-blur-xl max-md:flex-wrap">
+      <header className="sticky top-0 left-0 z-[5] flex items-center justify-between bg-[rgba(23,23,23,0.72)] px-page-gutter py-[calc(14px+env(safe-area-inset-top,0px))] backdrop-blur-xl max-md:flex-wrap">
         <Link
           className="border-b-2 border-offscript-lime pb-[3px] text-[15px] font-semibold no-underline"
           href={routes.home}
@@ -93,7 +93,7 @@ export function FilmDetail({ title }: { title: Title }) {
         <CopyLinkButton onMessage={setToast} />
       </header>
 
-      <section className="relative isolate grid min-h-[calc(100svh-60px)] grid-cols-[repeat(12,minmax(0,1fr))] grid-rows-[1fr_auto_auto] overflow-hidden px-[clamp(16px,4vw,48px)] pb-8 max-md:min-h-0 max-md:grid-rows-[auto_auto_auto_auto] max-md:pb-6">
+      <section className="relative isolate grid min-h-[calc(100svh-60px)] grid-cols-[repeat(12,minmax(0,1fr))] grid-rows-[1fr_auto_auto] overflow-hidden px-page-gutter pb-8 max-md:min-h-0 max-md:grid-rows-[auto_auto_auto_auto] max-md:pb-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10"
@@ -147,7 +147,7 @@ export function FilmDetail({ title }: { title: Title }) {
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-[1100px] gap-[clamp(64px,9vw,120px)] px-[clamp(16px,4vw,48px)] pb-[120px] pt-[clamp(48px,8vw,96px)] max-md:gap-14">
+      <div className="mx-auto grid max-w-[1100px] gap-[clamp(64px,9vw,120px)] px-page-gutter pb-[120px] pt-[clamp(48px,8vw,96px)] max-md:gap-14">
         <section className="min-w-0">
           <p className="mono text-offscript-lime">Cast and crew</p>
           <div className="my-5 mb-7 flex flex-wrap gap-x-[clamp(20px,4vw,56px)] gap-y-5">

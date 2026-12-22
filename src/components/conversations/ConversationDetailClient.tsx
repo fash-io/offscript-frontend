@@ -159,7 +159,7 @@ export function ConversationDetailClient({
   };
 
   return (
-    <PageShell className="pt-[calc(92px+env(safe-area-inset-top,0px))]">
+    <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
       <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-[clamp(24px,4vw,64px)] max-[900px]:grid-cols-1">
         <div className="min-w-0">
           <Link

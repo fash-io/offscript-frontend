@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
@@ -51,21 +50,17 @@ export function ApplicationNavigation() {
       ? pathname === "/" || pathname === routes.appHome
       : pathname === href || pathname.startsWith(`${href}/`);
 
+  if (pathname.startsWith(routes.auth)) return null;
+
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#333] bg-[rgba(23,23,23,.94)] px-[clamp(16px,4vw,48px)] py-3 backdrop-blur-[14px]">
-        <div className="flex items-center gap-[clamp(14px,2.4vw,30px)]">
+      <header className="fixed inset-x-0 top-0 z-50 h-header border-b border-[#333] bg-[rgba(23,23,23,.94)] px-page-gutter backdrop-blur-[14px]">
+        <div className="flex h-full items-center gap-[clamp(14px,2.4vw,30px)]">
           <Link
-            className="flex shrink-0 items-center"
+            className="shrink-0 font-display text-xl font-black uppercase leading-none tracking-[.02em] text-inherit no-underline [font-stretch:80%]"
             href={routes.appHome}
           >
-            <Image
-              src="/offscript-logo.svg"
-              alt="OFFSCRIPT home"
-              width={156}
-              height={36}
-              unoptimized
-            />
+            OFFSCRIPT<i className="text-offscript-lime">.</i>
           </Link>
 
           <nav className="flex flex-1 items-center gap-[clamp(12px,1.8vw,24px)] max-[900px]:hidden" aria-label="Main navigation">
@@ -115,7 +110,7 @@ export function ApplicationNavigation() {
                 <Link className="text-sm text-offscript-muted no-underline" href={`${routes.auth}?mode=login`}>
                   Sign in
                 </Link>
-                <Link className="rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-semibold text-[#171717] no-underline" href={`${routes.auth}?mode=signup`}>
+                <Link className="rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text" href={`${routes.auth}?mode=signup`}>
                   Join
                 </Link>
               </>
@@ -131,7 +126,7 @@ export function ApplicationNavigation() {
               />
             ) : (
               <Link
-                className="rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-semibold text-[#171717] no-underline"
+                className="rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text"
                 href={`${routes.auth}?mode=signup`}
               >
                 Join
@@ -142,7 +137,7 @@ export function ApplicationNavigation() {
       </header>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-50 hidden justify-around border-t border-[#333] bg-[rgba(23,23,23,.94)] px-1 pb-[calc(6px+env(safe-area-inset-bottom,0px))] pt-1.5 backdrop-blur-xl max-[900px]:flex"
+        className="fixed inset-x-0 bottom-0 z-50 hidden min-h-mobile-nav items-center justify-around border-t border-[#333] bg-[rgba(23,23,23,.94)] px-1 pb-[env(safe-area-inset-bottom,0px)] pt-1.5 backdrop-blur-xl max-[900px]:flex"
         aria-label="Primary mobile navigation"
       >
         {mobileItems.map((item) =>

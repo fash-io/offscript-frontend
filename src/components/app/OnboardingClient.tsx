@@ -56,7 +56,7 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
   if (step === 5) {
     return (
       <main className="min-h-screen">
-        <div className="v9-ob">
+        <div className="app-ob">
           <p className="mono text-offscript-lime">All set</p>
           <DisplayText as="h1" className="mt-4 text-[clamp(40px,5vw,60px)]">
             You&apos;re in.
@@ -90,12 +90,12 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
 
   return (
     <main className="min-h-screen">
-      <div className="v9-ob">
-        <header className="v9-ob-header">
+      <div className="app-ob">
+        <header className="app-ob-header">
           <Link className="shrink-0 font-display text-xl font-black uppercase no-underline [font-stretch:80%]" href="/home">
             OFFSCRIPT<i className="text-offscript-lime">.</i>
           </Link>
-          <div className="v9-ob-progress" aria-label={`Step ${step} of 4`}>
+          <div className="app-ob-progress" aria-label={`Step ${step} of 4`}>
             {[1, 2, 3, 4].map((item) => (
               <span key={item} data-active={item <= step} />
             ))}
@@ -112,7 +112,7 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
             <p className="mt-3 text-sm text-offscript-muted">
               Your display name can be anything. Your username is unique to you.
             </p>
-            <div className="v9-ob-avatar">
+            <div className="app-ob-avatar">
               <button
                 className="grid size-24 shrink-0 place-items-center rounded-full text-[30px] font-semibold text-[#171717]"
                 style={{ background: `linear-gradient(135deg,hsl(${avatarHue} 80% 62%),hsl(${avatarHue + 50} 60% 45%))` }}
@@ -152,10 +152,10 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
             <p className="mt-3 text-sm text-offscript-muted">
               Help OFFSCRIPT understand the kind of entertainment you enjoy. Pick as many as you like.
             </p>
-            <div className="v9-genre-grid mt-6">
+            <div className="app-genre-grid mt-6">
               {genres.map(([genre, hue]) => (
                 <button
-                  className="v9-genre-tile"
+                  className="app-genre-tile"
                   style={{ "--genre-hue": hue } as React.CSSProperties}
                   key={genre}
                   type="button"
@@ -187,14 +187,14 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
           <>
             <DisplayText as="h1" className="max-w-[14ch] text-[clamp(40px,5vw,60px)]">Good taste finds good company.</DisplayText>
             <p className="mt-3 text-sm text-offscript-muted">A few members worth knowing. Follow none, some or all.</p>
-            <div className="v9-onboarding-members mt-5">
+            <div className="app-onboarding-members mt-5">
               {suggestions.map(([personUsername, reason]) => {
                 const person = communityPeople.find((item) => item.username === personUsername);
                 if (!person) return null;
                 const isFollowing = followed.includes(personUsername);
                 return (
-                  <article className="v9-onboarding-member" key={personUsername}>
-                    <Link className="v9-onboarding-member-profile no-underline" href={`/members/${personUsername}`}>
+                  <article className="app-onboarding-member" key={personUsername}>
+                    <Link className="app-onboarding-member-profile no-underline" href={`/members/${personUsername}`}>
                       <Avatar hue={person.hue} size="small" />
                       <span>
                         <strong className="block">{person.name}</strong>
@@ -218,7 +218,7 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
             <p className="mt-3 max-w-[56ch] text-sm text-offscript-muted">
               My Best is the five films or shows that best represent your taste. It sits on your profile and helps people understand you.
             </p>
-            <div className="v9-mybest-preview relative mt-5 h-[300px] overflow-hidden" style={{ "--h": 30 } as React.CSSProperties}>
+            <div className="app-mybest-preview relative mt-5 h-[300px] overflow-hidden" style={{ "--h": 30 } as React.CSSProperties}>
               {exampleBest.map((name, index) => {
                 const title = titles.find((item) => item.name === name);
                 const [x, y, width, rotation] = bannerSlots[index];
@@ -237,7 +237,7 @@ export default function OnboardingClient({ step: stepParam }: { step: string }) 
           </>
         )}
 
-        <footer className="v9-onboarding-footer">
+        <footer className="app-onboarding-footer">
           <button className="text-sm text-offscript-muted underline underline-offset-4 disabled:opacity-40" type="button" disabled={step === 1} onClick={() => router.push(`/onboarding/${step - 1}`)}>
             Back
           </button>

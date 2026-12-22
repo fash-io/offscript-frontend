@@ -80,7 +80,7 @@ export function AuthenticatedHome() {
   ];
 
   return (
-    <PageShell className="pt-[calc(92px+env(safe-area-inset-top,0px))]">
+    <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
       <h1 className="sr-only">Home</h1>
       <TabList
         className="mx-auto mb-[22px] max-w-[720px] gap-[clamp(18px,3.4vw,40px)]"

@@ -35,12 +35,12 @@ export default function EditProfilePage() {
 
   return (
     <main className="min-h-screen">
-      <div className="v9-edit-page">
+      <div className="app-edit-page">
         <Link className="mono border-b border-offscript-lime pb-1 text-offscript-text no-underline" href="/profile">← Profile</Link>
         <DisplayText as="h1" className="mt-5 text-[clamp(56px,11vw,120px)]">Edit profile<span className="text-offscript-lime">.</span></DisplayText>
-        <div className="v9-edit-grid">
+        <div className="app-edit-grid">
           <form className="grid content-start gap-4" onSubmit={save} noValidate>
-            <div className="v9-ob-avatar">
+            <div className="app-ob-avatar">
               <Avatar hue={hue} size="large" />
               <div>
                 <button className="rounded-[3px] border border-offscript-text px-4 py-[7px] text-[13px]" type="button" onClick={() => setHue((current) => (current + 80) % 360)}>Change photo</button>
@@ -71,9 +71,9 @@ export default function EditProfilePage() {
             </div>
           </form>
 
-          <aside className="v9-profile-preview">
+          <aside className="app-profile-preview">
             <p className="mono text-offscript-lime">How people see you</p>
-            <div className="v9-profile-preview-card">
+            <div className="app-profile-preview-card">
               <Avatar hue={hue} size="large" />
               <div>
                 <strong className="text-[22px]">{displayName || "Your name"}</strong>

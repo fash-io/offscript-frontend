@@ -26,7 +26,7 @@ export default function EditMyBestPage() {
   };
 
   return (
-    <main className="mx-auto min-h-screen max-w-[1180px] px-[clamp(16px,5vw,72px)] pb-24 pt-[100px] max-md:px-4">
+    <main className="mx-auto min-h-screen max-w-content px-[clamp(16px,5vw,72px)] pb-24 pt-[100px] max-md:px-4">
       <Link className="mono border-b border-offscript-lime pb-1 text-offscript-text no-underline" href="/profile">← Profile</Link>
       <DisplayText as="h1" className="mt-6 text-[clamp(44px,8vw,100px)]">Edit My Best</DisplayText>
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1fr]">

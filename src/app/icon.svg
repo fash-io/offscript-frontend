@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">OFFSCRIPT</title>
+  <rect x="2" y="2" width="96" height="96" rx="18" fill="#242424" stroke="#F4F0E8" stroke-width="4"/>
+  <rect x="10" y="21" width="8" height="11" rx="2" fill="#D8FF3E"/>
+  <rect x="10" y="44" width="8" height="11" rx="2" fill="#D8FF3E"/>
+  <rect x="10" y="67" width="8" height="11" rx="2" fill="#D8FF3E"/>
+  <circle cx="56" cy="50" r="25" fill="none" stroke="#D8FF3E" stroke-width="8"/>
+  <path d="M70 27 43 74" fill="none" stroke="#D8FF3E" stroke-linecap="square" stroke-width="9"/>
+</svg>

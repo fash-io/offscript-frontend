@@ -117,7 +117,7 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
       : results.industry.slice(0, 12);
 
   return (
-    <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(92px+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[100px]">
+    <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[calc(var(--header-height)+36px)]">
       <DisplayText as="h1" className="mb-6 text-[clamp(48px,9vw,120px)]">
         Search
       </DisplayText>

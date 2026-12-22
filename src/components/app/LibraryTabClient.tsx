@@ -99,12 +99,12 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
 
   return (
     <main className="min-h-screen">
-      <div className="v9-library-content">
+      <div className="app-library-content">
         <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
           Library<span className="text-offscript-lime">.</span>
         </DisplayText>
         <p className="why mt-1.5">Your personal entertainment space. Private by default.</p>
-        <nav className="v9-page-tabs" aria-label="Library sections">
+        <nav className="app-page-tabs" aria-label="Library sections">
           {tabs.map(([key, label]) => (
             <Link aria-current={tab === key ? "page" : undefined} href={`/library/${key}`} key={key}>
               {label} <span className="mono ml-1 text-[12px]">{counts[key]}</span>
@@ -113,7 +113,7 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
         </nav>
 
         {tab !== "collections" && all.length > 0 && (
-          <div className="v9-library-controls">
+          <div className="app-library-controls">
             <div className="flex gap-2 overflow-x-auto">
               {([["all", "All"], ["movies", "Movies"], ["tv", "TV Shows"]] as const).map(([key, label]) => (
                 <button
@@ -158,14 +158,14 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
             <EmptyLibraryState tab={tab} copy={emptyCopy[tab]} />
           )
         ) : filtered.length ? (
-          <div className="v9-library-grid">
+          <div className="app-library-grid">
             {filtered.map((title) => {
               const slug = slugify(title.name);
               const isWide = title.shape === "l";
               const target = title.kind === "Series" ? `/series/${slug}` : `/film/${slug}`;
               return (
-                <article className="v9-library-card" data-wide={isWide} key={slug}>
-                  <Link className="v9-library-artwork" href={target} aria-label={`Open ${title.name}`}>
+                <article className="app-library-card" data-wide={isWide} key={slug}>
+                  <Link className="app-library-artwork" href={target} aria-label={`Open ${title.name}`}>
                     <Artwork title={title} variant={title.shape} />
                   </Link>
                   <strong className="text-[15px] leading-[1.3]">{title.name}</strong>
@@ -178,7 +178,7 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
                       Manage
                     </button>
                     {openMenu === slug && (
-                      <div className="v9-library-menu" role="menu">
+                      <div className="app-library-menu" role="menu">
                         <Link className="px-3 py-2.5 text-sm text-offscript-muted no-underline hover:bg-[#333]" href={target} role="menuitem" onClick={() => setOpenMenu(null)}>Open title</Link>
                         {tab === "watchlist" && <button type="button" role="menuitem" onClick={() => moveTitle(slug, "watching")}>Mark as Currently Watching</button>}
                         {tab === "watching" && <button type="button" role="menuitem" onClick={() => moveTitle(slug, "watched")}>Mark as Watched</button>}
@@ -194,7 +194,7 @@ export default function LibraryTabClient({ tab: requestedTab }: { tab: string })
             })}
           </div>
         ) : all.length > 0 ? (
-          <div className="v9-empty-state">
+          <div className="app-empty-state">
             <p className="mono text-offscript-lime">No results</p>
             <h2 className="font-display font-black uppercase">Nothing matches that filter.</h2>
             <button className="rounded-[3px] border border-[#f4f0e8] px-4 py-[7px] text-[13px]" type="button" onClick={() => setFilter("all")}>Show everything</button>
@@ -217,7 +217,7 @@ function EmptyLibraryState({
   onOpenWatchlist?: () => void;
 }) {
   return (
-    <div className="v9-empty-state">
+    <div className="app-empty-state">
       <p className="mono text-offscript-lime">{tab === "collections" ? "Collections" : tabs.find(([key]) => key === tab)?.[1]}</p>
       <h2 className="font-display font-black uppercase">{copy.title}</h2>
       <p>{copy.description}</p>

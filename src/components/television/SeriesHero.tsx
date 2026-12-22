@@ -32,7 +32,7 @@ export function SeriesHero({
   const mobileHeadingSize = `min(19vw, calc(88vw / ${headingLength * 0.75}))`;
 
   return (
-    <section className="relative isolate grid min-h-[calc(100svh-60px)] grid-cols-[repeat(12,minmax(0,1fr))] grid-rows-[1fr_auto_auto] overflow-hidden px-[clamp(16px,4vw,48px)] pb-8 max-md:min-h-0 max-md:grid-rows-[auto_auto_auto_auto] max-md:pb-6">
+    <section className="relative isolate grid min-h-[calc(100svh-60px)] grid-cols-[repeat(12,minmax(0,1fr))] grid-rows-[1fr_auto_auto] overflow-hidden px-page-gutter pb-8 max-md:min-h-0 max-md:grid-rows-[auto_auto_auto_auto] max-md:pb-6">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"

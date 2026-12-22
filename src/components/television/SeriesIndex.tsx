@@ -10,7 +10,7 @@ export function SeriesIndex() {
   return (
     <main className="min-h-screen">
       <SeriesPageBar backHref={routes.home} breadcrumb="Television" />
-      <div className="mx-auto grid max-w-[1100px] gap-[clamp(64px,9vw,120px)] px-[clamp(16px,4vw,48px)] pb-[120px] pt-[clamp(48px,8vw,96px)] max-md:gap-14">
+      <div className="mx-auto grid max-w-[1100px] gap-[clamp(64px,9vw,120px)] px-page-gutter pb-[120px] pt-[clamp(48px,8vw,96px)] max-md:gap-14">
         <div>
           <DisplayText as="h1" className="text-[clamp(56px,12vw,160px)]">
             Television

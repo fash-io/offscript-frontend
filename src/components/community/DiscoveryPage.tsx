@@ -49,7 +49,7 @@ export function DiscoveryPage({
 
   return (
     <>
-      <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(92px+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[100px]">
+      <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[calc(var(--header-height)+36px)]">
         <div
           className="mb-[clamp(40px,6vw,72px)] flex flex-wrap gap-[clamp(16px,3vw,36px)]"
           role="tablist"

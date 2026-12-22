@@ -37,9 +37,9 @@ function AuthPageContent() {
   };
 
   return (
-    <main className="v9-auth-page grid min-h-screen grid-cols-1 bg-offscript-background text-offscript-text lg:grid-cols-[55fr_45fr]">
+    <main className="app-auth-page grid min-h-screen grid-cols-1 bg-offscript-background text-offscript-text lg:grid-cols-[55fr_45fr]">
       <AuthEditorialFrame />
-      <section className="v9-auth-form flex min-h-screen items-center justify-center px-5 py-10 sm:px-[clamp(32px,5vw,72px)]">
+      <section className="app-auth-form flex min-h-screen items-center justify-center px-5 py-10 sm:px-[clamp(32px,5vw,72px)]">
         <div className="w-full max-w-[440px]">
           <Link
             className="font-display text-xl font-black uppercase leading-none tracking-[.02em] text-inherit no-underline [font-stretch:80%]"
@@ -89,7 +89,7 @@ function AuthPageContent() {
                 {state === "login" ? "Welcome back." : "Join OFFSCRIPT."}
               </DisplayText>
 
-              <div className="v9-auth-segment mt-1 flex w-max max-w-full border border-[#333]" role="tablist" aria-label="Authentication mode">
+              <div className="app-auth-segment mt-1 flex w-max max-w-full border border-[#333]" role="tablist" aria-label="Authentication mode">
                 {(["login", "signup"] as const).map((mode) => (
                   <button
                     key={mode}

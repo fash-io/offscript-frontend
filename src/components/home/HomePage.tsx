@@ -10,7 +10,6 @@ import { Toast } from "@/components/overlays/Toast";
 import { useCanvasMotion } from "@/hooks/useCanvasMotion";
 import { useToast } from "@/hooks/useToast";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
-import { ApplicationNavigation } from "@/components/navigation/ApplicationNavigation";
 import { ClosingSection } from "@/components/home/sections/ClosingSection";
 import { ConversationSection } from "@/components/home/sections/ConversationSection";
 import { CreditsSection } from "@/components/home/sections/CreditsSection";
@@ -43,18 +42,11 @@ export default function HomePage() {
   const join = () => router.push(`${routes.auth}?mode=signup`);
 
   if (loggedIn) {
-    return (
-      <>
-        <ApplicationNavigation />
-        <AuthenticatedHome />
-      </>
-    );
+    return <AuthenticatedHome />;
   }
 
   return (
     <>
-      <ApplicationNavigation />
-
       <main id="top" className="relative">
         <HeroSection />
         <TrendingSection onMessage={setToast} />

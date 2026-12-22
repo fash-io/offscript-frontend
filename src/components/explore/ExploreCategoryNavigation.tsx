@@ -21,7 +21,7 @@ export function ExploreCategoryNavigation({
 }) {
   return (
     <nav
-      className="sticky top-[56px] z-40 flex gap-x-6 overflow-x-auto border-b border-[#2c2c2c] bg-[rgba(23,23,23,0.94)] px-[clamp(16px,4vw,48px)] py-[10px] backdrop-blur-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="sticky top-[56px] z-40 flex gap-x-6 overflow-x-auto border-b border-[#2c2c2c] bg-[rgba(23,23,23,0.94)] px-page-gutter py-[10px] backdrop-blur-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       aria-label="Explore categories"
       role={onSelect ? "tablist" : undefined}
     >

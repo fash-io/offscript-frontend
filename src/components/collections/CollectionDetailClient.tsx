@@ -40,7 +40,7 @@ export default function CollectionDetailClient({
 
   return (
     <>
-      <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(92px+env(safe-area-inset-top,0px))] max-md:px-4">
+      <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4">
         <p className="mono text-offscript-lime">
           {collection.editorial
             ? "OFFSCRIPT Editorial collection"

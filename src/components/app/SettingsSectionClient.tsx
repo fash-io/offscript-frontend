@@ -91,12 +91,12 @@ export default function SettingsSectionClient({
 
   return (
     <main className="min-h-screen">
-      <div className="v9-settings" data-view={listView ? "list" : "section"}>
+      <div className="app-settings" data-view={listView ? "list" : "section"}>
         <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
           Settings<span className="text-offscript-lime">.</span>
         </DisplayText>
-        <div className="v9-settings-grid">
-          <nav className="v9-settings-nav" aria-label="Settings sections">
+        <div className="app-settings-grid">
+          <nav className="app-settings-nav" aria-label="Settings sections">
             {sections.map(([key, label]) => (
               <Link
                 aria-current={section === key && (!listView || key === "account") ? "page" : undefined}
@@ -108,7 +108,7 @@ export default function SettingsSectionClient({
             ))}
           </nav>
 
-          <section className="v9-settings-content">
+          <section className="app-settings-content">
             {listView && (
               <button className="mono mb-3 block min-[901px]:hidden" type="button" onClick={() => router.push("/settings/account")}>
                 ← Settings
@@ -162,7 +162,7 @@ export default function SettingsSectionClient({
                 <p className="mono mt-6 text-offscript-lime">Muted accounts</p>
                 {muted.length ? muted.map((person) => <SettingsRow key={person} title={`@${person}`}><SettingsLink onClick={() => setMuted((current) => current.filter((entry) => entry !== person))}>Unmute</SettingsLink></SettingsRow>) : <p className="mono">No one muted.</p>}
                 <p className="mono mt-6 text-offscript-lime">Who can mention you</p>
-                <div className="v9-settings-choice mt-2">
+                <div className="app-settings-choice mt-2">
                   {(["everyone", "follow"] as const).map((value) => <button className={mentionSetting === value ? "on" : ""} type="button" role="radio" aria-checked={mentionSetting === value} key={value} onClick={() => setMentionSetting(value)}>{value === "everyone" ? "Everyone" : "People you follow"}</button>)}
                 </div>
               </>
@@ -190,10 +190,10 @@ export default function SettingsSectionClient({
               <>
                 <SettingsHeading>Appearance</SettingsHeading>
                 <p className="mono">Changes apply and save immediately.</p>
-                <div className="v9-theme-grid mt-5">
+                <div className="app-theme-grid mt-5">
                   {(["dark", "light", "system"] as const).map((item) => (
                     <button className={theme === item ? "on" : ""} type="button" aria-pressed={theme === item} key={item} onClick={() => { setTheme(item); setNotice(`Appearance set to ${item}.`); }}>
-                      <span className={`v9-theme-swatch ${item}`} />
+                      <span className={`app-theme-swatch ${item}`} />
                       <strong>{item === "system" ? "System default" : item[0].toUpperCase() + item.slice(1)}</strong>
                     </button>
                   ))}
@@ -264,7 +264,7 @@ function SettingsRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="v9-settings-row">
+    <div className="app-settings-row">
       <div className="min-w-0">
         <strong>{title}</strong>
         {description && <p className="mono mt-0.5">{description}</p>}
@@ -279,7 +279,7 @@ function SettingsLink({ children, onClick }: { children: string; onClick: () => 
 }
 
 function Toggle({ checked, onClick }: { checked: boolean; onClick: () => void }) {
-  return <button className="v9-settings-toggle" type="button" role="switch" aria-checked={checked} onClick={onClick} />;
+  return <button className="app-settings-toggle" type="button" role="switch" aria-checked={checked} onClick={onClick} />;
 }
 
 function InlineEditor({
@@ -300,7 +300,7 @@ function InlineEditor({
   password?: boolean;
 }) {
   return (
-    <form className="v9-settings-inline" onSubmit={onSubmit}>
+    <form className="app-settings-inline" onSubmit={onSubmit}>
       <input className="min-w-0 flex-1 rounded-[2px] border border-[#333] bg-offscript-surface p-2.5" type={password ? "password" : "text"} value={value} onChange={(event) => setValue(event.target.value)} placeholder={placeholder} />
       <button className="rounded-[3px] bg-offscript-lime px-3 py-2 text-[13px] font-semibold text-[#171717]" type="submit">Save</button>
       <button className="text-sm text-offscript-muted underline underline-offset-4" type="button" onClick={onCancel}>Cancel</button>

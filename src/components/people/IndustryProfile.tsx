@@ -79,7 +79,7 @@ export function IndustryProfile({
   const visibleCredits = fullFilmography ? creditTitles : creditTitles.slice(0, 3);
 
   return (
-    <PageShell className="block pt-[calc(92px+env(safe-area-inset-top,0px))]">
+    <PageShell className="block pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
       <section
         className="relative min-h-[clamp(520px,62vw,720px)] max-[900px]:min-h-0"
         style={

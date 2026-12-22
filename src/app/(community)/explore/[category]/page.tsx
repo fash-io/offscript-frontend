@@ -71,7 +71,7 @@ async function ExploreCategoryContent({
   const normalized = category as Category;
   if (normalized === "collections") {
     return (
-      <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(92px+env(safe-area-inset-top,0px))] max-md:px-4">
+      <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4">
         <ExploreCategoryNavigation active="collections" />
         <DisplayText as="h1" className="mb-8 text-[clamp(48px,9vw,120px)]">
           Collections
