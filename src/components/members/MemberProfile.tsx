@@ -75,7 +75,7 @@ export function MemberProfile({
   return (
     <PageShell className="block pb-[120px] pt-[calc(92px+env(safe-area-inset-top,0px))] max-md:px-0">
       <section
-        className="relative mx-[calc(-1*clamp(16px,4vw,48px))] min-h-[clamp(470px,54vw,640px)] overflow-hidden max-md:min-h-[620px]"
+        className="relative mx-[calc(-1*clamp(16px,4vw,48px))] min-h-[clamp(470px,54vw,640px)] overflow-hidden max-md:mx-[-16px] max-md:min-h-[620px]"
         style={
           {
             "--h": person.hue,

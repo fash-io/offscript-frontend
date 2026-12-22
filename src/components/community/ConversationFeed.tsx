@@ -7,13 +7,13 @@ import type { SocialConversation } from "@/lib/types/social";
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
 import { routes } from "@/lib/constants/routes";
-import { Artwork } from "@/components/media/Artwork";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import Link from "next/link";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
 import { AccentButton } from "@/components/shared/AccentButton";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { AuthDialog } from "@/components/overlays/AuthDialog";
+import { SocialPost } from "@/components/app/SocialPost";
 import { useQuickView } from "@/hooks/useQuickView";
 
 type ConversationTab = "For You" | "Following" | "Trending" | "Recent";
@@ -121,82 +121,30 @@ export function ConversationFeed({
           </p>
         )}
         {items.length ? (
-          items.map((item, index) => {
+          items.map((item) => {
             const title = titles.find(
               (entry) => slugify(entry.name) === item.titleSlug,
             );
-            const person = communityPeople.find(
-              (entry) => entry.username === item.username,
-            );
-            if (!title || !person) return null;
+            if (!title) return null;
             return (
-              <div
-                className={`flex items-start max-md:flex-col gap-5 border-t border-[#3a3a3a] py-[22px] ${index % 2 ? "ml-0 mr-[var(--o,0)] md:flex-row-reverse md:text-right" : "ml-[var(--o,0)]"}`}
-                key={item.id}
-                style={
-                  { "--o": `${(index * 37) % 12}%` } as React.CSSProperties
-                }
-              >
-                <button
-                  className="w-[var(--w,60px)] flex-none text-left"
-                  type="button"
-                  aria-label={`Quick view: ${title.name}`}
-                  style={
-                    {
-                      "--w": `${[60, 112, 76][index % 3]}px`,
-                    } as React.CSSProperties
+              <div key={item.id}>
+                <SocialPost
+                  compact
+                  conversation={item}
+                  title={title}
+                  momentum={
+                    tab === "Trending"
+                      ? Math.max(40, Math.round(item.replies / 2))
+                      : undefined
                   }
-                  onClick={() => openQuickView(title)}
-                >
-                  <span
-                    className="block"
-                    style={{ width: [60, 82, 76][index % 3] }}
-                  >
-                    <Artwork title={title} variant={title.shape} />
-                  </span>
-                </button>
-                {detailLinks ? (
-                  <Link
-                    className={`grid max-w-[60ch] gap-2 no-underline max-md:text-left ${index % 2 ? "text-right" : "text-left"}`}
-                    href={`/conversations/${item.id}`}
-                  >
-                    <q className="text-[clamp(20px,2.6vw,32px)] font-semibold leading-[1.15] tracking-[-.02em] [quotes:none] hover:text-offscript-lime">
-                      {item.headline}
-                    </q>
-                    <span className="mono">
-                      on <u>{title.name}</u> · @{person.username} ·{" "}
-                      {item.replies + (replies[item.id]?.length ?? 0)} replies ·{" "}
-                      {formatDiscussionAge(item.minutesAgo)}
-                      {item.minutesAgo < 60 && (
-                        <em className="text-offscript-lime not-italic">
-                          {" "}
-                          live
-                        </em>
-                      )}
-                    </span>
-                  </Link>
-                ) : (
-                  <button
-                    className={`grid max-w-[60ch] gap-2 max-md:text-left ${index % 2 ? "text-right" : "text-left"}`}
-                    type="button"
-                    onClick={() => setActive(item)}
-                  >
-                    <q className="text-[clamp(20px,2.6vw,32px)] font-semibold leading-[1.15] tracking-[-.02em] [quotes:none] group-hover:text-offscript-lime">
-                      {item.headline}
-                    </q>
-                    <span className="mono">
-                      on <u>{title.name}</u> · @{person.username} ·{" "}
-                      {item.replies + (replies[item.id]?.length ?? 0)} replies ·{" "}
-                      {formatDiscussionAge(item.minutesAgo)}
-                      {item.minutesAgo < 60 && (
-                        <em className="text-offscript-lime not-italic">
-                          {" "}
-                          live
-                        </em>
-                      )}
-                    </span>
-                  </button>
-                )}
+                  replyCount={item.replies + (replies[item.id]?.length ?? 0)}
+                  onConversationOpen={
+                    detailLinks ? undefined : () => setActive(item)
+                  }
+                  onTitleSelect={
+                    detailLinks ? undefined : () => openQuickView(title)
+                  }
+                />
               </div>
             );
           })

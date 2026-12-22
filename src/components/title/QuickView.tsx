@@ -94,6 +94,10 @@ export function QuickView() {
       ? (titleGenres[slug] ?? [])
       : (series?.genres ?? []);
   const seasonCount = series?.seasons.length ?? 1;
+  const fullPageHref =
+    selectedTitle.kind === "Film"
+      ? routes.film(slug)
+      : routes.series(slug);
   const titleIndex = titles.findIndex((entry) => slugify(entry.name) === slug);
   const reaction =
     titleIndex >= 0 && titleIndex % 5 !== 4
@@ -129,27 +133,51 @@ export function QuickView() {
       onMouseDown={closeView}
     >
       <aside
-        className={`quick-view-drawer flex fixed bottom-0 top-0 right-0 z-[90] w-[min(520px,100vw)] overflow-auto bg-offscript-surface max-md:left-0 max-md:top-auto max-md:h-[92vh] max-md:w-auto max-md:rounded-t-[10px] ${visible ? "open" : ""}`}
+        className={`quick-view-drawer fixed inset-y-0 right-0 z-[101] flex w-[min(520px,100vw)] flex-col overflow-hidden bg-offscript-surface ${visible ? "open" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label="Quick view"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div>
+        <header className="sticky top-0 z-[3] flex shrink-0 items-center justify-between gap-4 border-b border-[#333] bg-offscript-surface px-[clamp(16px,4vw,36px)] py-3">
+          <span className="mono text-[11px] uppercase tracking-[.12em] text-offscript-muted">
+            Quick view
+          </span>
+          <div className="flex items-center gap-4">
+            <Link
+              className="border-b border-offscript-lime pb-0.5 font-mono text-xs font-medium uppercase no-underline"
+              href={fullPageHref}
+              onClick={closeView}
+            >
+              Full page
+            </Link>
+            <button
+              className="rounded-[3px] border border-[#4a4a4a] px-3 py-1.5 font-mono text-xs uppercase text-offscript-muted hover:border-offscript-muted hover:text-offscript-text"
+              type="button"
+              onClick={closeView}
+              aria-label="Close quick view"
+            >
+              Close
+            </button>
+          </div>
+        </header>
+        <div className="quick-view-content min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="grid gap-[22px] px-[clamp(20px,4vw,36px)] pb-14 pt-7">
-            <div className="grid grid-cols-[120px_1fr] gap-[18px] max-md:grid-cols-[96px_1fr]">
-              <Artwork title={selectedTitle} variant="p" />
-              <div>
+            <div className="grid min-w-0 grid-cols-[84px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-[18px]">
+              <div className="w-[84px] sm:w-[120px]">
+                <Artwork title={selectedTitle} variant="p" />
+              </div>
+              <div className="min-w-0">
                 <p className="mono my-3">
                   {selectedTitle.kind} · {selectedTitle.year}
                 </p>
                 <DisplayText
                   as="h2"
-                  className="my-[6px] mb-3 text-[clamp(34px,5vw,52px)] "
+                  className="my-[6px] mb-3 min-w-0 break-words text-[clamp(28px,5vw,52px)]"
                 >
                   {selectedTitle.name}
                 </DisplayText>
-                <p className="mono">
+                <p className="mono break-words">
                   {genres.join(" · ")} ·{" "}
                   {selectedTitle.kind === "Film"
                     ? `${selectedTitle.runtime} min`
@@ -172,7 +200,7 @@ export function QuickView() {
               <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
                 {cast.slice(0, 5).map((credit, index) => (
                   <span
-                    className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-2.5"
+                    className="grid min-w-0 grid-cols-[40px_minmax(0,1fr)] items-center gap-x-2.5"
                     key={credit.name}
                   >
                     <InitialAvatar
@@ -183,7 +211,7 @@ export function QuickView() {
                         .join("")}
                     />
                     <div>
-                      <b className="block text-sm font-semibold leading-[1.5]">
+                      <b className="block break-words text-sm font-semibold leading-[1.5]">
                         {credit.name}
                       </b>
                       <i className="block font-mono text-[10px] not-italic text-offscript-muted">
@@ -237,21 +265,6 @@ export function QuickView() {
                 </p>
               )}
             </div>
-            {selectedTitle.kind === "Film" ? (
-              <Link
-                className="inline w-fit border-b-2 my-5 border-offscript-lime pb-[3px] text-[15px] font-semibold no-underline"
-                href={routes.film(slug)}
-              >
-                View full title page
-              </Link>
-            ) : (
-              <Link
-                className="inline-block border-b-2 my-5 border-offscript-lime pb-[3px] text-[15px] font-semibold no-underline"
-                href={routes.series(slug)}
-              >
-                View full series page
-              </Link>
-            )}
             <p className="mono">
               Public domain films. Credits from the public record; verify before
               publishing.
@@ -260,12 +273,12 @@ export function QuickView() {
         </div>
         {activeConversation && (
           <div
-            className="quick-view-thread fixed inset-0 z-[95]"
+            className="quick-view-thread fixed inset-0 z-[110] grid place-items-center bg-[rgba(10,10,10,.5)]"
             role="presentation"
             onMouseDown={() => setActiveConversation(null)}
           >
             <dialog
-              className="fixed left-1/2 top-1/2 m-0 max-h-[90vh] w-[min(760px,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md border-0 bg-offscript-surface p-0 text-offscript-text backdrop:bg-transparent"
+              className="m-0 max-h-[min(82dvh,740px)] w-[min(760px,calc(100vw-24px))] overflow-auto rounded-md border-0 bg-offscript-surface p-0 text-offscript-text backdrop:bg-transparent"
               open
               aria-label="Conversation"
               onMouseDown={(event) => event.stopPropagation()}
@@ -332,36 +345,6 @@ export function QuickView() {
             </dialog>
           </div>
         )}
-        <div className="sticky top-0 h-full w-fit">
-          <button
-            className="z-[2] float-right mt-3.5 border-b-2 border-offscript-lime bg-offscript-surface p-1 font-mono text-xs font-medium uppercase"
-            onClick={closeView}
-            aria-label="Close quick view"
-          >
-            Close
-          </button>
-          {selectedTitle.kind === "Film" ? (
-            <Link
-              className="z-[2] float-right mt-3.5 border-b-2 border-offscript-lime bg-offscript-surface p-1 font-mono text-xs font-medium uppercase"
-              onClick={closeView}
-              href={routes.film(slug)}
-            >
-              Full
-              <br />
-              Page
-            </Link>
-          ) : (
-            <Link
-              className="z-[2] float-right mt-3.5 border-b-2 border-offscript-lime bg-offscript-surface p-1 font-mono text-xs font-medium uppercase"
-              onClick={closeView}
-              href={routes.series(slug)}
-            >
-              Full
-              <br />
-              Page
-            </Link>
-          )}
-        </div>
       </aside>
     </div>
   );

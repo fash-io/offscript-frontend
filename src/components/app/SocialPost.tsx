@@ -18,11 +18,17 @@ export function SocialPost({
   title,
   momentum,
   compact = false,
+  replyCount = conversation.replies,
+  onConversationOpen,
+  onTitleSelect,
 }: {
   conversation: SocialConversation;
   title?: Title;
   momentum?: number;
   compact?: boolean;
+  replyCount?: number;
+  onConversationOpen?: () => void;
+  onTitleSelect?: () => void;
 }) {
   const { loggedIn, setLoggedIn } = usePrototypeState();
   const [reacted, setReacted] = useState(false);
@@ -31,6 +37,13 @@ export function SocialPost({
   const person = communityPeople.find(
     (candidate) => candidate.username === conversation.username,
   );
+  const avatarInitials = (person?.name ?? conversation.username)
+    .split(/[ ._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   const requireAuth = () => {
     if (!loggedIn) {
@@ -53,28 +66,65 @@ export function SocialPost({
     }
   };
 
-  const headline = (
-    <Link
-      className="block max-w-[58ch] text-[clamp(18px,2vw,22px)] font-medium leading-[1.35] tracking-[-.01em] no-underline hover:text-offscript-lime"
-      href={`/conversations/${conversation.id}`}
+  const headlineClass =
+    "block max-w-[58ch] text-left text-[clamp(18px,2vw,22px)] font-medium leading-[1.35] tracking-[-.01em] no-underline hover:text-offscript-lime";
+  const headline = conversation.spoiler ? (
+    <SpoilerContent
+      description={`Spoiler for ${title?.name ?? "this conversation"}`}
     >
+      <span className={headlineClass}>{conversation.headline}</span>
+    </SpoilerContent>
+  ) : onConversationOpen ? (
+    <button className={headlineClass} type="button" onClick={onConversationOpen}>
+      {conversation.headline}
+    </button>
+  ) : (
+    <Link className={headlineClass} href={`/conversations/${conversation.id}`}>
       {conversation.headline}
     </Link>
   );
+  const poster = title ? (
+    onTitleSelect ? (
+      <button
+        aria-label={`Quick view: ${title.name}`}
+        className="block w-[52px] text-left max-[900px]:hidden"
+        type="button"
+        onClick={onTitleSelect}
+      >
+        <Artwork title={title} variant={title.shape} />
+      </button>
+    ) : (
+      <Link
+        aria-label={`Open ${title.name}`}
+        className="block w-[52px] max-[900px]:hidden"
+        href={
+          title.kind === "Series"
+            ? `/series/${slugify(title.name)}`
+            : `/film/${slugify(title.name)}`
+        }
+      >
+        <Artwork title={title} variant={title.shape} />
+      </Link>
+    )
+  ) : null;
 
   return (
     <>
       <article
-        className={`grid grid-cols-[44px_minmax(0,1fr)_auto] gap-[14px] border-t border-[#333] py-[20px] ${
-          compact ? "" : "max-md:grid-cols-[44px_minmax(0,1fr)]"
-        }`}
+        className={`grid grid-cols-[52px_minmax(0,1fr)_52px] items-start gap-[14px] border-t border-[#333] ${
+          compact ? "py-3" : "py-5"
+        } max-[900px]:grid-cols-[52px_minmax(0,1fr)]`}
       >
         <Link
           aria-label={`Open @${conversation.username}`}
           className="no-underline"
           href={`/members/${conversation.username}`}
         >
-          <Avatar hue={person?.hue ?? 30} size="large" />
+          <Avatar
+            hue={person?.hue ?? 30}
+            initials={avatarInitials}
+            size="medium"
+          />
         </Link>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
@@ -109,15 +159,7 @@ export function SocialPost({
             <span className="mono mt-1 block">General entertainment</span>
           )}
           <div className="mt-2">
-            {conversation.spoiler ? (
-              <SpoilerContent
-                description={`Spoiler for ${title?.name ?? "this conversation"}`}
-              >
-                {headline}
-              </SpoilerContent>
-            ) : (
-              headline
-            )}
+            {headline}
           </div>
           <div className="mt-2 flex flex-wrap gap-5 font-mono text-xs text-offscript-muted">
             <button
@@ -130,12 +172,22 @@ export function SocialPost({
             >
               ♡ {conversation.replies + (reacted ? 1 : 0)}
             </button>
-            <Link
-              className="no-underline hover:text-offscript-text"
-              href={`/conversations/${conversation.id}`}
-            >
-              {conversation.replies} replies
-            </Link>
+            {onConversationOpen ? (
+              <button
+                className="hover:text-offscript-text"
+                type="button"
+                onClick={onConversationOpen}
+              >
+                {replyCount} replies
+              </button>
+            ) : (
+              <Link
+                className="no-underline hover:text-offscript-text"
+                href={`/conversations/${conversation.id}`}
+              >
+                {replyCount} replies
+              </Link>
+            )}
             <button
               className="hover:text-offscript-text"
               type="button"
@@ -150,19 +202,7 @@ export function SocialPost({
             </p>
           )}
         </div>
-        {title && (
-          <Link
-            aria-label={`Open ${title.name}`}
-            className="block w-[52px] max-md:hidden"
-            href={
-              title.kind === "Series"
-                ? `/series/${slugify(title.name)}`
-                : `/film/${slugify(title.name)}`
-            }
-          >
-            <Artwork title={title} variant={title.shape} />
-          </Link>
-        )}
+        {poster}
       </article>
       {message && (
         <div

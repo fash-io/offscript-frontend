@@ -151,7 +151,7 @@ section {
 }
 
 .quick-view-overlay {
-  z-index: 85;
+  z-index: 100;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;
@@ -685,11 +685,21 @@ section {
 
 @media (max-width: 820px) {
   .quick-view-drawer {
+    inset: auto 12px 0;
+    width: auto;
+    height: auto;
+    max-height: min(72dvh, 620px);
+    border-radius: 10px 10px 0 0;
     transform: translateY(100%);
   }
 
   .quick-view-drawer.open {
     transform: none;
+  }
+
+  .quick-view-content {
+    min-height: 0;
+    overscroll-behavior: contain;
   }
 
   #toast {

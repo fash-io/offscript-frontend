@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
@@ -55,10 +56,16 @@ export function ApplicationNavigation() {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-[#333] bg-[rgba(23,23,23,.94)] px-[clamp(16px,4vw,48px)] py-3 backdrop-blur-[14px]">
         <div className="flex items-center gap-[clamp(14px,2.4vw,30px)]">
           <Link
-            className="shrink-0 font-display text-xl font-black uppercase leading-none tracking-[.02em] text-inherit no-underline [font-stretch:80%]"
+            className="flex shrink-0 items-center"
             href={routes.appHome}
           >
-            OFFSCRIPT<i className="text-offscript-lime">.</i>
+            <Image
+              src="/offscript-logo.svg"
+              alt="OFFSCRIPT home"
+              width={156}
+              height={36}
+              unoptimized
+            />
           </Link>
 
           <nav className="flex flex-1 items-center gap-[clamp(12px,1.8vw,24px)] max-[900px]:hidden" aria-label="Main navigation">
