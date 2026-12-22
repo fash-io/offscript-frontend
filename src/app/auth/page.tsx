@@ -33,13 +33,13 @@ function AuthPageContent() {
 
   const completePrototypeAuth = () => {
     setLoggedIn(true);
-    router.push(routes.appHome);
+    router.push(state === "signup" ? "/onboarding/1" : routes.appHome);
   };
 
   return (
-    <main className="grid min-h-screen grid-cols-1 bg-offscript-background text-offscript-text lg:grid-cols-[52%_48%]">
+    <main className="v9-auth-page grid min-h-screen grid-cols-1 bg-offscript-background text-offscript-text lg:grid-cols-[55fr_45fr]">
       <AuthEditorialFrame />
-      <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-[clamp(32px,7vw,88px)]">
+      <section className="v9-auth-form flex min-h-screen items-center justify-center px-5 py-10 sm:px-[clamp(32px,5vw,72px)]">
         <div className="w-full max-w-[440px]">
           <Link
             className="font-display text-xl font-black uppercase leading-none tracking-[.02em] text-inherit no-underline [font-stretch:80%]"
@@ -51,64 +51,52 @@ function AuthPageContent() {
 
           {state === "forgot" ? (
             resetEmail ? (
-              <div className="mt-10">
-                <p className="mono mb-4 text-offscript-lime">Check your inbox</p>
-                <DisplayText as="h1" className="text-[clamp(42px,7vw,64px)]">
+              <div className="mt-5 grid gap-3.5">
+                <p className="mono text-offscript-lime">Check your inbox</p>
+                <DisplayText as="h1" className="text-[clamp(40px,5vw,60px)]">
                   Reset link sent.
                 </DisplayText>
-                <p className="mt-5 max-w-[38ch] leading-relaxed text-offscript-muted">
+                <p className="max-w-[38ch] text-offscript-muted">
                   If an account exists for <strong className="text-offscript-text">{resetEmail}</strong>,
-                  a reset link would be sent. This prototype does not send email.
+                  a reset link is on its way. This prototype does not send email.
                 </p>
                 <button
-                  className="mt-8 h-12 w-full rounded-[3px] bg-offscript-lime font-semibold text-offscript-background"
+                  className="h-12 w-full rounded-[3px] bg-offscript-lime font-semibold text-offscript-background"
                   type="button"
                   onClick={() => setState("login")}
                 >
                   Back to Login
                 </button>
-                <button
-                  className="mt-4 text-sm text-offscript-muted underline underline-offset-4"
-                  type="button"
-                  onClick={() => setResetEmail("")}
-                >
-                  Send it again
-                </button>
+                <button className="justify-self-start text-sm text-offscript-muted underline underline-offset-4" type="button" onClick={() => setResetEmail("")}>Send it again</button>
               </div>
             ) : (
-              <div className="mt-10">
-                <DisplayText as="h1" className="text-[clamp(42px,7vw,64px)]">
+              <div className="mt-5 grid gap-3.5">
+                <DisplayText as="h1" className="text-[clamp(40px,5vw,60px)]">
                   Forgot your password?
                 </DisplayText>
-                <p className="mt-5 max-w-[38ch] leading-relaxed text-offscript-muted">
-                  Enter the email you signed up with and we’ll explain the next step.
+                <p className="max-w-[38ch] text-offscript-muted">
+                  Enter the email you signed up with and we’ll send a link to reset it.
                 </p>
-                <div className="mt-8">
+                <div className="mt-1">
                   <ForgotPasswordForm scope="page-reset" onSubmitted={setResetEmail} />
                 </div>
-                <button
-                  className="mt-5 text-sm text-offscript-muted underline decoration-[#777] underline-offset-4"
-                  type="button"
-                  onClick={() => setState("login")}
-                >
-                  ← Back to Login
-                </button>
+                <button className="justify-self-start text-sm text-offscript-muted underline decoration-[#777] underline-offset-4" type="button" onClick={() => setState("login")}>← Back to Login</button>
               </div>
             )
           ) : (
-            <div className="mt-10">
-              <DisplayText as="h1" className="text-[clamp(42px,7vw,64px)]">
+            <div className="mt-5 grid gap-3.5">
+              <DisplayText as="h1" className="text-[clamp(40px,5vw,60px)]">
                 {state === "login" ? "Welcome back." : "Join OFFSCRIPT."}
               </DisplayText>
 
-              <div className="mt-7 grid grid-cols-2 border-b border-[#3a3a3a]" role="tablist" aria-label="Authentication mode">
+              <div className="v9-auth-segment mt-1 flex w-max max-w-full border border-[#333]" role="tablist" aria-label="Authentication mode">
                 {(["login", "signup"] as const).map((mode) => (
                   <button
                     key={mode}
-                    className={`border-b-2 px-3 pb-3 font-mono text-xs uppercase tracking-[.12em] ${
+                    className={`px-4 py-2 text-sm ${
                       state === mode
-                        ? "border-offscript-lime text-offscript-text"
-                        : "border-transparent text-offscript-muted"
+                        ? "bg-offscript-text text-offscript-background"
+                        : "text-offscript-muted"
                     }`}
                     type="button"
                     role="tab"
@@ -120,7 +108,7 @@ function AuthPageContent() {
                 ))}
               </div>
 
-              <div className="mt-7">
+              <div className="mt-1">
                 <AuthCredentialsForm
                   mode={state}
                   scope="page"

@@ -122,7 +122,14 @@ export function MemberProfile({
               <span className="mono">@{person.username}</span>
             </div>
             {ownProfile ? (
-              <span className="mono">Visible to everyone</span>
+              <span className="flex flex-wrap gap-3">
+                <Link className="rounded-[3px] border border-[#f4f0e8] px-4 py-[7px] text-[13px] no-underline" href="/profile/edit">
+                  EDIT PROFILE
+                </Link>
+                <Link className="rounded-[3px] border border-offscript-lime px-4 py-[7px] text-[13px] no-underline" href="/profile/edit-mybest">
+                  EDIT MY BEST
+                </Link>
+              </span>
             ) : (
               <FollowButton username={person.username} />
             )}

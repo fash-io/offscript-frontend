@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, useState, type PropsWithChildren } from "react";
 
-export type TitleAction = "watchlist" | "watched" | "liked" | "disliked";
+export type TitleAction = "watchlist" | "watching" | "watched" | "liked" | "disliked";
 
 type PrototypeState = {
   titles: Record<TitleAction, ReadonlySet<string>>;
@@ -24,6 +24,7 @@ const PrototypeStateContext = createContext<PrototypeState | null>(null);
 export function PrototypeStateProvider({ children }: PropsWithChildren) {
   const [titles, setTitles] = useState<Record<TitleAction, ReadonlySet<string>>>({
     watchlist: new Set(),
+    watching: new Set(),
     watched: new Set(),
     liked: new Set(),
     disliked: new Set(),
@@ -47,6 +48,7 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
       setTitles((current) => {
         const next: Record<TitleAction, Set<string>> = {
           watchlist: new Set(current.watchlist),
+          watching: new Set(current.watching),
           watched: new Set(current.watched),
           liked: new Set(current.liked),
           disliked: new Set(current.disliked),

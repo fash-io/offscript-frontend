@@ -5,69 +5,249 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AccentButton } from "@/components/shared/AccentButton";
 import { ActionButton } from "@/components/shared/ActionButton";
+import { Artwork } from "@/components/media/Artwork";
+import { Avatar } from "@/components/shared/Avatar";
 import { DisplayText } from "@/components/shared/DisplayText";
+import { communityPeople } from "@/lib/data/community";
 import { titles } from "@/lib/data/titles";
-import { slugify } from "@/lib/utils/slug";
 
-const people = [["mara.f", "Slow cinema"], ["tola_3am", "New releases"], ["dami", "Endings"], ["sade.s", "International TV"]];
+const genres = [
+  ["Drama", 20],
+  ["Comedy", 48],
+  ["Thriller", 215],
+  ["Horror", 350],
+  ["Sci-Fi", 200],
+  ["Romance", 330],
+  ["Animation", 150],
+  ["Documentary", 90],
+  ["Action", 10],
+  ["Fantasy", 280],
+  ["Crime", 300],
+  ["Mystery", 170],
+] as const;
+const formats = ["Movies", "TV Shows", "Anime", "Documentaries"];
+const suggestions = [
+  ["maro.k", "Also into silent horror"],
+  ["sade.s", "Mystery and romance, first episode last"],
+  ["dami.d", "Crime films and long drives"],
+  ["tola_3am", "Comfort rewatches, cold takes"],
+  ["yinka.reels", "Documentaries at parties"],
+  ["ife_watches", "Slow TV and animation"],
+];
+const bannerSlots = [
+  ["47%", "8%", "160px", "-3deg"],
+  ["62%", "46%", "128px", "2deg"],
+  ["70%", "5%", "180px", "1deg"],
+  ["85%", "30%", "112px", "-2deg"],
+  ["50%", "60%", "104px", "3deg"],
+];
+const exampleBest = ["Nosferatu", "Metropolis", "A Trip to the Moon", "The Kid", "The Phantom of the Opera"];
 
 export default function OnboardingClient({ step: stepParam }: { step: string }) {
   const router = useRouter();
   const step = stepParam === "done" ? 5 : Number(stepParam);
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
-  const [genres, setGenres] = useState<string[]>([]);
-  const [formats, setFormats] = useState<string[]>([]);
+  const [avatarHue, setAvatarHue] = useState(30);
+  const [genreSelection, setGenreSelection] = useState<string[]>([]);
+  const [formatSelection, setFormatSelection] = useState<string[]>([]);
   const [followed, setFollowed] = useState<string[]>([]);
 
-  if (step === 5) return (
-    <main className="flex min-h-screen items-center justify-center px-5 text-center">
-      <div className="max-w-[620px]">
-        <p className="mono mb-5 text-offscript-lime">Setup complete</p>
-        <DisplayText as="h1" className="text-[clamp(52px,10vw,112px)]">Make yourself at home.</DisplayText>
-        <p className="why mx-auto mt-6 max-w-[42ch]">Your profile is ready. You can change every preference later.</p>
-        <AccentButton className="mt-8 h-12 rounded-[3px] px-7" onClick={() => router.push("/home")}>Enter OFFSCRIPT</AccentButton>
-      </div>
-    </main>
-  );
+  if (step === 5) {
+    return (
+      <main className="min-h-screen">
+        <div className="v9-ob">
+          <p className="mono text-offscript-lime">All set</p>
+          <DisplayText as="h1" className="mt-4 text-[clamp(40px,5vw,60px)]">
+            You&apos;re in.
+          </DisplayText>
+          <p className="mt-4 max-w-[50ch] text-offscript-muted">
+            {displayName || username || genreSelection.length
+              ? "Your choices are saved."
+              : "No setup needed."}{" "}
+            Anything you skipped can be finished later from your profile.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <AccentButton className="rounded-[3px]" onClick={() => router.push("/home")}>
+              Go to Home
+            </AccentButton>
+            <ActionButton onClick={() => router.push("/profile")}>Finish my profile</ActionButton>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
+  const toggle = (
+    value: string,
+    selected: string[],
+    setSelected: (values: string[]) => void,
+  ) => {
+    setSelected(selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]);
+  };
   const next = () => router.push(step === 4 ? "/onboarding/done" : `/onboarding/${step + 1}`);
+  const skipAll = () => router.push("/onboarding/done");
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-[980px] items-center px-5 py-12">
-      <div className="w-full">
-        <div className="mb-8 flex items-center justify-between">
-          <Link className="font-display text-xl font-black uppercase no-underline [font-stretch:80%]" href="/home">OFFSCRIPT<i className="text-offscript-lime">.</i></Link>
-          <button className="mono text-offscript-muted underline underline-offset-4" type="button" onClick={() => router.push("/home")}>Skip</button>
-        </div>
-        <p className="mono mb-4 text-offscript-lime">{step} / 4</p>
-        {step === 1 && <>
-          <DisplayText as="h1" className="max-w-[12ch] text-[clamp(48px,8vw,92px)]">Make yourself at home.</DisplayText>
-          <p className="why mt-5">Add the basics now. You can change them later.</p>
-          <div className="mt-8 grid max-w-[560px] gap-5">
-            <div><label className="mono mb-2 block text-offscript-text" htmlFor="display-name">Display name</label><input id="display-name" className="h-12 w-full rounded-[3px] border border-[#4a4a4a] bg-[#171717] px-3.5" value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="What should we call you?" /></div>
-            <div><label className="mono mb-2 block text-offscript-text" htmlFor="username">Username</label><div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-offscript-muted">@</span><input id="username" className="h-12 w-full rounded-[3px] border border-[#4a4a4a] bg-[#171717] pl-7 pr-3.5" value={username} onChange={(event) => setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} placeholder="username" /></div></div>
+    <main className="min-h-screen">
+      <div className="v9-ob">
+        <header className="v9-ob-header">
+          <Link className="shrink-0 font-display text-xl font-black uppercase no-underline [font-stretch:80%]" href="/home">
+            OFFSCRIPT<i className="text-offscript-lime">.</i>
+          </Link>
+          <div className="v9-ob-progress" aria-label={`Step ${step} of 4`}>
+            {[1, 2, 3, 4].map((item) => (
+              <span key={item} data-active={item <= step} />
+            ))}
           </div>
-        </>}
-        {step === 2 && <>
-          <DisplayText as="h1" className="max-w-[12ch] text-[clamp(48px,8vw,92px)]">What are you into?</DisplayText>
-          <p className="why mt-5">Pick as many genres and formats as you like.</p>
-          <div className="mt-8 flex flex-wrap gap-2">
-            {["Drama", "Comedy", "Horror", "Documentary", "Thriller", "Animation", "Romance", "Sci-fi"].map((genre) => <button key={genre} type="button" aria-pressed={genres.includes(genre)} className={`rounded-[3px] border px-4 py-3 ${genres.includes(genre) ? "border-offscript-lime bg-offscript-lime text-offscript-background" : "border-[#4a4a4a]"}`} onClick={() => setGenres((current) => current.includes(genre) ? current.filter((item) => item !== genre) : [...current, genre])}>{genre}</button>)}
-          </div>
-          <p className="mono mt-8">Formats</p><div className="mt-3 flex gap-2">{["Films", "Series"].map((format) => <button key={format} type="button" aria-pressed={formats.includes(format)} className={`rounded-full border px-4 py-2 text-sm ${formats.includes(format) ? "border-offscript-lime bg-offscript-lime text-offscript-background" : "border-[#4a4a4a]"}`} onClick={() => setFormats((current) => current.includes(format) ? current.filter((item) => item !== format) : [...current, format])}>{format}</button>)}</div>
-        </>}
-        {step === 3 && <>
-          <DisplayText as="h1" className="max-w-[14ch] text-[clamp(48px,8vw,92px)]">Good taste finds good company.</DisplayText>
-          <p className="why mt-5">Follow a few members to shape your feed.</p>
-          <div className="mt-8 grid gap-px border-y border-[#333]">{people.map(([name, taste]) => <div className="flex items-center justify-between border-b border-[#333] py-4" key={name}><div><strong>@{name}</strong><span className="mono block mt-1">{taste}</span></div><ActionButton active={followed.includes(name)} onClick={() => setFollowed((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name])}>{followed.includes(name) ? "Following" : "Follow"}</ActionButton></div>)}</div>
-        </>}
-        {step === 4 && <>
-          <DisplayText as="h1" className="max-w-[12ch] text-[clamp(48px,8vw,92px)]">Your taste. Your picks.</DisplayText>
-          <p className="why mt-5">Choose five titles that represent you. You can adjust them later.</p>
-          <div className="mt-8 flex flex-wrap gap-3">{titles.slice(0, 10).map((title) => <span key={slugify(title.name)} className="rounded-[3px] border border-[#4a4a4a] px-3 py-2 text-sm">{title.name}</span>)}</div>
-        </>}
-        <div className="mt-10 flex justify-end"><AccentButton className="h-12 rounded-[3px] px-7" onClick={next}>{step === 4 ? "Finish" : "Continue"}</AccentButton></div>
+          <span className="mono">0{step} / 04</span>
+          <button className="text-sm text-offscript-muted underline underline-offset-4" type="button" onClick={skipAll}>
+            Skip all
+          </button>
+        </header>
+
+        {step === 1 && (
+          <>
+            <DisplayText as="h1" className="text-[clamp(40px,5vw,60px)]">Make yourself at home.</DisplayText>
+            <p className="mt-3 text-sm text-offscript-muted">
+              Your display name can be anything. Your username is unique to you.
+            </p>
+            <div className="v9-ob-avatar">
+              <button
+                className="grid size-24 shrink-0 place-items-center rounded-full text-[30px] font-semibold text-[#171717]"
+                style={{ background: `linear-gradient(135deg,hsl(${avatarHue} 80% 62%),hsl(${avatarHue + 50} 60% 45%))` }}
+                aria-label="Change profile photo"
+                type="button"
+                onClick={() => setAvatarHue((current) => (current + 80) % 360)}
+              >
+                {(displayName || "+")[0].toUpperCase()}
+              </button>
+              <div>
+                <button className="rounded-[3px] border border-offscript-text px-4 py-2 text-[13px]" type="button" onClick={() => setAvatarHue((current) => (current + 80) % 360)}>
+                  Change photo
+                </button>
+                <p className="mono mt-1.5">Optional. You can add one later.</p>
+              </div>
+            </div>
+            <div className="grid gap-4">
+              <div>
+                <label className="mb-1.5 block text-[13px] font-medium" htmlFor="display-name">Display name</label>
+                <input id="display-name" className="w-full rounded-[2px] border border-[#333] bg-offscript-surface p-3" value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="What should we call you?" maxLength={40} />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[13px] font-medium" htmlFor="username">Username</label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-offscript-muted">@</span>
+                  <input id="username" className="w-full rounded-[2px] border border-[#333] bg-offscript-surface p-3 pl-7" value={username} onChange={(event) => setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} placeholder={displayName.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "username"} maxLength={20} />
+                </div>
+                <p className="mono mt-1.5">3–20 characters: letters, numbers and underscores.</p>
+              </div>
+            </div>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <DisplayText as="h1" className="text-[clamp(40px,5vw,60px)]">What are you into?</DisplayText>
+            <p className="mt-3 text-sm text-offscript-muted">
+              Help OFFSCRIPT understand the kind of entertainment you enjoy. Pick as many as you like.
+            </p>
+            <div className="v9-genre-grid mt-6">
+              {genres.map(([genre, hue]) => (
+                <button
+                  className="v9-genre-tile"
+                  style={{ "--genre-hue": hue } as React.CSSProperties}
+                  key={genre}
+                  type="button"
+                  aria-pressed={genreSelection.includes(genre)}
+                  onClick={() => toggle(genre, genreSelection, setGenreSelection)}
+                >
+                  {genre}
+                </button>
+              ))}
+            </div>
+            <p className="mono mt-6 text-offscript-lime">Formats</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {formats.map((format) => (
+                <button
+                  className={`rounded-[3px] border px-[13px] py-[6px] text-[13px] ${formatSelection.includes(format) ? "border-offscript-text bg-offscript-text text-offscript-background" : "border-[#333] text-offscript-muted"}`}
+                  key={format}
+                  type="button"
+                  aria-pressed={formatSelection.includes(format)}
+                  onClick={() => toggle(format, formatSelection, setFormatSelection)}
+                >
+                  {format}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <DisplayText as="h1" className="max-w-[14ch] text-[clamp(40px,5vw,60px)]">Good taste finds good company.</DisplayText>
+            <p className="mt-3 text-sm text-offscript-muted">A few members worth knowing. Follow none, some or all.</p>
+            <div className="v9-onboarding-members mt-5">
+              {suggestions.map(([personUsername, reason]) => {
+                const person = communityPeople.find((item) => item.username === personUsername);
+                if (!person) return null;
+                const isFollowing = followed.includes(personUsername);
+                return (
+                  <article className="v9-onboarding-member" key={personUsername}>
+                    <Link className="v9-onboarding-member-profile no-underline" href={`/members/${personUsername}`}>
+                      <Avatar hue={person.hue} size="small" />
+                      <span>
+                        <strong className="block">{person.name}</strong>
+                        <span className="mono">@{person.username}</span>
+                      </span>
+                    </Link>
+                    <p className="why m-0">{reason}</p>
+                    <ActionButton active={isFollowing} onClick={() => toggle(personUsername, followed, setFollowed)}>
+                      {isFollowing ? "Following" : "Follow"}
+                    </ActionButton>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <DisplayText as="h1" className="text-[clamp(40px,5vw,60px)]">Your taste. Your picks.</DisplayText>
+            <p className="mt-3 max-w-[56ch] text-sm text-offscript-muted">
+              My Best is the five films or shows that best represent your taste. It sits on your profile and helps people understand you.
+            </p>
+            <div className="v9-mybest-preview relative mt-5 h-[300px] overflow-hidden" style={{ "--h": 30 } as React.CSSProperties}>
+              {exampleBest.map((name, index) => {
+                const title = titles.find((item) => item.name === name);
+                const [x, y, width, rotation] = bannerSlots[index];
+                return title ? (
+                  <div className="absolute shadow-[0_5px_16px_rgba(0,0,0,.18)]" key={title.name} style={{ left: x, top: y, width, transform: `rotate(${rotation})` }}>
+                    <Artwork title={title} />
+                  </div>
+                ) : null;
+              })}
+            </div>
+            <p className="mono mt-2">Example arrangement. Yours will use the titles you choose.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <ActionButton onClick={() => router.push("/profile/edit-mybest")}>Build My Best</ActionButton>
+              <button className="text-sm text-offscript-muted underline underline-offset-4" type="button" onClick={next}>I’ll do this later</button>
+            </div>
+          </>
+        )}
+
+        <footer className="v9-onboarding-footer">
+          <button className="text-sm text-offscript-muted underline underline-offset-4 disabled:opacity-40" type="button" disabled={step === 1} onClick={() => router.push(`/onboarding/${step - 1}`)}>
+            Back
+          </button>
+          {step < 4 ? (
+            <div className="flex items-center gap-4">
+              <button className="text-sm text-offscript-muted underline underline-offset-4" type="button" onClick={next}>Skip this step</button>
+              <AccentButton className="rounded-[3px] px-4" onClick={next}>Continue</AccentButton>
+            </div>
+          ) : null}
+        </footer>
       </div>
     </main>
   );

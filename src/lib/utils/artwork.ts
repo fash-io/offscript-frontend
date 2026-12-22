@@ -2,15 +2,19 @@ import type { Title } from "@/lib/types/title";
 
 const artworkRequests = new Map<string, Promise<string | null>>();
 
-export function artworkFor(title: Title): Promise<string | null> {
+export function artworkFor(
+  title: Title,
+  preferStill = false,
+): Promise<string | null> {
   if (title.kind === "Series" && title.director === "Placeholder") return Promise.resolve(null);
-  const cached = artworkRequests.get(title.wikiTitle);
+  const cacheKey = `${title.wikiTitle}:${preferStill ? "still" : "artwork"}`;
+  const cached = artworkRequests.get(cacheKey);
   if (cached) return cached;
 
   const request = (async () => {
     const base = "https://en.wikipedia.org/api/rest_v1/page/";
     const page = encodeURIComponent(title.wikiTitle);
-    if (title.shape === "l") {
+    if (title.shape === "l" || preferStill) {
       const response = await fetch(`${base}media-list/${page}`);
       if (!response.ok) throw new Error(`Artwork request failed: ${response.status}`);
       const data: { items?: { type?: string; title?: string; srcset?: { src: string }[] }[] } = await response.json();
@@ -31,6 +35,6 @@ export function artworkFor(title: Title): Promise<string | null> {
     return (image.startsWith("//") ? `https:${image}` : image).replace(/\/\d+px-/, "/500px-");
   })();
 
-  artworkRequests.set(title.wikiTitle, request);
+  artworkRequests.set(cacheKey, request);
   return request;
 }

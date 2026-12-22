@@ -13,6 +13,7 @@ type ArtworkProps = {
   subtitle?: string;
   muted?: boolean;
   background?: boolean;
+  preferStill?: boolean;
 };
 
 export function Artwork({
@@ -23,12 +24,13 @@ export function Artwork({
   subtitle,
   muted = false,
   background = false,
+  preferStill = false,
 }: ArtworkProps) {
   const [image, setImage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    void artworkFor(title)
+    void artworkFor(title, preferStill)
       .then((url) => {
         if (active) setImage(url);
       })
@@ -39,7 +41,7 @@ export function Artwork({
     return () => {
       active = false;
     };
-  }, [title]);
+  }, [preferStill, title]);
 
   return (
     <span

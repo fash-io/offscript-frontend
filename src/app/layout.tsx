@@ -4,6 +4,7 @@ import { SeriesProgressProvider } from "@/components/providers/SeriesProgressPro
 import "./globals.css";
 import { QuickViewProvider } from "@/hooks/useQuickView";
 import { QuickView } from "@/components/title/QuickView";
+import { PreviewControls } from "@/components/layout/PreviewControls";
 
 /* eslint-disable @next/next/no-page-custom-font */
 export const metadata: Metadata = {
@@ -30,7 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PrototypeStateProvider>
           <QuickViewProvider>
             <QuickView />
-            <SeriesProgressProvider>{children}</SeriesProgressProvider>
+            <SeriesProgressProvider>
+              {children}
+              <PreviewControls />
+            </SeriesProgressProvider>
           </QuickViewProvider>
         </PrototypeStateProvider>
       </body>
