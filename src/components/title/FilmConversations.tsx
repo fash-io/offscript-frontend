@@ -158,12 +158,7 @@ export function FilmConversations({ title }: FilmConversationsProps) {
         <DisplayText as="h2" className="text-[clamp(30px,5.2vw,90px)]">
           Talk about it
         </DisplayText>
-        <AccentButton
-          square
-          className="max-md:flex-1"
-          type="button"
-          onClick={() => setComposing(true)}
-        >
+        <AccentButton  type="button" onClick={() => setComposing(true)}>
           Start a conversation
         </AccentButton>
       </div>

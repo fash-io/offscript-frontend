@@ -95,9 +95,7 @@ export function QuickView() {
       : (series?.genres ?? []);
   const seasonCount = series?.seasons.length ?? 1;
   const fullPageHref =
-    selectedTitle.kind === "Film"
-      ? routes.film(slug)
-      : routes.series(slug);
+    selectedTitle.kind === "Film" ? routes.film(slug) : routes.series(slug);
   const titleIndex = titles.findIndex((entry) => slugify(entry.name) === slug);
   const reaction =
     titleIndex >= 0 && titleIndex % 5 !== 4
@@ -129,16 +127,18 @@ export function QuickView() {
   return (
     <div
       className={`fixed inset-0 z-[100] bg-[rgba(10,10,10,0.55)] transition-opacity duration-300 ${
-        visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        visible
+          ? "pointer-events-auto opacity-100"
+          : "pointer-events-none opacity-0"
       }`}
       role="presentation"
       onMouseDown={closeView}
     >
       <aside
-        className={`fixed inset-y-0 right-0 z-[101] flex w-[min(520px,100vw)] flex-col overflow-hidden bg-offscript-surface max-[820px]:inset-x-3 max-[820px]:bottom-0 max-[820px]:top-auto max-[820px]:h-auto max-[820px]:max-h-[min(72dvh,620px)] max-[820px]:w-auto max-[820px]:rounded-t-[10px] ${
+        className={`fixed inset-y-0 right-0 z-[101] flex w-[min(520px,100vw)] flex-col overflow-hidden bg-offscript-surface max-md:inset-x-3 max-md:bottom-0 max-md:top-auto max-md:h-auto max-md:max-h-[min(72dvh,720px)] max-md:w-auto max-md:rounded-t-[10px] ${
           visible
-            ? "visible translate-x-0 max-[820px]:translate-y-0 [transition:transform_.4s_cubic-bezier(0.2,0.7,0.2,1)]"
-            : "invisible translate-x-full max-[820px]:translate-x-0 max-[820px]:translate-y-full [transition:transform_.4s_cubic-bezier(0.2,0.7,0.2,1),visibility_0s_.4s]"
+            ? "visible translate-x-0 max-md:translate-y-0 [transition:transform_.4s_cubic-bezier(0.2,0.7,0.2,1)]"
+            : "invisible translate-x-full max-md:translate-x-0 max-md:translate-y-full [transition:transform_.4s_cubic-bezier(0.2,0.7,0.2,1),visibility_0s_.4s]"
         }`}
         role="dialog"
         aria-modal="true"

@@ -56,7 +56,7 @@ export function FilmReaction({ title }: { title: Title }) {
               <p className="m-0 font-display text-[clamp(56px,10vw,132px)] font-black leading-[.85] [font-stretch:62%] max-md:text-[clamp(44px,15vw,72px)]">
                 {tastePercentage}%
               </p>
-              <span>among people with your taste</span>
+              <span className="mono">among people with your taste</span>
             </>
           ) : (
             <span className="mono max-w-[24ch]">

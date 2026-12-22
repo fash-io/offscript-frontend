@@ -43,7 +43,7 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="p-5 sm:p-7">
-          <div className="flex items-start justify-between gap-4">
+          {/* <div className="flex items-start justify-between gap-4">
             <p
               className="font-display text-lg font-black uppercase leading-none tracking-[.02em] [font-stretch:80%]"
               aria-label="OFFSCRIPT"
@@ -58,7 +58,7 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
             >
               ×
             </button>
-          </div>
+          </div> */}
           <DisplayText
             id="quick-auth-title"
             as="h2"

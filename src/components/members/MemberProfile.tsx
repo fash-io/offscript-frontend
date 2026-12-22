@@ -18,11 +18,7 @@ import { titles } from "@/lib/data/titles";
 import { memberProfiles } from "@/lib/data/member-industry-profiles";
 import { slugify } from "@/lib/utils/slug";
 
-export function MemberProfile({
-  person,
-}: {
-  person: CommunityPerson;
-}) {
+export function MemberProfile({ person }: { person: CommunityPerson }) {
   const [activity, setActivity] = useState<"Thoughts" | "Conversations">(
     "Thoughts",
   );
@@ -68,7 +64,10 @@ export function MemberProfile({
     { desktop: ["47%", "8%", "160px", "-3deg"], mobile: ["8%", "4%", "42%"] },
     { desktop: ["62%", "46%", "128px", "2deg"], mobile: ["52%", "12%", "32%"] },
     { desktop: ["70%", "5%", "180px", "1deg"], mobile: ["30%", "26%", "38%"] },
-    { desktop: ["85%", "30%", "112px", "-2deg"], mobile: ["72%", "22%", "24%"] },
+    {
+      desktop: ["85%", "30%", "112px", "-2deg"],
+      mobile: ["72%", "22%", "24%"],
+    },
     { desktop: ["50%", "60%", "104px", "3deg"], mobile: ["4%", "24%", "26%"] },
   ];
 
@@ -86,7 +85,7 @@ export function MemberProfile({
         {bestPosters.map((title, index) => (
           <Link
             aria-label={`Open ${title.name}`}
-            className="absolute left-[var(--desktop-left)] top-[var(--desktop-top)] w-[var(--poster-width)] rotate-[var(--poster-rotation)] shadow-[0_18px_40px_rgba(0,0,0,.35)] max-[820px]:left-[var(--mobile-left)] max-[820px]:top-[var(--mobile-top)] max-[820px]:w-[var(--mobile-poster-width)] max-[820px]:rotate-0"
+            className="absolute left-[var(--desktop-left)] top-[var(--desktop-top)] w-[var(--poster-width)] rotate-[var(--poster-rotation)] shadow-[0_18px_40px_rgba(0,0,0,.35)] max-md:left-[var(--mobile-left)] max-md:top-[var(--mobile-top)] max-md:w-[var(--mobile-poster-width)] max-md:rotate-0"
             href={
               title.kind === "Series"
                 ? `/series/${slugify(title.name)}`
@@ -112,10 +111,7 @@ export function MemberProfile({
           <p className="mono mb-2">
             Signature banner · {bestPosters.length} of 5 titles
           </p>
-          <DisplayText
-            as="h1"
-            className="mb-3 text-[clamp(64px,8.5vw,128px)]"
-          >
+          <DisplayText as="h1" className="mb-3 text-[clamp(64px,8.5vw,128px)]">
             My best<span className="text-offscript-lime">.</span>
           </DisplayText>
           <div className="flex flex-wrap items-center gap-3.5">
@@ -126,10 +122,16 @@ export function MemberProfile({
             </div>
             {ownProfile ? (
               <span className="flex flex-wrap gap-3">
-                <Link className="rounded-[3px] border border-[#f4f0e8] px-4 py-[7px] text-[13px] no-underline" href="/profile/edit">
+                <Link
+                  className="rounded-[3px] border border-[#f4f0e8] px-4 py-[7px] text-[13px] no-underline"
+                  href="/profile/edit"
+                >
                   EDIT PROFILE
                 </Link>
-                <Link className="rounded-[3px] border border-offscript-lime px-4 py-[7px] text-[13px] no-underline" href="/profile/edit-mybest">
+                <Link
+                  className="rounded-[3px] border border-offscript-lime px-4 py-[7px] text-[13px] no-underline"
+                  href="/profile/edit-mybest"
+                >
                   EDIT MY BEST
                 </Link>
               </span>
@@ -163,10 +165,7 @@ export function MemberProfile({
           <p className="mono mb-1 text-offscript-lime">
             What they&apos;d tell a friend
           </p>
-          <DisplayText
-            as="h2"
-            className="mb-4 text-[clamp(40px,7vw,84px)]"
-          >
+          <DisplayText as="h2" className="mb-4 text-[clamp(40px,7vw,84px)]">
             Worth your time<span className="text-offscript-lime">.</span>
           </DisplayText>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-[22px]">
@@ -248,10 +247,7 @@ export function MemberProfile({
               />
             ))
           ) : (
-            <EmptyState
-              eyebrow="This section"
-              title="Nothing here yet."
-            >
+            <EmptyState eyebrow="This section" title="Nothing here yet.">
               Members choose what to show. This section is still empty.
             </EmptyState>
           )}

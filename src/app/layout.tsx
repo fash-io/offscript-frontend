@@ -18,6 +18,43 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/Archivo-VariableFont_wdth,wght.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="use-credentials"
+        />
+        <link
+          rel="preload"
+          href="/fonts/Archivo-Italic-VariableFont_wdth,wght.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="use-credentials"
+        />
+        <link
+          rel="preload"
+          href="/fonts/Inter-VariableFont_opsz,wght.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="use-credentials"
+        />
+        <link
+          rel="preload"
+          href="/fonts/Inter-Italic-VariableFont_opsz,wght.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="use-credentials"
+        />
+        <link
+          rel="preload"
+          href="/fonts/JetBrainsMono-VariableFont_wght.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="use-credentials"
+        />
+      </head>
       <body className="min-h-screen bg-offscript-background font-sans text-offscript-text">
         <PrototypeStateProvider>
           <QuickViewProvider>

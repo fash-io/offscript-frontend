@@ -32,7 +32,7 @@ export function TitleHero({
   metaClassName = "",
   placeholderDescription,
 }: TitleHeroProps) {
-  const mobileHeadingSize = `min(19vw, calc(88vw / ${headingLength * 0.75}))`;
+  const mobileHeadingSize = `min(19vw, calc(88vw / ${headingLength * 0.45}))`;
 
   return (
     <section className="relative isolate grid min-h-[calc(100svh-60px)] grid-cols-[repeat(12,minmax(0,1fr))] grid-rows-[1fr_auto_auto] overflow-hidden px-page-gutter pb-8 max-md:min-h-0 max-md:grid-rows-[auto_auto_auto_auto] max-md:pb-6">
@@ -50,7 +50,7 @@ export function TitleHero({
         <Artwork title={title} variant="l" background />
       </div>
       <div
-        className={`row-start-1 mt-[clamp(24px,5vw,64px)] self-start max-[1100px]:col-start-7 max-[1100px]:col-end-12 max-md:col-start-1 max-md:col-end-9 max-md:row-start-1 max-md:mt-5 max-md:w-auto max-md:max-w-[300px] ${
+        className={`row-start-1 mt-[clamp(24px,5vw,64px)] self-start max-lg:col-start-7 max-lg:col-end-12 max-md:col-start-4 max-md:col-end-12 max-md:row-start-1 max-md:mt-5 max-md:w-auto max-md:max-w-[300px] ${
           imageVariant === "l"
             ? "col-start-7 col-end-12 max-md:col-span-full max-md:max-w-none"
             : "col-start-8 col-end-11"
@@ -65,7 +65,7 @@ export function TitleHero({
       </div>
       <DisplayText
         as="h1"
-        className={`col-span-full row-start-1 z-[2] mb-[-.04em] self-end text-[length:var(--desktop-heading-size)] [overflow-wrap:anywhere] [text-shadow:0_4px_40px_rgba(10,10,10,.6)] max-md:row-start-2 max-md:mt-[-.15em] max-md:text-[length:var(--mobile-heading-size)] ${headingClassName}`}
+        className={`col-span-full row-start-1  z-[2] mb-[-.04em] self-end text-[length:var(--desktop-heading-size)] [overflow-wrap:anywhere] [text-shadow:0_4px_40px_rgba(10,10,10,.6)] max-md:row-start-2 max-md:mt-[-.10em] max-md:text-[length:var(--mobile-heading-size)] ${headingClassName}`}
         style={
           {
             "--desktop-heading-size": headingSize,

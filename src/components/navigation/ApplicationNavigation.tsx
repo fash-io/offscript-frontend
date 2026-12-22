@@ -33,14 +33,22 @@ export function ApplicationNavigation() {
   const mobileItems: NavItem[] = loggedIn
     ? [
         { label: "Home", href: homeHref },
-        { label: "Conversations", href: routes.conversations, mobileLabel: "Talk" },
+        {
+          label: "Conversations",
+          href: routes.conversations,
+          mobileLabel: "Talk",
+        },
         { label: "People", href: routes.people },
         { label: "Library", href: routes.library },
         { label: "Profile", href: routes.profile, mobileLabel: "You" },
       ]
     : [
         { label: "Home", href: homeHref },
-        { label: "Conversations", href: routes.conversations, mobileLabel: "Talk" },
+        {
+          label: "Conversations",
+          href: routes.conversations,
+          mobileLabel: "Talk",
+        },
         { label: "People", href: routes.people },
         { label: "Explore", href: routes.discovery },
         { label: "Join", href: `${routes.auth}?mode=signup` },
@@ -51,7 +59,12 @@ export function ApplicationNavigation() {
       ? pathname === "/" || pathname === routes.appHome
       : pathname === href || pathname.startsWith(`${href}/`);
 
-  if (pathname.startsWith(routes.auth)) return null;
+  if (
+    pathname.startsWith(routes.auth) ||
+    pathname.startsWith("/film") ||
+    pathname.startsWith("/series")
+  )
+    return null;
 
   return (
     <>
@@ -64,7 +77,10 @@ export function ApplicationNavigation() {
             OFFSCRIPT<i className="text-offscript-lime">.</i>
           </Link>
 
-          <nav className="flex flex-1 items-center gap-[clamp(12px,1.8vw,24px)] max-[900px]:hidden" aria-label="Main navigation">
+          <nav
+            className="flex flex-1 items-center gap-[clamp(12px,1.8vw,24px)] max-[900px]:hidden"
+            aria-label="Main navigation"
+          >
             {desktopItems.map((item) => (
               <Link
                 className={`border-b-2 py-1 text-sm no-underline transition-colors ${
@@ -98,7 +114,8 @@ export function ApplicationNavigation() {
                   }`}
                   href={routes.notifications}
                 >
-                  Notifications{prototypeAlerts.length ? ` (${prototypeAlerts.length})` : ""}
+                  Notifications
+                  {prototypeAlerts.length ? ` (${prototypeAlerts.length})` : ""}
                 </Link>
                 <ProfileMenu
                   open={profileMenuOpen}
@@ -108,11 +125,17 @@ export function ApplicationNavigation() {
               </>
             ) : (
               <>
-                <Link className="text-sm text-offscript-muted no-underline" href={`${routes.auth}?mode=login`}>
+                <Link
+                  className="text-sm text-offscript-muted no-underline"
+                  href={`${routes.auth}?mode=login`}
+                >
                   Sign in
                 </Link>
-                <Link className="rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text" href={`${routes.auth}?mode=signup`}>
-                  Join
+                <Link
+                  className="rounded-full bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text"
+                  href={`${routes.auth}?mode=signup`}
+                >
+                  Go Offscript
                 </Link>
               </>
             )}
@@ -127,10 +150,10 @@ export function ApplicationNavigation() {
               />
             ) : (
               <Link
-                className="rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text"
+                className="rounded-full bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text"
                 href={`${routes.auth}?mode=signup`}
               >
-                Join
+                Go Offscript
               </Link>
             )}
           </div>
@@ -179,7 +202,11 @@ export function ApplicationNavigation() {
           onFullSearch={() => {
             setSearchOpen(false);
             const query = searchText.trim();
-            router.push(query ? `${routes.search}?q=${encodeURIComponent(query)}` : routes.search);
+            router.push(
+              query
+                ? `${routes.search}?q=${encodeURIComponent(query)}`
+                : routes.search,
+            );
           }}
         />
       )}
@@ -209,14 +236,35 @@ function ProfileMenu({
         <InitialAvatar hue={215} initials="T" />
       </button>
       {open && (
-        <div className="absolute right-0 top-[calc(100%+12px)] z-[60] flex min-w-[180px] flex-col border border-[#333] bg-offscript-surface py-1 shadow-[0_16px_40px_rgba(0,0,0,.4)]" role="menu">
-          <Link className="px-3.5 py-2.5 text-sm text-offscript-muted no-underline hover:bg-[#333] hover:text-offscript-text" href={routes.profile} role="menuitem" onClick={() => setOpen(false)}>
+        <div
+          className="absolute right-0 top-[calc(100%+12px)] z-[60] flex min-w-[180px] flex-col border border-[#333] bg-offscript-surface py-1 shadow-[0_16px_40px_rgba(0,0,0,.4)]"
+          role="menu"
+        >
+          <Link
+            className="px-3.5 py-2.5 text-sm text-offscript-muted no-underline hover:bg-[#333] hover:text-offscript-text"
+            href={routes.profile}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
             Own profile
           </Link>
-          <Link className="px-3.5 py-2.5 text-sm text-offscript-muted no-underline hover:bg-[#333] hover:text-offscript-text" href={routes.settings} role="menuitem" onClick={() => setOpen(false)}>
+          <Link
+            className="px-3.5 py-2.5 text-sm text-offscript-muted no-underline hover:bg-[#333] hover:text-offscript-text"
+            href={routes.settings}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
             Settings
           </Link>
-          <button className="px-3.5 py-2.5 text-left text-sm text-offscript-muted hover:bg-[#333] hover:text-offscript-text" type="button" role="menuitem" onClick={() => { onLogout(); setOpen(false); }}>
+          <button
+            className="px-3.5 py-2.5 text-left text-sm text-offscript-muted hover:bg-[#333] hover:text-offscript-text"
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onLogout();
+              setOpen(false);
+            }}
+          >
             Log out
           </button>
         </div>

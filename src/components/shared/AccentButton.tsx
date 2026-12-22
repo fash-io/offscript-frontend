@@ -17,7 +17,7 @@ export function AccentButton({
       {...props}
       type={type}
       className={`${square ? "rounded-[3px]" : "rounded-full"} bg-offscript-lime ${
-        size === "large" ? "px-7 py-4 text-lg" : "px-4 py-[9px]"
+        size === "large" ? "px-7 py-4 text-lg" : "px-4 py-[9px] text-sm"
       } font-semibold text-offscript-background ${className}`}
     />
   );

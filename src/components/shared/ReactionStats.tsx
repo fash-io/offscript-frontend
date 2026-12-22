@@ -20,14 +20,14 @@ export function ReactionStats({
           <p className="m-0 font-display text-[clamp(34px,7vw,80px)] font-black leading-[.85] [font-stretch:62%] max-md:text-[clamp(34px,10vw,50px)]">
             {percentage}%
           </p>
-          <span>liked it</span>
+          <span className="mono">liked it</span>
         </div>
-        <div className="grid gap-2">{middle}</div>
+        <div className="grid gap-2 text-sm">{middle}</div>
         <div className="grid gap-2 text-sm">
           <p className="m-0 font-display text-[clamp(34px,7vw,80px)] font-black leading-[.85] [font-stretch:62%] max-md:text-[clamp(34px,10vw,50px)]">
             {total}
           </p>
-          <span>people reacted</span>
+          <span className="mono">people reacted</span>
         </div>
       </div>
     );

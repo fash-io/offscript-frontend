@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { InitialAvatar } from "@/components/shared/InitialAvatar";
 
 export type CastCredit = {
@@ -12,21 +12,18 @@ export type CastCredit = {
 export function CastAndCrew({
   credits,
   onSelectPerson,
-  children,
 }: {
   credits: CastCredit[];
   onSelectPerson?: (name: string) => void;
   children: ReactNode;
 }) {
-  const [expanded, setExpanded] = useState(false);
-
   return (
     <section className="min-w-0">
       <p className="mono text-offscript-lime">Cast and crew</p>
       <div className="my-5 mb-7 flex flex-wrap gap-x-[clamp(20px,4vw,56px)] gap-y-5">
         {credits.map((credit, index) => (
           <div
-            className="flex items-center gap-3"
+            className="flex items-center gap-3 max-w-[46%]"
             style={{ marginTop: `${(index * 23) % 40}px` }}
             key={credit.name}
           >
@@ -59,15 +56,6 @@ export function CastAndCrew({
           </div>
         ))}
       </div>
-      <button
-        className="border-b-2 border-offscript-lime pb-[3px] text-[15px] font-semibold"
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((open) => !open)}
-      >
-        {expanded ? "Hide full cast and crew" : "Full cast and crew"}
-      </button>
-      {expanded && <div className="mt-5 grid gap-2">{children}</div>}
     </section>
   );
 }

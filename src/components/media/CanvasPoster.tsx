@@ -29,7 +29,7 @@ export function CanvasPoster({
   return (
     <>
       <button
-        className={`group absolute left-[var(--x)] top-[var(--y)] z-[1] block w-[var(--w)] text-left after:absolute after:right-2 after:top-2 after:size-[9px] after:rounded-full after:bg-offscript-lime after:opacity-0 after:transition-opacity hover:after:opacity-100 z-1 hover:z-[2] max-md:relative max-md:left-auto max-md:top-auto max-md:w-auto max-md:transform-none max-md:after:hidden max-md:[&:nth-child(3n)]:mt-[30px] max-[820px]:[grid-column:span_var(--m,3)] [&:hover_.artwork-surface]:scale-[1.045] [&:focus-visible_.artwork-surface]:scale-[1.045]`}
+        className={`group absolute left-[var(--x)] top-[var(--y)] z-[1] block w-[var(--w)] text-left after:absolute after:right-2 after:top-2 after:size-[9px] after:rounded-full after:bg-offscript-lime after:opacity-0 after:transition-opacity hover:after:opacity-100 z-1 hover:z-[2] max-md:relative max-md:left-auto max-md:top-auto max-md:w-auto max-md:transform-none max-md:after:hidden max-md:[&:nth-child(3n)]:mt-[30px] max-md:[grid-column:span_var(--m,3)] [&:hover_.artwork-surface]:scale-[1.045] [&:focus-visible_.artwork-surface]:scale-[1.045]`}
         data-s={0.25 + (index % 5) * 0.15}
         style={
           {
