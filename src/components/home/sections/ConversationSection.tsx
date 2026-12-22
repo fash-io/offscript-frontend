@@ -1,17 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { conversations } from "@/lib/data/conversations";
+import { allConversations } from "@/lib/data/conversation-directory";
 import { titles } from "@/lib/data/titles";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { Artwork } from "@/components/media/Artwork";
 import type { Title } from "@/lib/types/title";
 
 export function ConversationSection({
-  onOpen,
   onJoin,
   onTitleSelect,
 }: {
-  onOpen: (index: number) => void;
   onJoin: () => void;
   onTitleSelect: (title: Title) => void;
 }) {
@@ -31,6 +31,12 @@ export function ConversationSection({
           ([headline, titleIndex, user, replies, ago], rowIndex) => {
             const variant = artworkVariants[rowIndex % artworkVariants.length];
             const isReversed = rowIndex % 2 === 1;
+            const conversation = allConversations.find(
+              (item) => item.headline === headline,
+            );
+            if (!conversation) {
+              throw new Error(`Missing conversation route for "${headline}".`);
+            }
 
             return (
               <div
@@ -57,12 +63,11 @@ export function ConversationSection({
                 >
                   <Artwork title={titles[titleIndex]} variant={variant} />
                 </button>
-                <button
+                <Link
+                  href={`/conversations/${conversation.id}`}
                   className={`grid max-w-[60ch] gap-2 ${
                     isReversed ? "text-right max-md:text-left" : "text-left"
-                  }`}
-                  onClick={() => onOpen(titleIndex)}
-                  type="button"
+                  } no-underline`}
                 >
                   <q className="text-[clamp(20px,2.6vw,32px)] font-semibold leading-[1.15] tracking-[-.02em] [quotes:none] hover:text-offscript-lime">
                     {headline}
@@ -74,7 +79,7 @@ export function ConversationSection({
                     </span>{" "}
                     · {user} · {replies} · {ago}
                   </span>
-                </button>
+                </Link>
               </div>
             );
           },
