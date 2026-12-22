@@ -27,6 +27,7 @@ import { TrendingSection } from "@/components/home/sections/TrendingSection";
 import { DiscoveryPage } from "@/components/community/DiscoveryPage";
 import { routes } from "@/lib/constants/routes";
 import { useQuickView } from "@/hooks/useQuickView";
+import { AuthenticatedHome } from "./AuthenticatedHome";
 
 export default function HomePage() {
   const { openQuickView } = useQuickView();
@@ -61,7 +62,7 @@ export default function HomePage() {
     return (
       <>
         <ApplicationNavigation />
-        <DiscoveryPage />
+        <AuthenticatedHome />
         <PreviewControls loggedIn={loggedIn} onChange={setLoggedIn} />
       </>
     );

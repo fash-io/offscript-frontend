@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 import { ActionButton } from "@/components/shared/ActionButton";
+import { ReactionStats } from "@/components/shared/ReactionStats";
 import { getReactionSummary } from "@/lib/utils/series";
 
 type SeriesReactionProps = {
   reactionKey: string;
   label: string;
   note?: string;
+  compact?: boolean;
 };
 
 export function SeriesReaction({
   reactionKey,
   label,
   note = "Sample community data for the prototype. Show, season and episode reactions are counted separately.",
+  compact = false,
 }: SeriesReactionProps) {
   const [reactions, setReactions] = useState<
     Record<string, "like" | "dislike">
@@ -38,25 +41,16 @@ export function SeriesReaction({
   return (
     <div>
       <p className="mono text-offscript-lime">{label}</p>
-      <div className="my-5 flex flex-wrap items-end gap-x-[clamp(24px,6vw,96px)] gap-y-6 max-md:gap-x-7 max-md:gap-y-[18px]">
-        <div className="grid gap-2">
-          <p className="m-0 font-display text-[clamp(56px,10vw,132px)] font-black leading-[.85] [font-stretch:62%] max-md:text-[clamp(44px,15vw,72px)]">
-            {percentage}%
-          </p>
-          <span>liked it</span>
-        </div>
-        <div className="grid gap-2">
+      <ReactionStats
+        compact={compact}
+        percentage={percentage}
+        total={total}
+        middle={
           <span className="mono max-w-[24ch]">
             Sign in to see how people with your taste reacted.
           </span>
-        </div>
-        <div className="grid gap-2">
-          <p className="m-0 font-display text-[clamp(56px,10vw,132px)] font-black leading-[.85] [font-stretch:62%] max-md:text-[clamp(44px,15vw,72px)]">
-            {total}
-          </p>
-          <span>people reacted</span>
-        </div>
-      </div>
+        }
+      />
       <div className="flex flex-wrap gap-2">
         <ActionButton
           active={reaction === "like"}
@@ -75,7 +69,7 @@ export function SeriesReaction({
           {reaction === "dislike" ? "Disliked" : "Dislike"}
         </ActionButton>
       </div>
-      <p className="mono mt-4">{note}</p>
+      {!compact && <p className="mono mt-4">{note}</p>}
     </div>
   );
 }

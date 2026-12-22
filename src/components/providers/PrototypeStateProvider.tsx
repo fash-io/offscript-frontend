@@ -7,12 +7,14 @@ export type TitleAction = "watchlist" | "watched" | "liked" | "disliked";
 type PrototypeState = {
   titles: Record<TitleAction, ReadonlySet<string>>;
   following: ReadonlySet<string>;
+  followedConversations: ReadonlySet<string>;
   followedCollections: ReadonlySet<string>;
   savedCollections: ReadonlySet<string>;
   loggedIn: boolean;
   setLoggedIn: (loggedIn: boolean) => void;
   toggleTitleAction: (slug: string, action: TitleAction) => void;
   toggleFollow: (username: string) => void;
+  toggleConversationFollow: (conversationId: string) => void;
   toggleCollectionFollow: (slug: string) => void;
   toggleCollectionSave: (slug: string) => void;
 };
@@ -27,6 +29,8 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
     disliked: new Set(),
   });
   const [following, setFollowing] = useState<ReadonlySet<string>>(() => new Set());
+  const [followedConversations, setFollowedConversations] =
+    useState<ReadonlySet<string>>(() => new Set());
   const [followedCollections, setFollowedCollections] = useState<ReadonlySet<string>>(() => new Set());
   const [savedCollections, setSavedCollections] = useState<ReadonlySet<string>>(() => new Set());
   const [loggedIn, setLoggedIn] = useState(false);
@@ -34,6 +38,7 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
   const value = useMemo<PrototypeState>(() => ({
     titles,
     following,
+    followedConversations,
     followedCollections,
     savedCollections,
     loggedIn,
@@ -62,6 +67,14 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
         return next;
       });
     },
+    toggleConversationFollow: (conversationId) => {
+      setFollowedConversations((current) => {
+        const next = new Set(current);
+        if (next.has(conversationId)) next.delete(conversationId);
+        else next.add(conversationId);
+        return next;
+      });
+    },
     toggleCollectionFollow: (slug) => {
       setFollowedCollections((current) => {
         const next = new Set(current);
@@ -78,7 +91,14 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
         return next;
       });
     },
-  }), [followedCollections, following, loggedIn, savedCollections, titles]);
+  }), [
+    followedCollections,
+    followedConversations,
+    following,
+    loggedIn,
+    savedCollections,
+    titles,
+  ]);
 
   return <PrototypeStateContext.Provider value={value}>{children}</PrototypeStateContext.Provider>;
 }

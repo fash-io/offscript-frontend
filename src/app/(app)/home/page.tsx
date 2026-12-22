@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { DiscoveryPage } from "@/components/community/DiscoveryPage";
+import { AuthenticatedHome } from "@/components/home/AuthenticatedHome";
 
 export const metadata: Metadata = {
   title: "Home — OFFSCRIPT.",
 };
 
 export default function HomeRoute() {
-  return <DiscoveryPage />;
+  return <AuthenticatedHome />;
 }

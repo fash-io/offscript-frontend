@@ -6,6 +6,7 @@ import { titles } from "@/lib/data/titles";
 import type { Title } from "@/lib/types/title";
 import { slugify } from "@/lib/utils/slug";
 import { LeadText } from "@/components/shared/LeadText";
+import { ReactionStats } from "@/components/shared/ReactionStats";
 
 export function FilmReaction({ title }: { title: Title }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -46,15 +47,11 @@ export function FilmReaction({ title }: { title: Title }) {
   return (
     <div>
       <p className="mono text-offscript-lime">Community reaction</p>
-      <div className="my-5 flex flex-wrap items-end gap-x-[clamp(24px,6vw,96px)] gap-y-6 max-md:gap-x-7 max-md:gap-y-[18px]">
-        <div className="grid gap-2">
-          <p className="m-0 font-display text-[clamp(56px,10vw,132px)] font-black leading-[.85] [font-stretch:62%] max-md:text-[clamp(44px,15vw,72px)]">
-            {percentage}%
-          </p>
-          <span className="mono">liked it</span>
-        </div>
-        <div className="grid gap-2">
-          {tastePercentage !== null ? (
+      <ReactionStats
+        percentage={percentage}
+        total={total}
+        middle={
+          tastePercentage !== null ? (
             <>
               <p className="m-0 font-display text-[clamp(56px,10vw,132px)] font-black leading-[.85] [font-stretch:62%] max-md:text-[clamp(44px,15vw,72px)]">
                 {tastePercentage}%
@@ -65,15 +62,9 @@ export function FilmReaction({ title }: { title: Title }) {
             <span className="mono max-w-[24ch]">
               Sign in to see how people with your taste reacted.
             </span>
-          )}
-        </div>
-        <div className="grid gap-2">
-          <p className="m-0 font-display text-[clamp(56px,10vw,132px)] font-black leading-[.85] [font-stretch:62%] max-md:text-[clamp(44px,15vw,72px)]">
-            {total}
-          </p>
-          <span className="mono">people reacted</span>
-        </div>
-      </div>
+          )
+        }
+      />
       <button
         className="border-b-2 border-offscript-lime pb-[3px] text-[15px] font-semibold"
         type="button"

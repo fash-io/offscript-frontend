@@ -1,83 +1,177 @@
 "use client";
 
-import { useState } from "react";
-import { ConversationFeed } from "@/components/community/ConversationFeed";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { DisplayText } from "@/components/shared/DisplayText";
+import { EmptyState } from "@/components/app/EmptyState";
+import { PageShell } from "@/components/app/PageShell";
+import { SocialPost } from "@/components/app/SocialPost";
+import { TabList } from "@/components/shared/TabList";
+import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
+import { allConversations } from "@/lib/data/conversation-directory";
+import { titles } from "@/lib/data/titles";
+import { slugify } from "@/lib/utils/slug";
+
+type ConversationTab = "For You" | "Trending" | "Following" | "Recent";
+type ConversationFilter =
+  | "All"
+  | "Movies"
+  | "TV"
+  | "Actors"
+  | "Industry"
+  | "General";
 
 export default function ConversationsPage() {
-  const [tab, setTab] = useState<
-    "For You" | "Following" | "Trending" | "Recent"
-  >("For You");
-  const [category, setCategory] = useState<
-    "All" | "Movies" | "TV Shows" | "Seasons" | "Episodes" | "People" | "General"
-  >("All");
-  const [sort, setSort] = useState<"recommended" | "recent" | "discussed">(
-    "recommended",
-  );
+  const [tab, setTab] = useState<ConversationTab>("For You");
+  const [filter, setFilter] = useState<ConversationFilter>("All");
+  const [authOpen, setAuthOpen] = useState(false);
+  const { loggedIn, setLoggedIn } = usePrototypeState();
+
+  const conversations = useMemo(() => {
+    const visible = allConversations.filter((conversation) => {
+      const title = titles.find(
+        (candidate) => slugify(candidate.name) === conversation.titleSlug,
+      );
+      if (filter === "All") return true;
+      if (filter === "Movies") return title?.kind === "Film";
+      if (filter === "TV") return title?.kind === "Series";
+      if (filter === "Actors") return conversation.category === "people";
+      if (filter === "Industry") return conversation.category === "general";
+      return conversation.category === "general";
+    });
+    if (tab === "Trending") {
+      return [...visible].sort((left, right) => right.replies - left.replies);
+    }
+    if (tab === "Following") {
+      return visible.filter((conversation) =>
+        ["maro.k", "tola_3am", "sade.s"].includes(conversation.username),
+      );
+    }
+    if (tab === "Recent") {
+      return [...visible].sort(
+        (left, right) => left.minutesAgo - right.minutesAgo,
+      );
+    }
+    return visible;
+  }, [filter, tab]);
+
+  const startConversation = () => {
+    if (!loggedIn) setAuthOpen(true);
+  };
 
   return (
-    <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(92px+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[100px]">
-      <div className="mb-8 flex flex-wrap gap-[clamp(16px,3vw,36px)]" role="tablist" aria-label="Conversation feeds">
-        {(["For You", "Following", "Trending", "Recent"] as const).map((item) => (
-          <button
-            className={`font-display text-[clamp(32px,6vw,76px)] font-black uppercase leading-none [font-stretch:62%] ${tab === item ? "text-offscript-text" : "text-[#555]"}`}
-            type="button"
-            role="tab"
-            aria-selected={tab === item}
-            key={item}
-            onClick={() => setTab(item)}
-          >
-            {item}
-          </button>
-        ))}
+    <PageShell className="pt-[calc(92px+env(safe-area-inset-top,0px))]">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
+          Conversations<span className="text-offscript-lime">.</span>
+        </DisplayText>
+        <button
+          className="mb-3 border-b border-offscript-muted pb-0.5 text-sm text-offscript-muted"
+          type="button"
+          onClick={startConversation}
+        >
+          Start a conversation
+        </button>
       </div>
-      <DisplayText as="h1" className="mb-2 text-[clamp(44px,8vw,112px)]">
-        Conversations
-      </DisplayText>
-      <p className="mono mb-6">No review required. Find a conversation worth having.</p>
-      <div
-        className="mb-6 flex flex-wrap gap-2 border-y border-[#333] py-4"
-        role="group"
-        aria-label="Filter conversations"
-      >
-        {(["All", "Movies", "TV Shows", "Seasons", "Episodes", "People", "General"] as const).map((item) => (
-          <button
-            aria-pressed={category === item}
-            className={`mono border px-3 py-1.5 ${
-              category === item
-                ? "border-offscript-lime text-offscript-lime"
-                : "border-[#444] text-offscript-muted"
-            }`}
-            key={item}
-            onClick={() => setCategory(item)}
-            type="button"
-          >
-            {item}
-          </button>
-        ))}
-        <label className="mono ml-auto flex items-center gap-2 max-md:ml-0">
-          Sort
-          <select
-            className="border-b border-[#555] bg-transparent py-1 text-offscript-text"
-            onChange={(event) =>
-              setSort(event.target.value as "recommended" | "recent" | "discussed")
-            }
-            value={sort}
-          >
-            <option className="bg-[#171717]" value="recommended">Recommended</option>
-            <option className="bg-[#171717]" value="recent">Recent</option>
-            <option className="bg-[#171717]" value="discussed">Most discussed</option>
-          </select>
-        </label>
-      </div>
-      <ConversationFeed
-        initialTab={tab}
-        category={category}
-        sort={sort}
-        pageSize={null}
-        detailLinks
-        showCount
+
+      <TabList
+        className="mb-5 gap-[clamp(18px,3.4vw,40px)] overflow-x-auto"
+        items={["For You", "Trending", "Following", "Recent"] as const}
+        label="Conversation feeds"
+        value={tab}
+        onChange={setTab}
       />
-    </main>
+
+      <div
+        className="mb-[22px] flex gap-2 overflow-x-auto"
+        role="group"
+        aria-label="Conversation topics"
+      >
+        {(["All", "Movies", "TV", "Actors", "Industry", "General"] as const).map(
+          (item) => (
+            <button
+              aria-pressed={filter === item}
+              className={`shrink-0 rounded-[3px] border px-[13px] py-[6px] font-sans text-[13px] ${
+                filter === item
+                  ? "border-offscript-text bg-offscript-text text-offscript-background"
+                  : "border-[#333] text-offscript-muted"
+              }`}
+              key={item}
+              type="button"
+              onClick={() => setFilter(item)}
+            >
+              {item}
+            </button>
+          ),
+        )}
+      </div>
+
+      {tab === "Trending" && (
+        <p className="mono mb-2">
+          Ranked by recent momentum and participation, not total engagement.
+          Sample figures.
+        </p>
+      )}
+
+      {conversations.length ? (
+        conversations.map((conversation, index) => (
+          <div key={conversation.id}>
+            <SocialPost
+              conversation={conversation}
+              title={titles.find(
+                (title) => slugify(title.name) === conversation.titleSlug,
+              )}
+              momentum={
+                tab === "Trending"
+                  ? Math.max(40, Math.round(conversation.replies / 2))
+                  : undefined
+              }
+            />
+            {(tab === "For You" || tab === "Recent") && index === 2 && (
+              <section className="my-[18px] border-y border-[#333] py-[26px]">
+                <p className="mono mb-2 text-offscript-lime">Worth a read</p>
+                <blockquote className="my-2 max-w-[30ch] text-[clamp(22px,3vw,34px)] font-medium italic leading-[1.25]">
+                  “The last ten minutes change what the first hour meant.”
+                </blockquote>
+                <Link
+                  className="mono no-underline"
+                  href="/conversations/kid-ending"
+                >
+                  @dami in a conversation about silence in film →
+                </Link>
+              </section>
+            )}
+          </div>
+        ))
+      ) : (
+        <EmptyState
+          eyebrow="Conversations"
+          title="No conversations match this."
+          actions={
+            <button
+              className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
+              type="button"
+              onClick={() => setFilter("All")}
+            >
+              Clear filter
+            </button>
+          }
+        >
+          Try another topic, or start the one you wish existed.
+        </EmptyState>
+      )}
+
+      {authOpen && (
+        <AuthDialog
+          mode="join"
+          onClose={() => setAuthOpen(false)}
+          onSuccess={() => {
+            setLoggedIn(true);
+            setAuthOpen(false);
+          }}
+        />
+      )}
+    </PageShell>
   );
 }

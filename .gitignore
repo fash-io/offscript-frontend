@@ -37,7 +37,8 @@ yarn-error.log*
 .vercel
 
 # typescript
-*.tsbuildinfo
+*.tsbuildinfogit add .
+git commit -m ""
 next-env.d.ts
 
-v7.html
+v*.html
