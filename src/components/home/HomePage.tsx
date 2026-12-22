@@ -8,7 +8,6 @@ import type { Title } from "@/lib/types/title";
 import { SiteNavigation } from "@/components/layout/SiteNavigation";
 import { PreviewControls } from "@/components/layout/PreviewControls";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { ThreadDialog } from "@/components/overlays/ThreadDialog";
 import { Toast } from "@/components/overlays/Toast";
@@ -33,7 +32,6 @@ export default function HomePage() {
   const { openQuickView } = useQuickView();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
-  const [auth, setAuth] = useState<"in" | "join" | null>(null);
   const [toast, setToast] = useToast();
   const scrolled = useScrolled();
   const [searchText, setSearchText] = useState("");
@@ -48,15 +46,14 @@ export default function HomePage() {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (search) setSearch(false);
-      else if (auth) setAuth(null);
       else if (threadIndex !== null) setThreadIndex(null);
       else if (menu) setMenu(false);
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [auth, menu, search, threadIndex]);
+  }, [menu, search, threadIndex]);
 
-  const join = () => setAuth("join");
+  const join = () => router.push(`${routes.auth}?mode=signup`);
 
   if (loggedIn) {
     return (
@@ -76,7 +73,7 @@ export default function HomePage() {
         scrolled={scrolled}
         onMenuToggle={() => setMenu((open) => !open)}
         onSearch={() => setSearch(true)}
-        onSignIn={() => setAuth("in")}
+        onSignIn={() => router.push(`${routes.auth}?mode=login`)}
         onJoin={join}
       />
 
@@ -141,21 +138,6 @@ export default function HomePage() {
         />
       )}
 
-      {auth && (
-        <AuthDialog
-          mode={auth}
-          onClose={() => setAuth(null)}
-          onSuccess={() => {
-            setAuth(null);
-            setLoggedIn(true);
-            setToast(
-              auth === "in"
-                ? "Signed in (prototype)"
-                : "Welcome to OFFSCRIPT (prototype)",
-            );
-          }}
-        />
-      )}
 
       <Toast message={toast} />
     </>

@@ -1,5 +1,10 @@
 export const routes = {
   home: "/",
+  auth: "/auth",
+  authSignup: "/auth/signup",
+  authForgot: "/auth/forgot",
+  onboarding: (step: number) => `/onboarding/${step}`,
+  onboardingDone: "/onboarding/done",
   appHome: "/home",
   conversations: "/conversations",
   people: "/people",

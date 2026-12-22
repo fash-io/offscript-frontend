@@ -1,6 +1,7 @@
 "use client";
 
-import { AccentButton } from "@/components/shared/AccentButton";
+import { useEffect, useRef, useState } from "react";
+import { AuthCredentialsForm, type AuthMode } from "@/components/auth/AuthForms";
 import { DisplayText } from "@/components/shared/DisplayText";
 
 type AuthDialogProps = {
@@ -10,17 +11,98 @@ type AuthDialogProps = {
 };
 
 export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
-  const title = mode === "in" ? "Sign in" : "Join OFFSCRIPT";
+  const [activeMode, setActiveMode] = useState<AuthMode>(
+    mode === "in" ? "login" : "signup",
+  );
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    dialogRef.current?.focus();
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-[85] bg-[rgba(10,10,10,0.55)]" role="presentation" onMouseDown={onClose}>
-      <dialog open className="fixed left-1/2 top-1/2 m-0 max-h-[90vh] w-[min(520px,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md border-0 bg-offscript-surface p-0 text-offscript-text backdrop:bg-transparent" onMouseDown={(event) => event.stopPropagation()}>
-        <form className="grid gap-3.5 p-8" onSubmit={(event) => { event.preventDefault(); onSuccess(); }}>
-          <DisplayText as="h3" className="text-[clamp(40px,6vw,64px)]">{title}</DisplayText>
-          <label className="mono" htmlFor="email">Email</label>
-          <input className="rounded-[3px] border border-[#4a4a4a] bg-[#171717] p-3 text-inherit" id="email" type="email" required placeholder="you@example.com" />
-          <AccentButton type="submit">{mode === "in" ? "Sign in" : "Create account"}</AccentButton>
-          <span className="mono">Prototype only. Nothing is sent.</span>
-        </form>
+    <div
+      className="fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto bg-[rgba(10,10,10,.68)] px-3 py-4 backdrop-blur-[3px]"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <dialog
+        open
+        ref={dialogRef}
+        tabIndex={-1}
+        aria-modal="true"
+        aria-labelledby="quick-auth-title"
+        className="m-0 max-h-[calc(100vh-32px)] w-[min(440px,calc(100vw-24px))] overflow-y-auto rounded-md border border-[#3a3a3a] bg-offscript-surface p-0 text-offscript-text shadow-[0_24px_80px_rgba(0,0,0,.55)] backdrop:bg-transparent"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="p-5 sm:p-7">
+          <div className="flex items-start justify-between gap-4">
+            <p
+              className="font-display text-lg font-black uppercase leading-none tracking-[.02em] [font-stretch:80%]"
+              aria-label="OFFSCRIPT"
+            >
+              OFFSCRIPT<i className="text-offscript-lime">.</i>
+            </p>
+            <button
+              className="h-8 w-8 rounded-full border border-[#4a4a4a] font-mono text-xs text-offscript-muted hover:border-offscript-muted hover:text-offscript-text"
+              type="button"
+              aria-label="Close authentication"
+              onClick={onClose}
+            >
+              ×
+            </button>
+          </div>
+          <DisplayText
+            id="quick-auth-title"
+            as="h2"
+            className="mt-5 text-[clamp(36px,10vw,52px)]"
+          >
+            {activeMode === "login" ? "Welcome back." : "Join OFFSCRIPT."}
+          </DisplayText>
+
+          <div
+            className="mt-5 grid grid-cols-2 border-b border-[#3a3a3a]"
+            role="tablist"
+            aria-label="Authentication mode"
+          >
+            {(["login", "signup"] as const).map((item) => (
+              <button
+                key={item}
+                className={`border-b-2 px-3 pb-2.5 font-mono text-[11px] uppercase tracking-[.12em] ${
+                  activeMode === item
+                    ? "border-offscript-lime text-offscript-text"
+                    : "border-transparent text-offscript-muted"
+                }`}
+                type="button"
+                role="tab"
+                aria-selected={activeMode === item}
+                onClick={() => setActiveMode(item)}
+              >
+                {item === "login" ? "Log in" : "Sign up"}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-5">
+            <AuthCredentialsForm
+              mode={activeMode}
+              scope="quick"
+              compact
+              onSuccess={onSuccess}
+              onModeChange={setActiveMode}
+            />
+          </div>
+          <p className="mono mt-4 text-center text-[10px]">
+            Prototype only. Nothing is sent.
+          </p>
+        </div>
       </dialog>
     </div>
   );

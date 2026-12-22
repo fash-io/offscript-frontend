@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { routes } from "@/lib/constants/routes";
@@ -18,10 +17,10 @@ export function ApplicationNavigation() {
   const pathname = usePathname();
   const router = useRouter();
   const { loggedIn, setLoggedIn } = usePrototypeState();
-  const [auth, setAuth] = useState<"in" | "join" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const { openQuickView } = useQuickView();
 
   const isActive = (href: string) =>
@@ -99,6 +98,24 @@ export function ApplicationNavigation() {
                   >
                     Search
                   </button>
+                ) : label === "Profile" ? (
+                  <div className="relative" key={href}>
+                    <button
+                      className={`border-b-2 py-1 text-sm ${isActive(href) ? "border-offscript-lime text-offscript-text" : "border-transparent text-offscript-muted"}`}
+                      type="button"
+                      aria-expanded={profileMenuOpen}
+                      onClick={() => setProfileMenuOpen((open) => !open)}
+                    >
+                      Profile
+                    </button>
+                    {profileMenuOpen && (
+                      <div className="absolute right-0 top-[38px] w-[180px] border border-[#3a3a3a] bg-offscript-surface p-1 shadow-[0_16px_40px_rgba(0,0,0,.35)]">
+                        <Link className="block px-3 py-2 text-sm no-underline hover:bg-[#303030]" href={routes.profile} onClick={() => setProfileMenuOpen(false)}>Own profile</Link>
+                        <Link className="block px-3 py-2 text-sm no-underline hover:bg-[#303030]" href={routes.settings} onClick={() => setProfileMenuOpen(false)}>Settings</Link>
+                        <button className="block w-full px-3 py-2 text-left text-sm text-offscript-muted hover:bg-[#303030]" type="button" onClick={() => { setLoggedIn(false); setProfileMenuOpen(false); }}>Log out</button>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <Link
                     className={`border-b-2 py-1 text-sm no-underline transition-colors ${
@@ -119,14 +136,14 @@ export function ApplicationNavigation() {
               <button
                 className="border-b-2 border-transparent py-1 text-sm text-offscript-muted"
                 type="button"
-                onClick={() => setAuth("in")}
+                onClick={() => router.push(`${routes.auth}?mode=login`)}
               >
                 Sign in
               </button>
               <button
                 className="rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-semibold text-[#171717]"
                 type="button"
-                onClick={() => setAuth("join")}
+                onClick={() => router.push(`${routes.auth}?mode=signup`)}
               >
                 Join OFFSCRIPT
               </button>
@@ -199,7 +216,7 @@ export function ApplicationNavigation() {
                 tabIndex={mobileMenuOpen ? 0 : -1}
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  setAuth("in");
+                  router.push(`${routes.auth}?mode=login`);
                 }}
               >
                 Sign in
@@ -210,7 +227,7 @@ export function ApplicationNavigation() {
                 tabIndex={mobileMenuOpen ? 0 : -1}
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  setAuth("join");
+                  router.push(`${routes.auth}?mode=signup`);
                 }}
               >
                 Join OFFSCRIPT
@@ -285,16 +302,6 @@ export function ApplicationNavigation() {
         />
       )}
 
-      {auth && (
-        <AuthDialog
-          mode={auth}
-          onClose={() => setAuth(null)}
-          onSuccess={() => {
-            setLoggedIn(true);
-            setAuth(null);
-          }}
-        />
-      )}
     </>
   );
 }
