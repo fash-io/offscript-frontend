@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AuthCredentialsForm, type AuthMode } from "@/components/auth/AuthForms";
+import {
+  AuthCredentialsForm,
+  type AuthMode,
+} from "@/components/auth/AuthForms";
 import { DisplayText } from "@/components/shared/DisplayText";
 
 type AuthDialogProps = {
@@ -39,7 +42,7 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
         tabIndex={-1}
         aria-modal="true"
         aria-labelledby="quick-auth-title"
-        className="m-0 max-h-[calc(100vh-32px)] w-[min(440px,calc(100vw-24px))] overflow-y-auto rounded-md border border-[#3a3a3a] bg-offscript-surface p-0 text-offscript-text shadow-[0_24px_80px_rgba(0,0,0,.55)] backdrop:bg-transparent"
+        className="m-0 mx-auto max-h-[calc(100vh-32px)] w-[min(440px,calc(100vw-24px))] overflow-y-auto rounded-md border border-[#3a3a3a] bg-offscript-surface p-0 text-offscript-text shadow-[0_24px_80px_rgba(0,0,0,.55)] backdrop:bg-transparent"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="p-5 sm:p-7">
@@ -62,9 +65,17 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
           <DisplayText
             id="quick-auth-title"
             as="h2"
-            className="mt-5 text-[clamp(36px,10vw,52px)]"
+            className="mt-5 text-[clamp(50px,16vw,79px)]"
           >
-            {activeMode === "login" ? "Welcome back." : "Join OFFSCRIPT."}
+            {activeMode === "login" ? (
+              <span>
+                Welcome back<span className="text-offscript-lime">.</span>
+              </span>
+            ) : (
+              <span>
+                Join OFFSCRIPT<span className="text-offscript-lime">.</span>
+              </span>
+            )}
           </DisplayText>
 
           <div
@@ -99,9 +110,6 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
               onModeChange={setActiveMode}
             />
           </div>
-          <p className="mono mt-4 text-center text-[10px]">
-            Prototype only. Nothing is sent.
-          </p>
         </div>
       </dialog>
     </div>

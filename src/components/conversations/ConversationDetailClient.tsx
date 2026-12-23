@@ -160,7 +160,7 @@ export function ConversationDetailClient({
 
   return (
     <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
-      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-[clamp(24px,4vw,64px)] max-[900px]:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-[clamp(24px,4vw,64px)] max-md:grid-cols-1">
         <div className="min-w-0">
           <Link
             className="mono no-underline hover:text-offscript-text"
@@ -265,17 +265,10 @@ export function ConversationDetailClient({
                 Report
               </button>
             </div>
-            <p className="mono mt-1.5">
-              Following a conversation sends you its new replies. It does not
-              follow @{conversation.username}.
-            </p>
           </article>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#333] pt-[14px]">
-            <DisplayText
-              as="h2"
-              className="text-[32px]"
-            >
+            <DisplayText as="h2" className="text-[32px]">
               {conversation.replies + newReplies.length} replies
             </DisplayText>
             <div className="flex gap-2">
@@ -347,8 +340,8 @@ export function ConversationDetailClient({
                             ?.scrollIntoView({ behavior: "smooth" })
                         }
                       >
-                        Replying to @{reply.quote.username}: “
-                        {reply.quote.text}…”
+                        Replying to @{reply.quote.username}: “{reply.quote.text}
+                        …”
                       </button>
                     )}
                     {reply.spoiler ? (
@@ -362,10 +355,7 @@ export function ConversationDetailClient({
                     )}
                     <div className="mt-1 flex gap-5 text-xs text-offscript-muted">
                       <span>♡ {reply.reactionCount}</span>
-                      <button
-                        type="button"
-                        onClick={() => setReplyTo(reply)}
-                      >
+                      <button type="button" onClick={() => setReplyTo(reply)}>
                         Reply
                       </button>
                     </div>
@@ -374,22 +364,18 @@ export function ConversationDetailClient({
               );
             })
           ) : (
-            <EmptyState
-              eyebrow="Replies"
-              title="Quiet in here."
-            >
+            <EmptyState eyebrow="Replies" title="Quiet in here.">
               Be the first to reply. Use @ to bring someone in.
             </EmptyState>
           )}
 
           <form
-            className="sticky bottom-0 mt-2 border-t border-[#333] bg-offscript-background py-[14px] max-[900px]:fixed max-[900px]:inset-x-0 max-[900px]:bottom-0 max-[900px]:z-40 max-[900px]:px-4 max-[900px]:pb-[calc(10px+env(safe-area-inset-bottom,0px))]"
+            className="sticky bottom-0 max-md:z-[1000] mt-2 border-t border-[#333] bg-offscript-background py-[14px] max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:px-4 max-md:pb-[calc(10px+env(safe-area-inset-bottom,0px))]"
             onSubmit={submitReply}
           >
             {replyTo && (
               <div className="mb-1.5 flex items-center gap-2 font-mono text-xs">
-                Replying to @{replyTo.username}: “
-                {replyTo.text.slice(0, 44)}…”
+                Replying to @{replyTo.username}: “{replyTo.text.slice(0, 44)}…”
                 <button
                   className="border-b border-offscript-muted"
                   type="button"
@@ -427,7 +413,7 @@ export function ConversationDetailClient({
           </form>
         </div>
 
-        <aside className="sticky top-[calc(92px+80px)] self-start max-[900px]:static">
+        <aside className="sticky top-[calc(92px+80px)] self-start max-md:static">
           {title && (
             <div className="mb-7">
               <h4 className="mono mb-2 text-offscript-lime">About</h4>
@@ -443,7 +429,9 @@ export function ConversationDetailClient({
                 <Artwork title={title} variant={title.shape} />
               </Link>
               <b className="mt-2 block">{title.name}</b>
-              <span className="mono">{title.year} · {title.kind}</span>
+              <span className="mono">
+                {title.year} · {title.kind}
+              </span>
             </div>
           )}
           <div className="mb-7">
@@ -461,8 +449,7 @@ export function ConversationDetailClient({
                 </b>
                 <span className="mono">
                   {titles.find(
-                    (candidate) =>
-                      slugify(candidate.name) === item.titleSlug,
+                    (candidate) => slugify(candidate.name) === item.titleSlug,
                   )?.name ?? "General"}{" "}
                   · {item.replies} replies
                 </span>
@@ -478,9 +465,7 @@ export function ConversationDetailClient({
             <span className="mono text-offscript-lime">
               Participants · {participantUsernames.length}
             </span>
-            <span className="mono">
-              {participantsOpen ? "Hide" : "Show"}
-            </span>
+            <span className="mono">{participantsOpen ? "Hide" : "Show"}</span>
           </button>
           {participantsOpen && (
             <div className="mt-2">

@@ -23,38 +23,32 @@ type IndustryPerson = {
   titleSlugs: string[];
 };
 
-export function IndustryProfile({
-  person,
-}: {
-  person: IndustryPerson;
-}) {
+export function IndustryProfile({ person }: { person: IndustryPerson }) {
   const [fullFilmography, setFullFilmography] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const {
-    loggedIn,
-    setLoggedIn,
-    following,
-    toggleFollow,
-  } = usePrototypeState();
+  const { loggedIn, setLoggedIn, following, toggleFollow } =
+    usePrototypeState();
   const slug = slugify(person.name);
   const profile = industryProfiles[slug];
   const knownForSlugs =
-    profile?.knownFor.map((item) => item.slug) ??
-    person.titleSlugs.slice(0, 2);
+    profile?.knownFor.map((item) => item.slug) ?? person.titleSlugs.slice(0, 2);
   const knownFor = knownForSlugs
     .map((knownSlug) => {
       const title = titles.find(
         (candidate) => slugify(candidate.name) === knownSlug,
       );
-      const reason =
-        profile?.knownFor.find((item) => item.slug === knownSlug)?.reason;
+      const reason = profile?.knownFor.find(
+        (item) => item.slug === knownSlug,
+      )?.reason;
       return title ? { title, reason } : null;
     })
     .filter(
       (
         item,
-      ): item is { title: (typeof titles)[number]; reason: string | undefined } =>
-        Boolean(item),
+      ): item is {
+        title: (typeof titles)[number];
+        reason: string | undefined;
+      } => Boolean(item),
     );
   const communityConversations = allConversations
     .filter(
@@ -76,7 +70,9 @@ export function IndustryProfile({
   const creditTitles = titles.filter((title) =>
     person.titleSlugs.includes(slugify(title.name)),
   );
-  const visibleCredits = fullFilmography ? creditTitles : creditTitles.slice(0, 3);
+  const visibleCredits = fullFilmography
+    ? creditTitles
+    : creditTitles.slice(0, 3);
 
   return (
     <PageShell className="block pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
@@ -88,7 +84,8 @@ export function IndustryProfile({
           } as React.CSSProperties
         }
       >
-        <div className="absolute right-[2%] top-0 grid aspect-[3/4] w-[min(40%,400px)] place-items-start p-[18px] font-display text-[72px] font-black text-[#f4f0e8]/50 [font-stretch:62%] max-[900px]:relative max-[900px]:ml-auto max-[900px]:mr-0 max-[900px]:w-[70%] max-[900px]:text-[96px]"
+        <div
+          className="absolute right-[2%] top-0 grid aspect-[3/4] w-[min(40%,400px)] place-items-start p-[18px] font-display text-[72px] font-black text-[#f4f0e8]/50 [font-stretch:62%] max-[900px]:relative max-[900px]:ml-auto max-[900px]:mr-0 max-[900px]:w-[70%] max-[900px]:text-[96px]"
           style={{
             background: `linear-gradient(160deg, hsl(var(--h) 45% 38%), hsl(var(--h) 40% 12%))`,
           }}
@@ -132,13 +129,7 @@ export function IndustryProfile({
       </section>
 
       <section className="mt-14">
-        <p className="mono mb-1 text-offscript-lime">
-          Selected by the OFFSCRIPT editors
-        </p>
-        <DisplayText
-          as="h2"
-          className="mb-4 text-[clamp(40px,7vw,84px)]"
-        >
+        <DisplayText as="h2" className="mb-4 text-[clamp(40px,7vw,84px)]">
           Known for<span className="text-offscript-lime">.</span>
         </DisplayText>
         <div className="flex flex-wrap items-end gap-[clamp(16px,3vw,40px)]">
@@ -168,10 +159,7 @@ export function IndustryProfile({
       </section>
 
       <section className="mt-14">
-        <DisplayText
-          as="h2"
-          className="mb-2 text-[clamp(34px,5vw,60px)]"
-        >
+        <DisplayText as="h2" className="mb-2 text-[clamp(34px,5vw,60px)]">
           Filmography
         </DisplayText>
         <p className="mono mb-2">
@@ -206,10 +194,7 @@ export function IndustryProfile({
             </div>
           ))
         ) : (
-          <EmptyState
-            eyebrow="Filmography"
-            title="No selected credits."
-          >
+          <EmptyState eyebrow="Filmography" title="No selected credits.">
             Credits are not available for this profile yet.
           </EmptyState>
         )}
@@ -228,10 +213,7 @@ export function IndustryProfile({
         <p className="mono mb-1 text-offscript-lime">
           Recurring creative relationships
         </p>
-        <DisplayText
-          as="h2"
-          className="mb-3 text-[clamp(34px,5vw,60px)]"
-        >
+        <DisplayText as="h2" className="mb-3 text-[clamp(34px,5vw,60px)]">
           Frequent collaborators
         </DisplayText>
         <p className="mb-4 max-w-[60ch] font-sans text-sm italic text-offscript-muted">
@@ -266,10 +248,7 @@ export function IndustryProfile({
       </section>
 
       <section className="mx-auto mt-14 max-w-[720px]">
-        <DisplayText
-          as="h2"
-          className="mb-2 text-[clamp(34px,5vw,60px)]"
-        >
+        <DisplayText as="h2" className="mb-2 text-[clamp(34px,5vw,60px)]">
           What the community says
         </DisplayText>
         {communityConversations.length ? (

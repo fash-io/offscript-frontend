@@ -14,7 +14,9 @@ type AuthCredentialsProps = {
   onModeChange?: (mode: AuthMode) => void;
 };
 
-type FieldErrors = Partial<Record<"name" | "email" | "password" | "form", string>>;
+type FieldErrors = Partial<
+  Record<"name" | "email" | "password" | "form", string>
+>;
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -78,13 +80,14 @@ export function AuthCredentialsForm({
         className="flex h-12 w-full items-center justify-center gap-2 rounded-[3px] border border-[#333] bg-offscript-surface text-sm font-medium text-offscript-text transition-colors hover:border-offscript-muted"
         type="button"
         onClick={() =>
-          setGoogleNotice(
-            "Google sign-in is unavailable in this prototype.",
-          )
+          setGoogleNotice("Google sign-in is unavailable in this prototype.")
         }
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
-          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.2 6.2 0 010-12.4c2 0 3.3.9 4 1.6l2.7-2.6A9.9 9.9 0 0012 2a10 10 0 100 20c5.8 0 9.6-4 9.6-9.8 0-.7-.1-1.2-.2-1.7z" />
+          <path
+            fill="#EA4335"
+            d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.2 6.2 0 010-12.4c2 0 3.3.9 4 1.6l2.7-2.6A9.9 9.9 0 0012 2a10 10 0 100 20c5.8 0 9.6-4 9.6-9.8 0-.7-.1-1.2-.2-1.7z"
+          />
         </svg>
         Continue with Google
       </button>
@@ -100,7 +103,10 @@ export function AuthCredentialsForm({
 
       {mode === "signup" && (
         <div>
-          <label className="mb-1.5 block text-[13px] font-medium" htmlFor={`${scope}-name`}>
+          <label
+            className="mb-1.5 block text-[13px] font-medium"
+            htmlFor={`${scope}-name`}
+          >
             Display name
           </label>
           <input
@@ -115,7 +121,11 @@ export function AuthCredentialsForm({
             aria-describedby={errors.name ? `${scope}-name-error` : undefined}
           />
           {errors.name && (
-            <p id={`${scope}-name-error`} className="mt-1.5 text-xs text-[#f0a0a0]" role="alert">
+            <p
+              id={`${scope}-name-error`}
+              className="mt-1.5 text-xs text-[#f0a0a0]"
+              role="alert"
+            >
               {errors.name}
             </p>
           )}
@@ -123,7 +133,10 @@ export function AuthCredentialsForm({
       )}
 
       <div>
-        <label className="mb-1.5 block text-[13px] font-medium" htmlFor={`${scope}-email`}>
+        <label
+          className="mb-1.5 block text-[13px] font-medium"
+          htmlFor={`${scope}-email`}
+        >
           Email address
         </label>
         <input
@@ -138,14 +151,21 @@ export function AuthCredentialsForm({
           aria-describedby={errors.email ? `${scope}-email-error` : undefined}
         />
         {errors.email && (
-          <p id={`${scope}-email-error`} className="mt-1.5 text-xs text-[#f0a0a0]" role="alert">
+          <p
+            id={`${scope}-email-error`}
+            className="mt-1.5 text-xs text-[#f0a0a0]"
+            role="alert"
+          >
             {errors.email}
           </p>
         )}
       </div>
 
       <div>
-        <label className="mb-1.5 block text-[13px] font-medium" htmlFor={`${scope}-password`}>
+        <label
+          className="mb-1.5 block text-[13px] font-medium"
+          htmlFor={`${scope}-password`}
+        >
           Password
         </label>
         <div className="relative">
@@ -155,10 +175,16 @@ export function AuthCredentialsForm({
             type={showPassword ? "text" : "password"}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            placeholder={
+              mode === "signup" ? "At least 8 characters" : "Your password"
+            }
+            autoComplete={
+              mode === "signup" ? "new-password" : "current-password"
+            }
             aria-invalid={Boolean(errors.password)}
-            aria-describedby={errors.password ? `${scope}-password-error` : undefined}
+            aria-describedby={
+              errors.password ? `${scope}-password-error` : undefined
+            }
           />
           <button
             className="absolute right-2 top-1/2 -translate-y-1/2 text-offscript-muted"
@@ -167,14 +193,26 @@ export function AuthCredentialsForm({
             aria-pressed={showPassword}
             onClick={() => setShowPassword((visible) => !visible)}
           >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
           </button>
         </div>
         {errors.password && (
-          <p id={`${scope}-password-error`} className="mt-1.5 text-xs text-[#f0a0a0]" role="alert">
+          <p
+            id={`${scope}-password-error`}
+            className="mt-1.5 text-xs text-[#f0a0a0]"
+            role="alert"
+          >
             {errors.password}
           </p>
         )}
@@ -199,10 +237,11 @@ export function AuthCredentialsForm({
       )}
 
       <AccentButton
-        className="mt-1 h-12 w-full rounded-[3px] disabled:cursor-wait disabled:opacity-70"
+        className="mt-1 h-12 text-sm flex items-center justify-center w-full disabled:cursor-wait disabled:opacity-70"
         type="submit"
         size="large"
         disabled={submitting}
+        square
       >
         {submitting
           ? mode === "login"
@@ -214,7 +253,9 @@ export function AuthCredentialsForm({
       </AccentButton>
 
       {onModeChange && (
-        <p className={`text-center text-sm text-offscript-muted ${compact ? "mt-1" : "mt-2"}`}>
+        <p
+          className={`text-center text-sm text-offscript-muted ${compact ? "mt-1" : "mt-2"}`}
+        >
           {mode === "login" ? "New here?" : "Already a member?"}{" "}
           <button
             className="font-medium text-offscript-text underline decoration-[#777] underline-offset-4"
@@ -262,7 +303,10 @@ export function ForgotPasswordForm({
   return (
     <form className="grid gap-4" onSubmit={submit} noValidate>
       <div>
-        <label className="mono mb-2 block text-offscript-text" htmlFor={`${scope}-reset-email`}>
+        <label
+          className="mono mb-2 block text-offscript-text"
+          htmlFor={`${scope}-reset-email`}
+        >
           Email address
         </label>
         <input
@@ -277,7 +321,11 @@ export function ForgotPasswordForm({
           aria-describedby={error ? `${scope}-reset-error` : undefined}
         />
         {error && (
-          <p id={`${scope}-reset-error`} className="mt-1.5 text-xs text-[#f0a0a0]" role="alert">
+          <p
+            id={`${scope}-reset-error`}
+            className="mt-1.5 text-xs text-[#f0a0a0]"
+            role="alert"
+          >
             {error}
           </p>
         )}

@@ -203,9 +203,6 @@ export function FilmDetail({ title }: { title: Title }) {
             />
           )}
           <FilmRelatedTitles title="Similar films" items={similar} />
-          <p className="mono mt-8">
-            Join to see recommendations from people with your taste.
-          </p>
         </section>
       </TitleDetailSections>
 

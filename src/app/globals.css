@@ -9,7 +9,8 @@
 
 @font-face {
   font-family: Archivo;
-  src: url("/fonts/Archivo-Italic-VariableFont_wdth,wght.ttf") format("truetype");
+  src: url("/fonts/Archivo-Italic-VariableFont_wdth,wght.ttf")
+    format("truetype");
   font-style: italic;
   font-weight: 100 900;
   font-stretch: 62% 125%;
@@ -47,6 +48,9 @@
 @layer components {
   .mono {
     @apply font-mono text-xs font-normal leading-[1.4] text-offscript-muted;
+  }
+  .why {
+    @apply font-sans text-sm italic text-offscript-muted;
   }
 }
 

@@ -75,7 +75,11 @@ export function SocialPost({
       <span className={headlineClass}>{conversation.headline}</span>
     </SpoilerContent>
   ) : onConversationOpen ? (
-    <button className={headlineClass} type="button" onClick={onConversationOpen}>
+    <button
+      className={headlineClass}
+      type="button"
+      onClick={onConversationOpen}
+    >
       {conversation.headline}
     </button>
   ) : (
@@ -87,7 +91,7 @@ export function SocialPost({
     onTitleSelect ? (
       <button
         aria-label={`Quick view: ${title.name}`}
-        className="block w-[52px] text-left max-[900px]:hidden"
+        className="block w-[52px] text-left max-md:hidden"
         type="button"
         onClick={onTitleSelect}
       >
@@ -96,7 +100,7 @@ export function SocialPost({
     ) : (
       <Link
         aria-label={`Open ${title.name}`}
-        className="block w-[52px] max-[900px]:hidden"
+        className="block w-[52px] max-md:hidden"
         href={
           title.kind === "Series"
             ? `/series/${slugify(title.name)}`
@@ -111,9 +115,9 @@ export function SocialPost({
   return (
     <>
       <article
-        className={`grid grid-cols-[52px_minmax(0,1fr)_52px] items-start gap-[14px] border-t border-[#333] ${
+        className={`grid grid-cols-[52px_minmax(0,1fr)_52px] items-start gap-[14px] ${
           compact ? "py-3" : "py-5"
-        } max-[900px]:grid-cols-[52px_minmax(0,1fr)]`}
+        } max-md:grid-cols-[52px_minmax(0,1fr)]`}
       >
         <Link
           aria-label={`Open @${conversation.username}`}
@@ -138,11 +142,6 @@ export function SocialPost({
               @{conversation.username} ·{" "}
               {formatDiscussionAge(conversation.minutesAgo)}
             </span>
-            {conversation.spoiler && (
-              <span className="border border-offscript-lime px-1.5 py-px font-mono text-[11px] text-offscript-lime">
-                SPOILERS
-              </span>
-            )}
           </div>
           {title ? (
             <Link
@@ -158,13 +157,11 @@ export function SocialPost({
           ) : (
             <span className="mono mt-1 block">General entertainment</span>
           )}
-          <div className="mt-2">
-            {headline}
-          </div>
+          <div className="mt-2">{headline}</div>
           <div className="mt-2 flex flex-wrap gap-5 font-mono text-xs text-offscript-muted">
             <button
               aria-pressed={reacted}
-              className={`hover:text-offscript-text ${
+              className={`md:hover:text-offscript-text ${
                 reacted ? "text-offscript-lime" : ""
               }`}
               type="button"

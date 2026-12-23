@@ -72,9 +72,9 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
   ];
 
   return (
-    <PageShell className="block pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-0">
+    <PageShell className="block max-md:px-0">
       <section
-        className="relative mx-[calc(-1*clamp(16px,4vw,48px))] min-h-[clamp(470px,54vw,640px)] overflow-hidden max-md:mx-[-16px] max-md:min-h-[620px]"
+        className="relative mx-[calc(-1*clamp(16px,4vw,48px))] min-h-[clamp(470px,54vw,640px)] overflow-hidden max-md:mx-0 max-md:min-h-[620px]"
         style={
           {
             "--h": person.hue,
@@ -104,15 +104,13 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
               } as React.CSSProperties
             }
           >
-            <Artwork title={title} variant={title.shape} />
+            <Artwork title={title} variant={title.shape} muted />
           </Link>
         ))}
         <div className="absolute bottom-[clamp(20px,3vw,40px)] left-[clamp(16px,4vw,48px)] right-[clamp(16px,4vw,48px)] z-[3] max-w-[560px] max-md:left-4 max-md:right-4">
-          <p className="mono mb-2">
-            Signature banner · {bestPosters.length} of 5 titles
-          </p>
           <DisplayText as="h1" className="mb-3 text-[clamp(64px,8.5vw,128px)]">
-            My best<span className="text-offscript-lime">.</span>
+            @{person.name.split(" ")[0]}
+            {"'"}s best<span className="text-offscript-lime">.</span>
           </DisplayText>
           <div className="flex flex-wrap items-center gap-3.5">
             <Avatar hue={person.hue} size="large" className="size-16" />
@@ -154,9 +152,6 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
               <span className="mono">Following</span>
             </span>
           </div>
-          <p className="mono mt-2">
-            Their Library stays private. Counts are sample data.
-          </p>
         </div>
       </section>
 

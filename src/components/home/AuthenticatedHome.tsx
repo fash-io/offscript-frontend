@@ -11,10 +11,7 @@ import { SocialPost } from "@/components/app/SocialPost";
 import { FollowButton } from "@/components/app/FollowButton";
 import { TabList } from "@/components/shared/TabList";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
-import {
-  communityPeople,
-  YOUR_WATCHED_TITLES,
-} from "@/lib/data/community";
+import { communityPeople, YOUR_WATCHED_TITLES } from "@/lib/data/community";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
@@ -140,7 +137,7 @@ export function AuthenticatedHome() {
                 </div>
                 <Link
                   aria-label="Open His Girl Friday"
-                  className="block w-[190px]"
+                  className="block w-[240px] md:w-[190px]"
                   href="/film/his-girl-friday"
                 >
                   <Artwork title={hisGirlFriday} variant="p" />
@@ -167,11 +164,10 @@ export function AuthenticatedHome() {
             ))}
 
             <section className="border-t border-[#333] py-[26px]">
-              <p className="mono text-offscript-lime">New &amp; noteworthy</p>
-              <DisplayText
-                as="h2"
-                className="mb-3 text-[clamp(28px,4vw,42px)]"
-              >
+              <p className="mono text-offscript-lime mb-1">
+                New &amp; noteworthy
+              </p>
+              <DisplayText as="h2" className="mb-3 text-[clamp(28px,4vw,42px)]">
                 What&apos;s new.
               </DisplayText>
               <p className="mono mb-2">
@@ -218,11 +214,8 @@ export function AuthenticatedHome() {
             </section>
 
             <section className="border-t border-[#333] py-[26px]">
-              <p className="mono text-offscript-lime">Under the radar</p>
-              <DisplayText
-                as="h2"
-                className="mb-3 text-[clamp(28px,4vw,42px)]"
-              >
+              <p className="mono text-offscript-lime mb-1">Under the radar</p>
+              <DisplayText as="h2" className="mb-3 text-[clamp(28px,4vw,42px)]">
                 Not everything good gets the attention.
               </DisplayText>
               <p className="mono mb-3">
@@ -246,11 +239,7 @@ export function AuthenticatedHome() {
                         }
                         key={slug}
                       >
-                        <Artwork
-                          title={title}
-                          variant={title.shape}
-                          muted
-                        />
+                        <Artwork title={title} variant={title.shape} muted />
                         <b className="mt-2 block">{title.name}</b>
                         <span className="mono">
                           {index === 0
@@ -266,44 +255,39 @@ export function AuthenticatedHome() {
               </div>
             </section>
 
-            {loggedIn && (
-              <section className="border-t border-[#333] py-[26px]">
-                <p className="mono text-offscript-lime">Your taste twin</p>
-                <div className="flex items-center gap-3">
-                  <Avatar hue={tasteTwin.hue} size="small" />
+            <section className="border-t border-[#333] py-[26px]">
+              <p className="mono text-offscript-lime mb-1">Your taste twin</p>
+              <div className="flex items-center gap-3">
+                <Avatar hue={tasteTwin.hue} size="small" />
+                <Link
+                  className="min-w-[200px] flex-1 no-underline"
+                  href={`/members/${tasteTwin.username}`}
+                >
+                  <b className="block text-xl">{tasteTwin.name}</b>
+                  <span className="mono">
+                    @{tasteTwin.username} · 3 titles in common
+                  </span>
+                </Link>
+                <FollowButton username={tasteTwin.username} />
+              </div>
+              <p className="my-3 max-w-[56ch] font-sans text-sm italic text-offscript-muted">
+                You both watched Nosferatu, Metropolis and The Kid. Here is what
+                they love that you have not seen yet.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {tasteTwinTitles.map((title) => (
                   <Link
-                    className="min-w-[200px] flex-1 no-underline"
-                    href={`/members/${tasteTwin.username}`}
+                    aria-label={`Open ${title.name}`}
+                    className="block w-[92px] no-underline"
+                    href={`/film/${slugify(title.name)}`}
+                    key={title.name}
                   >
-                    <b className="block text-xl">{tasteTwin.name}</b>
-                    <span className="mono">
-                      @{tasteTwin.username} · 3 titles in common
-                    </span>
+                    <Artwork title={title} variant={title.shape} />
+                    <span className="mono mt-1.5 block">{title.name}</span>
                   </Link>
-                  <FollowButton username={tasteTwin.username} />
-                </div>
-                <p className="my-3 max-w-[56ch] font-sans text-sm italic text-offscript-muted">
-                  You both watched Nosferatu, Metropolis and The Kid. Here is
-                  what they love that you have not seen yet.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  {tasteTwinTitles.map((title) => (
-                    <Link
-                      aria-label={`Open ${title.name}`}
-                      className="block w-[92px] no-underline"
-                      href={`/film/${slugify(title.name)}`}
-                      key={title.name}
-                    >
-                      <Artwork title={title} variant={title.shape} />
-                      <span className="mono mt-1.5 block">{title.name}</span>
-                    </Link>
-                  ))}
-                </div>
-                <p className="mono mt-3">
-                  Overlap counts shared titles, nothing more. Sample data.
-                </p>
-              </section>
-            )}
+                ))}
+              </div>
+            </section>
 
             {catchUp && (
               <p className="mono border-t border-[#333] py-6">

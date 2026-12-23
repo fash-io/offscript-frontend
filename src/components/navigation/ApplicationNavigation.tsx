@@ -26,7 +26,6 @@ export function ApplicationNavigation() {
   const desktopItems: NavItem[] = [
     { label: "Home", href: homeHref },
     { label: "Conversations", href: routes.conversations },
-    { label: "People", href: routes.people },
     { label: "Explore", href: routes.discovery },
     ...(loggedIn ? [{ label: "Library", href: routes.library }] : []),
   ];
@@ -38,7 +37,7 @@ export function ApplicationNavigation() {
           href: routes.conversations,
           mobileLabel: "Talk",
         },
-        { label: "People", href: routes.people },
+        { label: "Explore", href: routes.discovery },
         { label: "Library", href: routes.library },
         { label: "Profile", href: routes.profile, mobileLabel: "You" },
       ]
@@ -49,7 +48,6 @@ export function ApplicationNavigation() {
           href: routes.conversations,
           mobileLabel: "Talk",
         },
-        { label: "People", href: routes.people },
         { label: "Explore", href: routes.discovery },
         { label: "Join", href: `${routes.auth}?mode=signup` },
       ];
@@ -62,6 +60,7 @@ export function ApplicationNavigation() {
   if (
     pathname.startsWith(routes.auth) ||
     pathname.startsWith("/film") ||
+    pathname.startsWith("/onboarding") ||
     pathname.startsWith("/series")
   )
     return null;

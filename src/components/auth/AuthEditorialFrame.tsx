@@ -16,7 +16,7 @@ export function AuthEditorialFrame() {
       )}
       <div className="absolute inset-0 [background-image:linear-gradient(0deg,rgba(0,0,0,0.82),transparent_58%),linear-gradient(90deg,rgba(0,0,0,0.35),transparent_40%)]" />
       <div className="absolute bottom-[10%] left-[clamp(24px,4vw,56px)] right-[clamp(24px,4vw,56px)] z-[3] grid max-w-[540px] gap-2 text-offscript-text lg:bottom-[13%]">
-        <p className="mono text-[#cfc8b8]">OFFSCRIPT / WEEKLY FRAME</p>
+        {/* <p className="mono text-[#cfc8b8]">OFFSCRIPT / WEEKLY FRAME</p> */}
         <h2 className="m-0 max-w-[12ch] font-display text-[44px] font-black uppercase leading-[.86] [font-stretch:62%] lg:text-[clamp(52px,7vw,108px)]">
           Nosferatu
         </h2>
