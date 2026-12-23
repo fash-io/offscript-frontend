@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { usePrototypeState, type TitleAction } from "@/components/providers/PrototypeStateProvider";
+import {
+  usePrototypeState,
+  type TitleAction,
+} from "@/components/providers/PrototypeStateProvider";
 import { useSeriesProgress } from "@/components/providers/SeriesProgressProvider";
 import { MembersOnly } from "@/components/app/MembersOnly";
 import { Artwork } from "@/components/media/Artwork";
@@ -55,9 +58,7 @@ export default function LibraryTabClient({
     .filter(
       (title) =>
         filter === "all" ||
-        (filter === "movies"
-          ? title.kind === "Film"
-          : title.kind === "Series"),
+        (filter === "movies" ? title.kind === "Film" : title.kind === "Series"),
     )
     .sort((left, right) =>
       sort === "alpha"
@@ -85,8 +86,7 @@ export default function LibraryTabClient({
     }
     if (destination === tab) return;
     if (library[tab].has(slug)) toggleTitleAction(slug, tab);
-    if (!library[destination].has(slug))
-      toggleTitleAction(slug, destination);
+    if (!library[destination].has(slug)) toggleTitleAction(slug, destination);
   };
 
   const emptyCopy: Record<
@@ -180,9 +180,7 @@ export default function LibraryTabClient({
               <select
                 className="border border-[#333] bg-offscript-surface p-1.5 text-offscript-text"
                 value={sort}
-                onChange={(event) =>
-                  setSort(event.target.value as LibrarySort)
-                }
+                onChange={(event) => setSort(event.target.value as LibrarySort)}
               >
                 <option value="added">Recently Added</option>
                 <option value="alpha">Alphabetical</option>
@@ -266,7 +264,8 @@ export default function LibraryTabClient({
                     {title.name}
                   </strong>
                   <span className="mono">
-                    {title.year} · {title.kind === "Series" ? "TV Show" : "Film"}
+                    {title.year} ·{" "}
+                    {title.kind === "Series" ? "TV Show" : "Film"}
                   </span>
                   {progress && (
                     <>

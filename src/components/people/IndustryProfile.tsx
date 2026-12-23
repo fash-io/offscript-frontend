@@ -121,9 +121,6 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
             >
               {followingPerson ? "Following" : "Follow"}
             </ActionButton>
-            <span className="mono">
-              One profile, every profession. Bio is a prototype summary.
-            </span>
           </div>
         </div>
       </section>
@@ -132,7 +129,7 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
         <DisplayText as="h2" className="mb-4 text-[clamp(40px,7vw,84px)]">
           Known for<span className="text-offscript-lime">.</span>
         </DisplayText>
-        <div className="flex flex-wrap items-end gap-[clamp(16px,3vw,40px)]">
+        <div className="flex flex-wrap items-end gap-x- gap-[clamp(16px,3vw,40px)]">
           {knownFor.map(({ title, reason }, index) => (
             <Link
               aria-label={`Open ${title.name}`}
@@ -145,12 +142,15 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
               key={title.name}
             >
               <span
-                className="block"
+                className="block w-full"
                 style={{ width: index === 0 ? 200 : 130 }}
               >
                 <Artwork title={title} variant={title.shape} />
               </span>
-              <p className="mt-2 text-sm italic text-offscript-muted">
+              <p
+                className="mt-2 why text-wrap"
+                style={{ width: index === 0 ? 200 : 130 }}
+              >
                 {reason ?? "A selected title from this profile."}
               </p>
             </Link>
@@ -162,19 +162,16 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
         <DisplayText as="h2" className="mb-2 text-[clamp(34px,5vw,60px)]">
           Filmography
         </DisplayText>
-        <p className="mono mb-2">
-          Role on each production, not a blanket label. Selected film credits;
-          verify before publishing.
-        </p>
         {visibleCredits.length ? (
           visibleCredits.map((title) => (
             <div
-              className="grid grid-cols-[70px_minmax(0,1fr)_auto] items-start gap-[14px] border-t border-[#333] py-4"
+              className="grid grid-cols-[50px_45px_minmax(0,1fr)_auto] items-start gap-[14px] border-t border-[#333] py-4"
               key={title.name}
             >
               <span className="font-display text-[28px] text-offscript-muted [font-stretch:62%]">
                 {title.year}
               </span>
+              <Artwork title={title} />
               <div>
                 <b className="block">{title.name}</b>
                 <span className="mono block">
@@ -210,9 +207,6 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
       </section>
 
       <section className="mt-14">
-        <p className="mono mb-1 text-offscript-lime">
-          Recurring creative relationships
-        </p>
         <DisplayText as="h2" className="mb-3 text-[clamp(34px,5vw,60px)]">
           Frequent collaborators
         </DisplayText>

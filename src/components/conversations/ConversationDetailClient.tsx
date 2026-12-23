@@ -370,7 +370,7 @@ export function ConversationDetailClient({
           )}
 
           <form
-            className="sticky bottom-0 max-md:z-[1000] mt-2 border-t border-[#333] bg-offscript-background py-[14px] max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:px-4 max-md:pb-[calc(10px+env(safe-area-inset-bottom,0px))]"
+            className="sticky bottom-0 max-md:z-[50] mt-2 border-t border-[#333] bg-offscript-background py-[14px] max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:px-4 max-md:pb-[calc(10px+env(safe-area-inset-bottom,0px))]"
             onSubmit={submitReply}
           >
             {replyTo && (

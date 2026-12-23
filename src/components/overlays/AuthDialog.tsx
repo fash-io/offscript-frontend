@@ -30,7 +30,7 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto bg-[rgba(10,10,10,.68)] px-3 py-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-[85] flex items-end justify-center overflow-y-auto bg-[rgba(10,10,10,.68)] backdrop-blur-[3px]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -42,7 +42,7 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
         tabIndex={-1}
         aria-modal="true"
         aria-labelledby="quick-auth-title"
-        className="m-0 mx-auto max-h-[calc(100vh-32px)] w-[min(440px,calc(100vw-24px))] overflow-y-auto rounded-md border border-[#3a3a3a] bg-offscript-surface p-0 text-offscript-text shadow-[0_24px_80px_rgba(0,0,0,.55)] backdrop:bg-transparent"
+        className="m-0 mx-auto max-h-[calc(100vh-32px)] overflow-y-auto rounded-md border border-[#3a3a3a] bg-offscript-surface p-0 text-offscript-text shadow-[0_24px_80px_rgba(0,0,0,.55)] backdrop:bg-transparent"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="p-5 sm:p-7">

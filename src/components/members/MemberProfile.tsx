@@ -72,90 +72,95 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
   ];
 
   return (
-    <PageShell className="block max-md:px-0">
+    <PageShell className="block !mx-auto !min-w-full !px-0">
       <section
-        className="relative mx-[calc(-1*clamp(16px,4vw,48px))] min-h-[clamp(470px,54vw,640px)] overflow-hidden max-md:mx-0 max-md:min-h-[620px]"
+        className="w-full"
         style={
           {
             "--h": person.hue,
-            background: `radial-gradient(circle at 78% 30%, hsl(${person.hue} 55% 30% / .7), transparent 60%), #242424`,
+            background: `linear-gradient(180deg, transparent 0, hsl(var(--h) 45% 30% / .14) 38%, transparent 92%)`,
           } as React.CSSProperties
         }
       >
-        {bestPosters.map((title, index) => (
-          <Link
-            aria-label={`Open ${title.name}`}
-            className="absolute left-[var(--desktop-left)] top-[var(--desktop-top)] w-[var(--poster-width)] rotate-[var(--poster-rotation)] shadow-[0_18px_40px_rgba(0,0,0,.35)] max-md:left-[var(--mobile-left)] max-md:top-[var(--mobile-top)] max-md:w-[var(--mobile-poster-width)] max-md:rotate-0"
-            href={
-              title.kind === "Series"
-                ? `/series/${slugify(title.name)}`
-                : `/film/${slugify(title.name)}`
-            }
-            key={title.name}
-            style={
-              {
-                "--desktop-left": bannerPositions[index]?.desktop[0],
-                "--desktop-top": bannerPositions[index]?.desktop[1],
-                "--mobile-left": bannerPositions[index]?.mobile[0],
-                "--mobile-top": bannerPositions[index]?.mobile[1],
-                "--poster-width": bannerPositions[index]?.desktop[2],
-                "--poster-rotation": bannerPositions[index]?.desktop[3],
-                "--mobile-poster-width": bannerPositions[index]?.mobile[2],
-              } as React.CSSProperties
-            }
-          >
-            <Artwork title={title} variant={title.shape} muted />
-          </Link>
-        ))}
-        <div className="absolute bottom-[clamp(20px,3vw,40px)] left-[clamp(16px,4vw,48px)] right-[clamp(16px,4vw,48px)] z-[3] max-w-[560px] max-md:left-4 max-md:right-4">
-          <DisplayText as="h1" className="mb-3 text-[clamp(64px,8.5vw,128px)]">
-            @{person.name.split(" ")[0]}
-            {"'"}s best<span className="text-offscript-lime">.</span>
-          </DisplayText>
-          <div className="flex flex-wrap items-center gap-3.5">
-            <Avatar hue={person.hue} size="large" className="size-16" />
-            <div>
-              <b className="block text-xl">{person.name}</b>
-              <span className="mono">@{person.username}</span>
+        <div className="relative px-page-gutter max-w-content mx-auto min-h-[clamp(470px,54vw,640px)] overflow-hidden max-md:mx-0 max-md:min-h-[620px]">
+          {bestPosters.map((title, index) => (
+            <Link
+              aria-label={`Open ${title.name}`}
+              className="absolute left-[var(--desktop-left)] top-[var(--desktop-top)] w-[var(--poster-width)] rotate-[var(--poster-rotation)] shadow-[0_18px_40px_rgba(0,0,0,.35)] max-md:left-[var(--mobile-left)] max-md:top-[var(--mobile-top)] max-md:w-[var(--mobile-poster-width)]"
+              href={
+                title.kind === "Series"
+                  ? `/series/${slugify(title.name)}`
+                  : `/film/${slugify(title.name)}`
+              }
+              key={title.name}
+              style={
+                {
+                  "--desktop-left": bannerPositions[index]?.desktop[0],
+                  "--desktop-top": bannerPositions[index]?.desktop[1],
+                  "--mobile-left": bannerPositions[index]?.mobile[0],
+                  "--mobile-top": bannerPositions[index]?.mobile[1],
+                  "--poster-width": bannerPositions[index]?.desktop[2],
+                  "--poster-rotation": bannerPositions[index]?.desktop[3],
+                  "--mobile-poster-width": bannerPositions[index]?.mobile[2],
+                } as React.CSSProperties
+              }
+            >
+              <Artwork title={title} variant={title.shape} />
+            </Link>
+          ))}
+          <div className="absolute bottom-[clamp(20px,3vw,40px)] left-[clamp(16px,4vw,48px)] right-[clamp(16px,4vw,48px)] z-[3] max-w-[560px] max-md:left-4 max-md:right-4">
+            <DisplayText
+              as="h1"
+              className="mb-3 text-[clamp(64px,8.5vw,128px)] [text-shadow:0_4px_40px_rgba(10,10,10,.65)]"
+            >
+              @{person.name.split(" ")[0]}
+              {"'"}s best<span className="text-offscript-lime">.</span>
+            </DisplayText>
+            <div className="flex flex-wrap items-center gap-3.5">
+              <Avatar hue={person.hue} size="large" className="size-16" />
+              <div>
+                <b className="block text-xl">{person.name}</b>
+                <span className="mono">@{person.username}</span>
+              </div>
+              {ownProfile ? (
+                <span className="flex flex-wrap gap-3">
+                  <Link
+                    className="rounded-[3px] border border-[#f4f0e8] px-4 py-[7px] text-[13px] no-underline"
+                    href="/profile/edit"
+                  >
+                    EDIT PROFILE
+                  </Link>
+                  <Link
+                    className="rounded-[3px] border border-offscript-lime px-4 py-[7px] text-[13px] no-underline"
+                    href="/profile/edit-mybest"
+                  >
+                    EDIT MY BEST
+                  </Link>
+                </span>
+              ) : (
+                <FollowButton username={person.username} />
+              )}
             </div>
-            {ownProfile ? (
-              <span className="flex flex-wrap gap-3">
-                <Link
-                  className="rounded-[3px] border border-[#f4f0e8] px-4 py-[7px] text-[13px] no-underline"
-                  href="/profile/edit"
-                >
-                  EDIT PROFILE
-                </Link>
-                <Link
-                  className="rounded-[3px] border border-offscript-lime px-4 py-[7px] text-[13px] no-underline"
-                  href="/profile/edit-mybest"
-                >
-                  EDIT MY BEST
-                </Link>
+            <p className="mt-3 mb-3">{person.bio}</p>
+            <div className="flex gap-[18px]">
+              <span>
+                <b className="font-display text-[22px] [font-stretch:62%]">
+                  {profile?.followers ?? 128}
+                </b>{" "}
+                <span className="mono">Followers</span>
               </span>
-            ) : (
-              <FollowButton username={person.username} />
-            )}
-          </div>
-          <p className="mt-3 mb-3">{person.bio}</p>
-          <div className="flex gap-[18px]">
-            <span>
-              <b className="font-display text-[22px] [font-stretch:62%]">
-                {profile?.followers ?? 128}
-              </b>{" "}
-              <span className="mono">Followers</span>
-            </span>
-            <span>
-              <b className="font-display text-[22px] [font-stretch:62%]">
-                {profile?.following ?? 64}
-              </b>{" "}
-              <span className="mono">Following</span>
-            </span>
+              <span>
+                <b className="font-display text-[22px] [font-stretch:62%]">
+                  {profile?.following ?? 64}
+                </b>{" "}
+                <span className="mono">Following</span>
+              </span>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="px-page-gutter max-md:px-4">
+      <div className="px-page-gutter max-w-content mx-auto max-md:px-4">
         <section className="mt-14">
           <p className="mono mb-1 text-offscript-lime">
             What they&apos;d tell a friend
@@ -192,7 +197,7 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
             Public collections
           </DisplayText>
           {publicCollections.length ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))]  md:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
               {publicCollections.map((collection) => (
                 <article key={collection.title}>
                   <div className="flex h-[120px] overflow-hidden bg-offscript-surface p-3">
