@@ -36,7 +36,14 @@ export function AuthCredentialsForm({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [googleNotice, setGoogleNotice] = useState("");
+
+  const googleSubmit = () => {
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      onSuccess();
+    }, 450);
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -64,7 +71,6 @@ export function AuthCredentialsForm({
     }
 
     setSubmitting(true);
-    setGoogleNotice("");
     window.setTimeout(() => {
       setSubmitting(false);
       onSuccess();
@@ -79,9 +85,7 @@ export function AuthCredentialsForm({
       <button
         className="flex h-12 w-full items-center justify-center gap-2 rounded-[3px] border border-[#333] bg-offscript-surface text-sm font-medium text-offscript-text transition-colors hover:border-offscript-muted"
         type="button"
-        onClick={() =>
-          setGoogleNotice("Google sign-in is unavailable in this prototype.")
-        }
+        onClick={googleSubmit}
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
           <path
@@ -91,11 +95,6 @@ export function AuthCredentialsForm({
         </svg>
         Continue with Google
       </button>
-      {googleNotice && (
-        <p className="mono mt-[-8px] text-[#d7b9a1]" role="status">
-          {googleNotice}
-        </p>
-      )}
 
       <div className="my-0.5 flex items-center gap-3 font-mono text-[11px] font-medium text-offscript-muted before:h-px before:flex-1 before:bg-[#333] before:content-[''] after:h-px after:flex-1 after:bg-[#333] after:content-['']">
         <span>OR</span>
@@ -303,12 +302,6 @@ export function ForgotPasswordForm({
   return (
     <form className="grid gap-4" onSubmit={submit} noValidate>
       <div>
-        <label
-          className="mono mb-2 block text-offscript-text"
-          htmlFor={`${scope}-reset-email`}
-        >
-          Email address
-        </label>
         <input
           id={`${scope}-reset-email`}
           className="w-full rounded-[2px] border border-[#333] bg-offscript-surface p-3 text-[15px] text-offscript-text placeholder:text-[#777] focus:border-offscript-lime"
@@ -331,10 +324,11 @@ export function ForgotPasswordForm({
         )}
       </div>
       <AccentButton
-        className="mt-1 h-12 w-full rounded-[3px] disabled:cursor-wait disabled:opacity-70"
+        className="mt-1 h-12 text-sm flex items-center justify-center w-full disabled:cursor-wait disabled:opacity-70"
         type="submit"
         size="large"
         disabled={submitting}
+        square
       >
         {submitting ? "Sending..." : "Send Reset Link"}
       </AccentButton>

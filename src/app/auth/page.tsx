@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import {
@@ -43,9 +42,9 @@ function AuthPageContent() {
   };
 
   return (
-    <main className="md:grid min-h-screen grid-cols-1 bg-offscript-background text-offscript-text md:grid-cols-[55fr_45fr]">
+    <main className="lg:grid min-h-screen grid-cols-1 bg-offscript-background text-offscript-text lg:grid-cols-[55fr_45fr]">
       <AuthEditorialFrame />
-      <section className="grid min-h-screen content-center px-[clamp(24px,5vw,72px)] max-md:min-h-0 max-md:px-5 max-md:pb-[60px] max-md:pt-6">
+      <section className="grid min-h-screen content-center px-[clamp(24px,5vw,72px)] max-lg:min-h-0 max-lg:px-5 max-lg:pb-[30px] max-lg:pt-6">
         <div className="mx-auto w-full max-w-[400px]">
           {state === "forgot" ? (
             resetEmail ? (
@@ -114,7 +113,7 @@ function AuthPageContent() {
               </DisplayText>
 
               <div
-                className="mt-5 hidden md:grid grid-cols-2 border-b border-[#3a3a3a]"
+                className="mt-5 hidden lg:grid grid-cols-2 border-b border-[#3a3a3a]"
                 role="tablist"
                 aria-label="Authentication mode"
               >

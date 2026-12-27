@@ -12,6 +12,7 @@ import { series } from "@/lib/data/series";
 import { getDiscoverySignal } from "@/lib/data/discovery-signals";
 import { ExploreTitleBrowser } from "@/components/explore/ExploreTitleBrowser";
 import { ExploreCategoryNavigation } from "@/components/explore/ExploreCategoryNavigation";
+import { PageShell } from "@/components/app/PageShell";
 
 const categories = ["movies", "shows", "collections"] as const;
 type Category = (typeof categories)[number];
@@ -71,7 +72,7 @@ async function ExploreCategoryContent({
   const normalized = category as Category;
   if (normalized === "collections") {
     return (
-      <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4">
+      <PageShell>
         <ExploreCategoryNavigation active="collections" />
         <DisplayText as="h1" className="mb-8 text-[clamp(48px,9vw,120px)]">
           Collections
@@ -96,7 +97,7 @@ async function ExploreCategoryContent({
             </span>
           </Link>
         ))}
-      </main>
+      </PageShell>
     );
   }
   const filters = Object.fromEntries(

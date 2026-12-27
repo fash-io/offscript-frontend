@@ -4,24 +4,23 @@ import { useState } from "react";
 import { ActionButton } from "@/components/shared/ActionButton";
 import { ReactionStats } from "@/components/shared/ReactionStats";
 import { getReactionSummary } from "@/lib/utils/series";
+import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 
 type SeriesReactionProps = {
   reactionKey: string;
-  label: string;
   note?: string;
   compact?: boolean;
 };
 
 export function SeriesReaction({
   reactionKey,
-  label,
-  note = "Sample community data for the prototype. Show, season and episode reactions are counted separately.",
   compact = false,
 }: SeriesReactionProps) {
   const [reactions, setReactions] = useState<
     Record<string, "like" | "dislike">
   >({});
   const reaction = reactions[reactionKey] ?? null;
+  const { requireAuth } = usePrototypeState();
   const base = getReactionSummary(reactionKey);
   const liked = base.liked + (reaction === "like" ? 1 : 0);
   const total = base.total + (reaction ? 1 : 0);
@@ -40,7 +39,6 @@ export function SeriesReaction({
 
   return (
     <div>
-      <p className="mono text-offscript-lime">{label}</p>
       <ReactionStats
         compact={compact}
         percentage={percentage}
@@ -56,7 +54,9 @@ export function SeriesReaction({
           active={reaction === "like"}
           type="button"
           aria-pressed={reaction === "like"}
-          onClick={() => updateReaction("like")}
+          onClick={() =>
+            requireAuth("Like this series", () => updateReaction("like"))
+          }
         >
           {reaction === "like" ? "Liked" : "Like"}
         </ActionButton>
@@ -64,12 +64,13 @@ export function SeriesReaction({
           active={reaction === "dislike"}
           type="button"
           aria-pressed={reaction === "dislike"}
-          onClick={() => updateReaction("dislike")}
+          onClick={() =>
+            requireAuth("Dislike this series", () => updateReaction("dislike"))
+          }
         >
           {reaction === "dislike" ? "Disliked" : "Dislike"}
         </ActionButton>
       </div>
-      {!compact && <p className="mono mt-4">{note}</p>}
     </div>
   );
 }

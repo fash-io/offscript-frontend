@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type PropsWithChildren } from "react";
+import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import type { SeriesDetails } from "@/lib/types/series";
 import { getAiredEpisodeKeys } from "@/lib/utils/series";
 
@@ -17,10 +18,13 @@ const SeriesProgressContext = createContext<SeriesProgressContextValue | null>(n
 
 export function SeriesProgressProvider({ children }: PropsWithChildren) {
   const [progress, setProgress] = useState<ProgressState>({});
+  const { requireAuth } = usePrototypeState();
 
   const value = useMemo<SeriesProgressContextValue>(() => ({
     watchedEpisodes: (slug) => progress[slug] ?? new Set<string>(),
-    toggleEpisode: (slug, season, episode) => {
+    toggleEpisode: (slug, season, episode) => requireAuth(
+      "Track episodes in your watched history",
+      () => {
       setProgress((current) => {
         const next = new Set(current[slug] ?? []);
         const key = `${season}:${episode}`;
@@ -28,8 +32,11 @@ export function SeriesProgressProvider({ children }: PropsWithChildren) {
         else next.add(key);
         return { ...current, [slug]: next };
       });
-    },
-    toggleSeason: (details, seasonNumber) => {
+      },
+    ),
+    toggleSeason: (details, seasonNumber) => requireAuth(
+      "Track seasons in your watched history",
+      () => {
       const aired = getAiredEpisodeKeys(details).filter((key) => Number(key.split(":")[0]) === seasonNumber);
       setProgress((current) => {
         const next = new Set(current[details.slug] ?? []);
@@ -37,8 +44,11 @@ export function SeriesProgressProvider({ children }: PropsWithChildren) {
         aired.forEach((key) => markWatched ? next.add(key) : next.delete(key));
         return { ...current, [details.slug]: next };
       });
-    },
-    toggleSeries: (details) => {
+      },
+    ),
+    toggleSeries: (details) => requireAuth(
+      "Track series in your watched history",
+      () => {
       const aired = getAiredEpisodeKeys(details);
       setProgress((current) => {
         const next = new Set(current[details.slug] ?? []);
@@ -46,8 +56,9 @@ export function SeriesProgressProvider({ children }: PropsWithChildren) {
         aired.forEach((key) => markWatched ? next.add(key) : next.delete(key));
         return { ...current, [details.slug]: next };
       });
-    },
-  }), [progress]);
+      },
+    ),
+  }), [progress, requireAuth]);
 
   return <SeriesProgressContext.Provider value={value}>{children}</SeriesProgressContext.Provider>;
 }

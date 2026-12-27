@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { PageShell } from "@/components/app/PageShell";
 import { DisplayText } from "@/components/shared/DisplayText";
-import { LeadText } from "@/components/shared/LeadText";
 import { DiscoveryTitleTile } from "@/components/community/DiscoveryTitleTile";
 import { ExploreCategoryNavigation } from "@/components/explore/ExploreCategoryNavigation";
 import { genres } from "@/lib/data/genres";
@@ -38,8 +38,16 @@ export function ExploreTitleBrowser({
 }: ExploreTitleBrowserProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(12);
+  const previousCategory = useRef(category);
   const label = category === "movies" ? "Movies" : "TV Shows";
   const basePath = `/explore/${category}`;
+
+  useEffect(() => {
+    if (previousCategory.current === category) return;
+    previousCategory.current = category;
+    setVisibleCount(12);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [category]);
 
   const filterHref = (key: string, value?: string) => {
     const params = new URLSearchParams(Object.entries(filters));
@@ -50,9 +58,7 @@ export function ExploreTitleBrowser({
   };
 
   const decadeOptions = [
-    ...new Set(
-      allTitles.map((title) => `${Math.floor(title.year / 10) * 10}`),
-    ),
+    ...new Set(allTitles.map((title) => `${Math.floor(title.year / 10) * 10}`)),
   ]
     .sort()
     .map((value) => [`${value}s`, value] as const);
@@ -67,7 +73,11 @@ export function ExploreTitleBrowser({
     .sort()
     .map((value) => [value!, value!] as const);
   const filterGroups = [
-    { key: "genre", label: "Genre", options: genres.map((value) => [value, value]) },
+    {
+      key: "genre",
+      label: "Genre",
+      options: genres.map((value) => [value, value]),
+    },
     { key: "decade", label: "Decade", options: decadeOptions },
     { key: "country", label: "Country", options: countryOptions },
     { key: "language", label: "Language", options: languageOptions },
@@ -96,30 +106,27 @@ export function ExploreTitleBrowser({
   ];
 
   return (
-    <main className="min-h-screen pb-[120px]">
-      <section className="px-page-gutter pb-5 pt-[clamp(28px,4vw,56px)]">
-        <p className="mono mt-3 mb-3 text-offscript-lime">
-          OFFSCRIPT / DISCOVER / BROWSE
-        </p>
+    <PageShell>
+      <section className="">
         <DisplayText
           as="h1"
-          className="mt-[6px] -ml-[.03em] text-[clamp(64px,11.5vw,150px)] leading-[.8] max-md:text-[64px]"
+          className="mt-[6px] -ml-[.03em] text-[clamp(64px,11.5vw,180px)] leading-[.8] max-md:text-[64px]"
         >
-          {label}<b className="text-offscript-lime">.</b>
+          {label}
+          <b className="text-offscript-lime">.</b>
         </DisplayText>
-        <LeadText className="mt-4 max-w-[34ch] !text-[clamp(18px,2.2vw,26px)]">
-          Find something worth watching. Browse the catalogue your way.
-        </LeadText>
       </section>
 
       <ExploreCategoryNavigation active={category} />
 
-      <section className="px-page-gutter py-8">
+      <section className="py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-5">
           <button
             aria-expanded={filtersOpen}
             className={`border-b-2 py-1.5 font-mono text-sm ${
-              filtersOpen ? "border-offscript-lime text-offscript-lime" : "border-[#555]"
+              filtersOpen
+                ? "border-offscript-lime text-offscript-lime"
+                : "border-[#555]"
             }`}
             onClick={() => setFiltersOpen((open) => !open)}
             type="button"
@@ -234,9 +241,11 @@ export function ExploreTitleBrowser({
             )}
           </>
         ) : (
-          <p className="mono py-8">Nothing matches those filters. Try removing one.</p>
+          <p className="mono py-8">
+            Nothing matches those filters. Try removing one.
+          </p>
         )}
       </section>
-    </main>
+    </PageShell>
   );
 }

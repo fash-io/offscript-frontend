@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MembersOnly } from "@/components/app/MembersOnly";
+import { PageShell } from "@/components/app/PageShell";
 import { InitialAvatar } from "@/components/shared/InitialAvatar";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
+import { routes } from "@/lib/constants/routes";
 
 type NotificationType = "people" | "conv" | "off";
 type NotificationItem = {
@@ -22,10 +24,10 @@ type NotificationItem = {
 const initialNotifications: NotificationItem[] = [
   { id: 1, group: "Today", type: "conv", username: "dami.d", message: <><strong>@dami</strong> and 4 others liked your conversation “The clock scene”</>, age: "12m", unread: true, href: "/conversations" },
   { id: 2, group: "Today", type: "conv", username: "sade.s", message: <><strong>@sade</strong> replied: “@tola the ending hit me later, on the bus.”</>, age: "40m", unread: true, href: "/conversations" },
-  { id: 3, group: "Today", type: "people", username: "yinka.reels", message: <><strong>@yinka</strong> and 2 others started following you</>, age: "2h", unread: true, href: "/people" },
+  { id: 3, group: "Today", type: "people", username: "yinka.reels", message: <><strong>@yinka</strong> and 2 others started following you</>, age: "2h", unread: true, href: routes.people },
   { id: 4, group: "Today", type: "conv", username: "maro.k", message: <><strong>@maro</strong> mentioned you: “@tola what did you watch?”</>, age: "3h", unread: false, href: "/conversations" },
   { id: 5, group: "Yesterday", type: "off", message: <><strong>Under the Radar</strong> is live on Home. Three overlooked titles, hand-picked.</>, age: "1d", unread: true, href: "/home" },
-  { id: 6, group: "Yesterday", type: "people", username: "ife_watches", message: <><strong>@ife</strong> started following you</>, age: "1d", unread: false, href: "/people" },
+  { id: 6, group: "Yesterday", type: "people", username: "ife_watches", message: <><strong>@ife</strong> started following you</>, age: "1d", unread: false, href: routes.people },
   { id: 7, group: "Yesterday", type: "conv", username: "maro.k", message: <><strong>@maro</strong> liked your reply</>, age: "1d", unread: false, href: "/conversations" },
   { id: 8, group: "Earlier", type: "off", message: <>Spoiler protection is now on by default. You can change it in Settings.</>, age: "4d", unread: false, href: "/settings/viewing" },
   { id: 9, group: "Earlier", type: "conv", username: "dami.d", message: <><strong>@dami</strong> replied to your thought on The General</>, age: "5d", unread: false, href: "/conversations" },
@@ -46,14 +48,16 @@ const avatarHues: Record<string, number> = {
 };
 
 export default function NotificationsPage() {
-  const { loggedIn } = usePrototypeState();
+  const { loggedIn, previewEmpty } = usePrototypeState();
   const router = useRouter();
   const [tab, setTab] = useState<"all" | NotificationType>("all");
   const [notifications, setNotifications] = useState(initialNotifications);
   if (!loggedIn) return <MembersOnly pageName="Notifications" />;
 
   const unreadCount = notifications.filter((item) => item.unread).length;
-  const visible = notifications.filter((item) => tab === "all" || item.type === tab);
+  const visible = previewEmpty.notifications
+    ? []
+    : notifications.filter((item) => tab === "all" || item.type === tab);
   const groups = (["Today", "Yesterday", "Earlier"] as const).map((group) => ({
     group,
     items: visible.filter((item) => item.group === group),
@@ -63,9 +67,13 @@ export default function NotificationsPage() {
     setNotifications((current) => current.map((entry) => entry.id === item.id ? { ...entry, unread: false } : entry));
     router.push(item.href);
   };
+  const selectTab = (nextTab: "all" | NotificationType) => {
+    setTab(nextTab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <main className="min-h-screen">
+    <PageShell>
       <div className="mx-auto max-w-[720px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
@@ -88,7 +96,7 @@ export default function NotificationsPage() {
               key={item.key}
               role="tab"
               type="button"
-              onClick={() => setTab(item.key)}
+              onClick={() => selectTab(item.key)}
             >
               {item.label}
             </button>
@@ -122,10 +130,10 @@ export default function NotificationsPage() {
           <div className="max-w-[560px] py-[clamp(28px,6vw,72px)]">
             <p className="mono text-offscript-lime">Notifications</p>
             <DisplayText as="h2" className="mt-2.5 mb-3 text-[clamp(30px,5vw,56px)]">
-              {notifications.length === 0 || tab === "all" ? "All quiet." : "Nothing here."}
+              {previewEmpty.notifications || notifications.length === 0 || tab === "all" ? "All quiet." : "Nothing here."}
             </DisplayText>
             <p className="mb-[18px] text-offscript-muted">
-              {notifications.length === 0 || tab === "all"
+              {previewEmpty.notifications || notifications.length === 0 || tab === "all"
                 ? "Replies, mentions, new followers and OFFSCRIPT news will show up here. Join a conversation to get things moving."
                 : "Nothing in this tab yet."}
             </p>
@@ -135,6 +143,6 @@ export default function NotificationsPage() {
           </div>
         )}
       </div>
-    </main>
+    </PageShell>
   );
 }

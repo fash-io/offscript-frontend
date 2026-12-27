@@ -153,6 +153,10 @@ export function EditorialExplorePage() {
   const [featureIndex, setFeatureIndex] = useState(0);
   const [activeCategory, setActiveCategory] =
     useState<ExploreCategoryId>("all");
+  const selectCategory = (category: ExploreCategoryId) => {
+    setActiveCategory(category);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const feature = editorialFeatures[featureIndex];
   const spotlightTitles = feature.titleSlugs
     .slice(0, 3)
@@ -191,13 +195,13 @@ export function EditorialExplorePage() {
 
       <ExploreCategoryNavigation
         active={activeCategory}
-        onSelect={setActiveCategory}
+        onSelect={selectCategory}
       />
 
       {activeCategory === "all" ? (
         <>
-          <section className="relative grid grid-cols-12 items-end gap-x-6 max-md:block">
-            <div className="z-[0] relative col-[1/8] min-h-[clamp(320px,46vw,620px)] max-md:min-h-[72vw]">
+          <section className="relative grid grid-cols-12 items-start gap-x-6 max-lg:block">
+            <div className="z-[0] relative col-[1/8] row-start-1 min-h-[clamp(320px,46vw,620px)] max-lg:row-auto max-lg:min-h-[72vw]">
               {spotlightTitles.map((title, index) => {
                 const position =
                   index === 0
@@ -209,10 +213,10 @@ export function EditorialExplorePage() {
                   <div
                     className={`absolute ${position} ${
                       index === 2
-                        ? "max-md:hidden"
+                        ? "max-lg:hidden"
                         : index === 0
-                          ? "max-md:left-[10%] max-md:top-0 max-md:w-[34%]"
-                          : "max-md:left-[40%] max-md:bottom-10 max-md:w-[44%]"
+                          ? "max-lg:left-[10%] max-lg:top-0 max-lg:w-[34%]"
+                          : "max-lg:left-[40%] max-lg:bottom-10 max-lg:w-[44%]"
                     }`}
                     key={`${feature.slug}-${title.name}`}
                   >
@@ -226,7 +230,7 @@ export function EditorialExplorePage() {
                 );
               })}
             </div>
-            <div className="col-[6/-1] pb-4 max-md:col-auto max-md:-mt-[12vw]">
+            <div className="col-[6/-1] row-start-1 pb-4 max-lg:col-auto max-lg:row-auto max-lg:-mt-[12vw]">
               <p
                 className={`mono ${
                   feature.username
@@ -309,12 +313,11 @@ export function EditorialExplorePage() {
 
           <section className="py-[clamp(30px,7vw,100px)]">
             <div className="mb-6">
-              <p className="mono text-offscript-lime">Trending right now</p>
               <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
                 What is everyone talking about?
               </DisplayText>
             </div>
-            <div className="grid grid-cols-[5fr_7fr] gap-8 max-lg:grid-cols-1">
+            <div className="grid grid-cols-[5fr_7fr] gap-8 max-md:grid-cols-1">
               {trendingTitles[0] && (
                 <div>
                   <DiscoveryTitleTile
@@ -435,7 +438,7 @@ export function EditorialExplorePage() {
               <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
                 Say it in a sentence.
               </DisplayText>
-              <LeadText className="max-w-[46ch]">
+              <LeadText className="max-w-[46ch] mt-2">
                 Share a reaction without writing a review. Watching something
                 never posts anything on its own.
               </LeadText>
@@ -459,7 +462,7 @@ export function EditorialExplorePage() {
               </DisplayText>
             </div>
             <p className="mono mb-3 text-offscript-lime">OFFSCRIPT Editorial</p>
-            <div className="grid grid-cols-3 gap-x-7 gap-y-9 max-md:grid-cols-1">
+            <div className="grid grid-cols-3 gap-x-7 gap-y-9 md:grid-cols-1">
               {editorialCollections.slice(0, 2).map((collection) => (
                 <CollectionPreview
                   collection={collection}
@@ -482,7 +485,6 @@ export function EditorialExplorePage() {
 
           <section className="py-[clamp(30px,7vw,100px)]">
             <div className="mb-6">
-              <p className="mono text-offscript-lime">People worth knowing</p>
               <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
                 The people behind the stories, and the ones who get it.
               </DisplayText>
@@ -492,7 +494,7 @@ export function EditorialExplorePage() {
                 The people behind the stories
               </p>
               <Link
-                className="mono border-b border-[#555] pb-1 no-underline hover:border-offscript-lime"
+                className="mono shrink-0 border-b border-[#555] pb-1 no-underline hover:border-offscript-lime"
                 href={routes.people}
               >
                 See all people ↗
@@ -589,13 +591,13 @@ export function EditorialExplorePage() {
             </div>
             <div className="mb-6 flex justify-end">
               <Link
-                className="mono border-b border-[#555] pb-1 no-underline hover:border-offscript-lime"
+                className="mono shrink-0 border-b border-[#555] pb-1 no-underline hover:border-offscript-lime"
                 href="/explore/movies"
               >
                 Browse films ↗
               </Link>
             </div>
-            <div className="grid grid-cols-[6fr_5fr] gap-8 max-lg:grid-cols-1">
+            <div className="grid grid-cols-[6fr_5fr] gap-8 max-md:grid-cols-1">
               {radarSlugs[0] &&
                 (() => {
                   const title = getTitle(radarSlugs[0]);
@@ -678,7 +680,7 @@ type QuickBrowseCategory = Exclude<ExploreCategoryId, "all">;
 const quickBrowseRoutes: Record<QuickBrowseCategory, string> = {
   movies: "/explore/movies",
   shows: "/explore/shows",
-  conversations: routes.conversations,
+  // conversations: routes.conversations,
   collections: "/explore/collections",
   people: routes.people,
 };
@@ -696,7 +698,7 @@ function QuickBrowseHeader({
         {heading}
       </DisplayText>
       <Link
-        className="mono border-b border-[#555] pb-1 no-underline hover:border-offscript-lime"
+        className="mono shrink-0 border-b border-[#555] pb-1 no-underline hover:border-offscript-lime"
         href={quickBrowseRoutes[category]}
       >
         See all
@@ -741,17 +743,17 @@ function ExploreQuickBrowse({ category }: { category: QuickBrowseCategory }) {
     );
   }
 
-  if (category === "conversations") {
-    return (
-      <section className="py-[clamp(30px,7vw,100px)]">
-        <QuickBrowseHeader
-          category={category}
-          heading="Conversations worth having"
-        />
-        <ConversationFeed initialTab="Trending" pageSize={6} detailLinks />
-      </section>
-    );
-  }
+  // if (category === "conversations") {
+  //   return (
+  //     <section className="py-[clamp(30px,7vw,100px)]">
+  //       <QuickBrowseHeader
+  //         category={category}
+  //         heading="Conversations worth having"
+  //       />
+  //       <ConversationFeed initialTab="Trending" pageSize={6} detailLinks />
+  //     </section>
+  //   );
+  // }
 
   if (category === "collections") {
     return (
@@ -760,7 +762,7 @@ function ExploreQuickBrowse({ category }: { category: QuickBrowseCategory }) {
           category={category}
           heading="Collections worth exploring"
         />
-        <div className="grid grid-cols-3 gap-x-7 gap-y-9 max-md:grid-cols-1">
+        <div className="grid grid-cols-3 gap-x-7 gap-y-9 max-md:grid-cols-1 md:grid-cols-2">
           {allCollections.slice(0, 6).map((collection) => (
             <CollectionPreview collection={collection} key={collection.title} />
           ))}

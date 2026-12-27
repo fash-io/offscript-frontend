@@ -34,7 +34,7 @@ export function DiscoveryTitleTile({
         style={{ width, marginTop }}
         type="button"
         aria-label={`Quick view: ${title.name}`}
-        onClick={() => openQuickView(title)}
+        onClick={() => openQuickView(title.name)}
       >
         <Artwork title={title} variant={variant ?? title.shape} muted={muted} />
         {!hideLabel && (

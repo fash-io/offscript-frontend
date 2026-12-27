@@ -4,7 +4,7 @@ module.exports = {
   theme: {
     extend: {
       screens: {
-        md: "820px",
+        md: "760px",
       },
       colors: {
         offscript: {

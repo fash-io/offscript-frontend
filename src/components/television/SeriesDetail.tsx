@@ -44,7 +44,6 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
       <SeriesPageBar
         backHref="/explore/shows"
         breadcrumb={`${title.name} · TV series`}
-        placeholder={details.placeholder}
       />
       <SeriesHero
         title={title}
@@ -60,15 +59,6 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
               <span className="mono block">Created by</span>
               {details.creators.join(" & ")}
             </p>
-            {details.placeholder && (
-              <p className="mono mt-3 text-offscript-lime">
-                Placeholder series. Episodes, cast and credits are invented for
-                the prototype.
-              </p>
-            )}
-            <LeadText className="mt-4 max-w-[46ch] text-lg">
-              {details.synopsis}
-            </LeadText>
             <p className="mono my-4 mb-2">
               Your progress: {progress.watched} of {progress.total} aired
               episodes
@@ -168,11 +158,6 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
                 ? details.slug
                 : `${details.slug}-s${selectedReactionSeason}`
             }
-            label={
-              selectedReactionSeason === "show"
-                ? "The whole show"
-                : `Season ${selectedReactionSeason} only`
-            }
           />
         </section>
 
@@ -216,10 +201,6 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
               ...details.facts,
             ]}
           />
-          <p className="mono mt-5 text-offscript-lime">
-            This page keeps plot revelations out. Episode credits are compiled
-            for the prototype; verify before publishing.
-          </p>
         </section>
 
         <section className="min-w-0">

@@ -7,7 +7,7 @@ export const routes = {
   onboardingDone: "/onboarding/done",
   appHome: "/home",
   conversations: "/conversations",
-  people: "/people",
+  people: "/explore/people",
   search: "/search",
   library: "/library",
   notifications: "/notifications",

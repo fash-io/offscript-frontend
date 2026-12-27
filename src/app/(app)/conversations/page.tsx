@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { EmptyState } from "@/components/app/EmptyState";
 import { PageShell } from "@/components/app/PageShell";
@@ -25,8 +24,7 @@ type ConversationFilter =
 export default function ConversationsPage() {
   const [tab, setTab] = useState<ConversationTab>("For You");
   const [filter, setFilter] = useState<ConversationFilter>("All");
-  const [authOpen, setAuthOpen] = useState(false);
-  const { loggedIn, setLoggedIn } = usePrototypeState();
+  const { requireAuth } = usePrototypeState();
 
   const conversations = useMemo(() => {
     const visible = allConversations.filter((conversation) => {
@@ -57,7 +55,7 @@ export default function ConversationsPage() {
   }, [filter, tab]);
 
   const startConversation = () => {
-    if (!loggedIn) setAuthOpen(true);
+    requireAuth("Start a conversation");
   };
 
   return (
@@ -162,16 +160,6 @@ export default function ConversationsPage() {
         </EmptyState>
       )}
 
-      {authOpen && (
-        <AuthDialog
-          mode="join"
-          onClose={() => setAuthOpen(false)}
-          onSuccess={() => {
-            setLoggedIn(true);
-            setAuthOpen(false);
-          }}
-        />
-      )}
     </PageShell>
   );
 }

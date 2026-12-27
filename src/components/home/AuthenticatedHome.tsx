@@ -5,7 +5,6 @@ import { useState } from "react";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { Artwork } from "@/components/media/Artwork";
 import { Avatar } from "@/components/shared/Avatar";
-import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { PageShell } from "@/components/app/PageShell";
 import { SocialPost } from "@/components/app/SocialPost";
 import { FollowButton } from "@/components/app/FollowButton";
@@ -24,9 +23,8 @@ function titleForSlug(slug: string) {
 
 export function AuthenticatedHome() {
   const [tab, setTab] = useState<HomeTab>("For You");
-  const [authOpen, setAuthOpen] = useState(false);
   const [catchUp, setCatchUp] = useState("");
-  const { loggedIn, setLoggedIn } = usePrototypeState();
+  const { loggedIn, requireAuth } = usePrototypeState();
 
   const followingPosts = allConversations.filter((conversation) =>
     ["maro.k", "tola_3am", "sade.s"].includes(conversation.username),
@@ -43,7 +41,7 @@ export function AuthenticatedHome() {
     .filter((title): title is NonNullable<typeof title> => Boolean(title));
 
   const shareThought = () => {
-    if (!loggedIn) setAuthOpen(true);
+    requireAuth("Share a thought");
   };
 
   const hisGirlFriday = titleForSlug("his-girl-friday");
@@ -115,9 +113,6 @@ export function AuthenticatedHome() {
             {hisGirlFriday && (
               <section className="my-3 grid grid-cols-[minmax(0,1fr)_190px_104px] items-end gap-[18px] border-y border-[#333] py-[26px] max-md:grid-cols-[1fr_104px]">
                 <div className="max-md:col-span-full">
-                  <p className="mono text-offscript-lime">
-                    Editorial pick · from the OFFSCRIPT team
-                  </p>
                   <DisplayText
                     as="h2"
                     className="my-[6px] mb-[10px] text-[clamp(34px,5vw,52px)]"
@@ -164,9 +159,6 @@ export function AuthenticatedHome() {
             ))}
 
             <section className="border-t border-[#333] py-[26px]">
-              <p className="mono text-offscript-lime mb-1">
-                New &amp; noteworthy
-              </p>
               <DisplayText as="h2" className="mb-3 text-[clamp(28px,4vw,42px)]">
                 What&apos;s new.
               </DisplayText>
@@ -214,7 +206,6 @@ export function AuthenticatedHome() {
             </section>
 
             <section className="border-t border-[#333] py-[26px]">
-              <p className="mono text-offscript-lime mb-1">Under the radar</p>
               <DisplayText as="h2" className="mb-3 text-[clamp(28px,4vw,42px)]">
                 Not everything good gets the attention.
               </DisplayText>
@@ -306,17 +297,6 @@ export function AuthenticatedHome() {
           </>
         )}
       </div>
-
-      {authOpen && (
-        <AuthDialog
-          mode="join"
-          onClose={() => setAuthOpen(false)}
-          onSuccess={() => {
-            setLoggedIn(true);
-            setAuthOpen(false);
-          }}
-        />
-      )}
     </PageShell>
   );
 }

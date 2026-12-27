@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { Avatar } from "@/components/shared/Avatar";
-import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { SpoilerContent } from "@/components/app/SpoilerContent";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { communityPeople } from "@/lib/data/community";
@@ -30,9 +29,8 @@ export function SocialPost({
   onConversationOpen?: () => void;
   onTitleSelect?: () => void;
 }) {
-  const { loggedIn, setLoggedIn } = usePrototypeState();
+  const { requireAuth } = usePrototypeState();
   const [reacted, setReacted] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
   const [message, setMessage] = useState("");
   const person = communityPeople.find(
     (candidate) => candidate.username === conversation.username,
@@ -45,16 +43,10 @@ export function SocialPost({
     .join("")
     .toUpperCase();
 
-  const requireAuth = () => {
-    if (!loggedIn) {
-      setAuthOpen(true);
-      return false;
-    }
-    return true;
-  };
-
   const react = () => {
-    if (requireAuth()) setReacted((value) => !value);
+    requireAuth("React to this conversation", () =>
+      setReacted((value) => !value),
+    );
   };
 
   const share = async () => {
@@ -195,7 +187,7 @@ export function SocialPost({
           </div>
           {momentum !== undefined && (
             <p className="mono mt-2 text-offscript-lime">
-              +{momentum}% replies today · sample participation
+              +{momentum}% replies today
             </p>
           )}
         </div>
@@ -208,17 +200,6 @@ export function SocialPost({
         >
           {message}
         </div>
-      )}
-      {authOpen && (
-        <AuthDialog
-          mode="join"
-          onClose={() => setAuthOpen(false)}
-          onSuccess={() => {
-            setLoggedIn(true);
-            setReacted(true);
-            setAuthOpen(false);
-          }}
-        />
       )}
     </>
   );

@@ -5,9 +5,9 @@ const categories = [
   { label: "All", href: routes.discovery, id: "all" },
   { label: "Movies", href: "/explore/movies", id: "movies" },
   { label: "TV Shows", href: "/explore/shows", id: "shows" },
-  { label: "Conversations", href: routes.conversations, id: "conversations" },
+  // { label: "Conversations", href: routes.conversations, id: "conversations" },
   { label: "Collections", href: "/explore/collections", id: "collections" },
-  { label: "People", href: routes.people, id: "people" },
+  { label: "People", href: "/explore/people", id: "people" },
 ] as const;
 
 export type ExploreCategoryId = (typeof categories)[number]["id"];

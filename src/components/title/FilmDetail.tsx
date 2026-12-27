@@ -186,7 +186,7 @@ export function FilmDetail({ title }: { title: Title }) {
           </p>
         </section>
 
-        <section className="min-w-0">
+        <section className="min-w-0 h-[770px]">
           <DisplayText as="h2" className="text-[clamp(30px,5.2vw,90px)]">
             Where next
           </DisplayText>

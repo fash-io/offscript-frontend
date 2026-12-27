@@ -22,9 +22,12 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
   const [activity, setActivity] = useState<"Thoughts" | "Conversations">(
     "Thoughts",
   );
-  const { loggedIn } = usePrototypeState();
+  const { loggedIn, myBest } = usePrototypeState();
   const profile = memberProfiles[person.username];
-  const bestSlugs = profile?.bestSlugs ?? person.watched.slice(0, 5);
+  const bestSlugs =
+    loggedIn && person.username === "tola_3am" && myBest.length
+      ? myBest
+      : profile?.bestSlugs ?? person.watched.slice(0, 5);
   const worth =
     profile?.worthSlugs ??
     person.recommends.slice(0, 3).map((slug) => ({

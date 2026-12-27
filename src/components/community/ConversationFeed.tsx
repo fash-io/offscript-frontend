@@ -12,7 +12,6 @@ import Link from "next/link";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
 import { AccentButton } from "@/components/shared/AccentButton";
 import { DisplayText } from "@/components/shared/DisplayText";
-import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { SocialPost } from "@/components/app/SocialPost";
 import { useQuickView } from "@/hooks/useQuickView";
 
@@ -44,11 +43,10 @@ export function ConversationFeed({
   detailLinks = false,
   showCount = false,
 }: ConversationFeedProps) {
-  const { following, loggedIn, setLoggedIn } = usePrototypeState();
+  const { following, requireAuth } = usePrototypeState();
   const tab = initialTab;
   const [active, setActive] = useState<SocialConversation | null>(null);
   const [replies, setReplies] = useState<Record<string, string[]>>({});
-  const [authOpen, setAuthOpen] = useState(false);
   const { openQuickView } = useQuickView();
 
   const items = useMemo(() => {
@@ -97,18 +95,17 @@ export function ConversationFeed({
   const submitReply = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!active) return;
-    if (!loggedIn) {
-      setAuthOpen(true);
-      return;
-    }
     const form = event.currentTarget;
     const value = new FormData(form).get("reply");
     if (typeof value !== "string" || !value.trim()) return;
-    setReplies((current) => ({
-      ...current,
-      [active.id]: [...(current[active.id] ?? []), value.trim()],
-    }));
-    form.reset();
+    const activeId = active.id;
+    requireAuth("Reply to this conversation", () => {
+      setReplies((current) => ({
+        ...current,
+        [activeId]: [...(current[activeId] ?? []), value.trim()],
+      }));
+      form.reset();
+    });
   };
 
   return (
@@ -142,7 +139,7 @@ export function ConversationFeed({
                     detailLinks ? undefined : () => setActive(item)
                   }
                   onTitleSelect={
-                    detailLinks ? undefined : () => openQuickView(title)
+                    detailLinks ? undefined : () => openQuickView(title.name)
                   }
                 />
               </div>
@@ -238,17 +235,6 @@ export function ConversationFeed({
             </div>
           </dialog>
         </div>
-      )}
-
-      {authOpen && (
-        <AuthDialog
-          mode="join"
-          onClose={() => setAuthOpen(false)}
-          onSuccess={() => {
-            setLoggedIn(true);
-            setAuthOpen(false);
-          }}
-        />
       )}
     </>
   );

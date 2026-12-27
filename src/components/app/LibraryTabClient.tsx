@@ -38,6 +38,7 @@ export default function LibraryTabClient({
     titles: library,
     savedCollections,
     toggleTitleAction,
+    previewEmpty,
   } = usePrototypeState();
   const { watchedEpisodes } = useSeriesProgress();
   const [filter, setFilter] = useState<LibraryFilter>("all");
@@ -50,7 +51,7 @@ export default function LibraryTabClient({
     ? (requestedTab as LibraryTab)
     : "watchlist";
   const entries = library[tab === "collections" ? "watchlist" : tab];
-  const all = [...entries]
+  const all = (previewEmpty.library ? [] : [...entries])
     .reverse()
     .map((slug) => titles.find((title) => slugify(title.name) === slug))
     .filter((title): title is Title => Boolean(title));
@@ -67,7 +68,9 @@ export default function LibraryTabClient({
           ? right.year - left.year
           : 0,
     );
-  const saved = allCollections.filter((collection) =>
+  const saved = previewEmpty.library
+    ? []
+    : allCollections.filter((collection) =>
     savedCollections.has(slugify(collection.title)),
   );
   const counts: Record<LibraryTab, number> = {

@@ -58,7 +58,7 @@ export function TitleHero({
       >
         <Artwork
           title={title}
-          variant={imageVariant}
+          variant={"p"}
           label={artworkLabel}
           subtitle={artworkSubtitle}
         />

@@ -60,6 +60,7 @@
   --color-foreground: #f4f0e8;
   --color-muted: #a3a3a3;
   --color-accent: #d8ff3e;
+  --color-border: #333333;
   --font-display: "Archivo", Impact, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
@@ -70,6 +71,16 @@
   --mobile-nav-height: 60px;
   --page-top-offset: calc(var(--header-height) + 28px);
   color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --color-background: #f4f0e8;
+  --color-surface: #eae4d8;
+  --color-foreground: #171717;
+  --color-muted: #6b665c;
+  --color-accent: #171717;
+  --color-border: #d6cfc0;
+  color-scheme: light;
 }
 
 * {
@@ -84,6 +95,43 @@ html {
 body {
   margin: 0;
   overflow-x: clip;
+}
+
+:root[data-theme="light"] body {
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+:root[data-theme="light"] .bg-offscript-lime {
+  background-color: #d8ff3e;
+}
+
+:root[data-theme="light"] .border-\[\#333\] {
+  border-color: var(--color-border);
+}
+
+:root[data-theme="light"] .border-\[\#444\],
+:root[data-theme="light"] .border-\[\#4a4a4a\] {
+  border-color: #c5beaf;
+}
+
+:root[data-theme="light"] .bg-\[\#171717\] {
+  background-color: var(--color-background);
+}
+
+:root[data-theme="light"] .bg-\[\#0f0f0f\] {
+  background-color: var(--color-surface);
+}
+
+:root[data-theme="light"] .text-\[\#f4f0e8\] {
+  color: var(--color-foreground);
+}
+
+:root[data-theme="light"] header,
+:root[data-theme="light"] nav[aria-label="Primary mobile navigation"] {
+  border-color: var(--color-border);
+  background-color: rgb(244 240 232 / 94%);
 }
 
 button {

@@ -14,6 +14,7 @@ import { industryPeople } from "@/lib/data/people";
 import { series } from "@/lib/data/series";
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
+import { routes } from "@/lib/constants/routes";
 
 type SearchCategory =
   | "All"
@@ -92,12 +93,16 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
     );
 
     return {
-      movies: matchingTitles.filter((title) => title.kind === "Film"),
-      shows: matchingTitles.filter((title) => title.kind === "Series"),
-      industry: matchingIndustry,
-      community: matchingCommunity,
-      conversations: matchingConversations,
-      collections: matchingCollections,
+      movies: matchingTitles
+        .filter((title) => title.kind === "Film")
+        .slice(0, 20),
+      shows: matchingTitles
+        .filter((title) => title.kind === "Series")
+        .slice(0, 20),
+      industry: matchingIndustry.slice(0, 20),
+      community: matchingCommunity.slice(0, 20),
+      conversations: matchingConversations.slice(0, 20),
+      collections: matchingCollections.slice(0, 20),
     };
   }, [normalized]);
 
@@ -119,7 +124,7 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
   return (
     <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[calc(var(--header-height)+36px)]">
       <DisplayText as="h1" className="mb-6 text-[clamp(48px,9vw,120px)]">
-        Search
+        WHAT YOU LOOKING FOR<b className="text-offscript-lime">?</b>
       </DisplayText>
       <input
         className="w-full border-0 border-b border-[#4a4a4a] bg-transparent pb-3 text-[clamp(24px,4vw,48px)] text-inherit outline-none"
@@ -128,7 +133,11 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
         placeholder="Titles, people, conversations, collections"
         aria-label="Search all OFFSCRIPT"
       />
-      <div className="my-5 flex flex-wrap gap-5 border-b border-[#333]" role="tablist" aria-label="Search categories">
+      <div
+        className="my-5 flex flex-wrap gap-5 border-b border-[#333]"
+        role="tablist"
+        aria-label="Search categories"
+      >
         {categories.map((item) => (
           <button
             aria-selected={category === item}
@@ -155,7 +164,13 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
           />
           <SearchSuggestions
             heading="Suggestions"
-            terms={["Nosferatu", "Sherlock", "Thriller", "Buster Keaton", "Silent horror"]}
+            terms={[
+              "Nosferatu",
+              "Sherlock",
+              "Thriller",
+              "Buster Keaton",
+              "Silent horror",
+            ]}
             onSelect={(term) => setQuery(term)}
           />
         </div>
@@ -166,14 +181,21 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <p className="mono text-offscript-lime">Movies</p>
             {(category === "All" || category === "Titles") && (
-              <Link className="mono text-offscript-muted" href="/explore/movies">
+              <Link
+                className="mono text-offscript-muted"
+                href="/explore/movies"
+              >
                 Browse all ↗
               </Link>
             )}
           </div>
           <div className="flex flex-wrap gap-5">
             {results.movies.map((title) => (
-              <DiscoveryTitleTile title={title} width={100} key={slugify(title.name)} />
+              <DiscoveryTitleTile
+                title={title}
+                width={100}
+                key={slugify(title.name)}
+              />
             ))}
           </div>
         </section>
@@ -191,64 +213,78 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
           </div>
           <div className="flex flex-wrap gap-5">
             {results.shows.map((title) => (
-              <DiscoveryTitleTile title={title} width={100} key={slugify(title.name)} />
+              <DiscoveryTitleTile
+                title={title}
+                width={100}
+                key={slugify(title.name)}
+              />
             ))}
           </div>
         </section>
       )}
 
-      {normalized && showPeople && (results.industry.length > 0 || results.community.length > 0) && (
-        <section className="mb-12">
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <p className="mono text-offscript-lime">People</p>
-            {(category === "All" || category === "People") && (
-              <Link className="mono text-offscript-muted" href="/people">
-                Browse all ↗
-              </Link>
+      {normalized &&
+        showPeople &&
+        (results.industry.length > 0 || results.community.length > 0) && (
+          <section className="mb-12">
+            <div className="mb-4 flex items-baseline justify-between gap-4">
+              <p className="mono text-offscript-lime">People</p>
+              {(category === "All" || category === "People") && (
+                <Link
+                  className="mono text-offscript-muted"
+                  href={routes.people}
+                >
+                  Browse all ↗
+                </Link>
+              )}
+            </div>
+            {results.industry.length > 0 && (
+              <>
+                <p className="mono mb-3">Industry</p>
+                <div className="grid grid-cols-2 gap-x-8 gap-y-3 max-md:grid-cols-1">
+                  {industryResults.map((person) => (
+                    <Link
+                      className="flex items-center gap-3 border-t border-[#333] py-3 no-underline"
+                      href={`/people/${slugify(person.name)}`}
+                      key={person.name}
+                    >
+                      <Avatar
+                        hue={(person.name.length * 37) % 360}
+                        size="small"
+                      />
+                      <span>
+                        <strong>{person.name}</strong>
+                        <span className="mono block">
+                          {person.roles.join(" / ")}
+                        </span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </>
             )}
-          </div>
-          {results.industry.length > 0 && (
-            <>
-              <p className="mono mb-3">Industry</p>
-              <div className="grid grid-cols-2 gap-x-8 gap-y-3 max-md:grid-cols-1">
-                {industryResults.map((person) => (
-                  <Link
-                    className="flex items-center gap-3 border-t border-[#333] py-3 no-underline"
-                    href={`/people/${slugify(person.name)}`}
-                    key={person.name}
-                  >
-                    <Avatar hue={(person.name.length * 37) % 360} size="small" />
-                    <span>
-                      <strong>{person.name}</strong>
-                      <span className="mono block">{person.roles.join(" / ")}</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
-          {results.community.length > 0 && (
-            <>
-              <p className="mono mb-3 mt-8">Community</p>
-              <div className="grid grid-cols-2 gap-x-8 gap-y-3 max-md:grid-cols-1">
-                {results.community.map((person) => (
-                  <Link
-                    className="flex items-center gap-3 border-t border-[#333] py-3 no-underline"
-                    href={`/members/${person.username}`}
-                    key={person.username}
-                  >
-                    <Avatar hue={person.hue} size="small" />
-                    <span>
-                      <strong>@{person.username}</strong>
-                      <span className="mono block">{person.name}</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
-        </section>
-      )}
+            {results.community.length > 0 && (
+              <>
+                <p className="mono mb-3 mt-8">Community</p>
+                <div className="grid grid-cols-2 gap-x-8 gap-y-3 max-md:grid-cols-111">
+                  {results.community.map((person) => (
+                    <Link
+                      className="flex items-center gap-3 border-t border-[#333] py-3 no-underline"
+                      href={`/members/${person.username}`}
+                      key={person.username}
+                    >
+                      <Avatar hue={person.hue} size="small" />
+                      <span>
+                        <strong>@{person.username}</strong>
+                        <span className="mono block">{person.name}</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        )}
 
       {normalized && showConversations && results.conversations.length > 0 && (
         <section className="mb-12">
@@ -271,12 +307,15 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
                   href={`/conversations/${conversation.id}`}
                   key={conversation.id}
                 >
-                  <DisplayText as="span" className="text-[clamp(24px,4vw,42px)]">
+                  <DisplayText
+                    as="span"
+                    className="text-[clamp(24px,4vw,42px)]"
+                  >
                     {conversation.headline}
                   </DisplayText>
                   <span className="mono mt-2 block">
-                    {title?.name ? `On ${title.name} · ` : ""}
-                    @{conversation.username} · {conversation.replies} replies
+                    {title?.name ? `On ${title.name} · ` : ""}@
+                    {conversation.username} · {conversation.replies} replies
                   </span>
                 </Link>
               );
@@ -290,7 +329,10 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <p className="mono text-offscript-lime">Collections</p>
             {category === "All" && (
-              <Link className="mono text-offscript-muted" href="/explore/collections">
+              <Link
+                className="mono text-offscript-muted"
+                href="/explore/collections"
+              >
                 Browse all ↗
               </Link>
             )}
@@ -307,7 +349,8 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
                   {collection.editorial
                     ? "OFFSCRIPT Editorial"
                     : `Community · @${collection.username}`}
-                  {" · "}{collection.titleSlugs.length} titles
+                  {" · "}
+                  {collection.titleSlugs.length} titles
                 </span>
                 {collection.description && (
                   <span className="mono mt-2 block text-offscript-muted">

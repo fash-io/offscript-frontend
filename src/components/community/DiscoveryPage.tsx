@@ -19,6 +19,7 @@ import { titles } from "@/lib/data/titles";
 import type { Title } from "@/lib/types/title";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { slugify } from "@/lib/utils/slug";
+import { routes } from "@/lib/constants/routes";
 
 type DiscoveryTab = "For You" | "Following";
 
@@ -318,7 +319,7 @@ export function DiscoveryPage({
 
                     <Link
                       className="mt-6 border-b-2 border-offscript-lime font-mono text-xs font-medium uppercase"
-                      href="/people"
+                      href={routes.people}
                     >
                       Find people
                     </Link>

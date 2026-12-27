@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Toast } from "@/components/overlays/Toast";
 import { useCanvasMotion } from "@/hooks/useCanvasMotion";
@@ -13,19 +12,17 @@ import { HeroSection } from "@/components/home/sections/HeroSection";
 import { PicksSection } from "@/components/home/sections/PicksSection";
 import { RadarSection } from "@/components/home/sections/RadarSection";
 import { TrendingSection } from "@/components/home/sections/TrendingSection";
-import { routes } from "@/lib/constants/routes";
 import { useQuickView } from "@/hooks/useQuickView";
 import { AuthenticatedHome } from "./AuthenticatedHome";
 
 export default function HomePage() {
   const { openQuickView } = useQuickView();
   const [toast, setToast] = useToast();
-  const { loggedIn } = usePrototypeState();
-  const router = useRouter();
+  const { loggedIn, openAuthPrompt } = usePrototypeState();
 
   useCanvasMotion();
 
-  const join = () => router.push(`${routes.auth}?mode=signup`);
+  const join = () => openAuthPrompt("Join OFFSCRIPT to continue");
 
   if (loggedIn) {
     return <AuthenticatedHome />;
@@ -33,13 +30,13 @@ export default function HomePage() {
 
   return (
     <>
-      <main id="top" className="relative">
+      <main id="top" className="relative max-md:max-w-[640px] max-md:mx-auto">
         <HeroSection />
         <TrendingSection onMessage={setToast} />
         <PicksSection onMessage={setToast} />
         <ConversationSection
           onJoin={join}
-          onTitleSelect={(title) => openQuickView(title)}
+          onTitleSelect={(title) => openQuickView(title.name)}
         />
         <RadarSection />
         <ClosingSection onJoin={join} />

@@ -134,7 +134,7 @@ export function ApplicationNavigation() {
                   className="rounded-full bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text"
                   href={`${routes.auth}?mode=signup`}
                 >
-                  Go Offscript
+                  Join Offscript
                 </Link>
               </>
             )}
@@ -152,7 +152,7 @@ export function ApplicationNavigation() {
                 className="rounded-full bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text"
                 href={`${routes.auth}?mode=signup`}
               >
-                Go Offscript
+                Join Offscript
               </Link>
             )}
           </div>
@@ -196,7 +196,7 @@ export function ApplicationNavigation() {
           onClose={() => setSearchOpen(false)}
           onSelect={(title) => {
             setSearchOpen(false);
-            openQuickView(title);
+            openQuickView(title.name);
           }}
           onFullSearch={() => {
             setSearchOpen(false);

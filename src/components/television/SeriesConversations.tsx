@@ -238,10 +238,8 @@ export function SeriesConversations({
                         @{discussion.user} ·{" "}
                         {discussion.replies +
                           (replies[discussion.id]?.length ?? 0)}{" "}
-                        replies · {formatDiscussionAge(discussion.minutesAgo)} ·{" "}
-                        {discussion.containsSpoilers
-                          ? "Spoilers"
-                          : "Spoiler-free"}
+                        replies · {formatDiscussionAge(discussion.minutesAgo)}
+                        {discussion.containsSpoilers ? " · Spoilers" : ""}
                         {hidden && (
                           <span className="text-offscript-lime">
                             {" "}
@@ -327,7 +325,7 @@ export function SeriesConversations({
                   <p className="mono">
                     {selected.containsSpoilers
                       ? "Spoilers: reveal intentionally"
-                      : "Spoiler-free"}
+                      : ""}
                   </p>
                 </div>
                 <div>

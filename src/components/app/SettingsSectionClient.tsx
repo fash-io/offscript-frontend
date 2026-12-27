@@ -33,7 +33,7 @@ export default function SettingsSectionClient({
   section: string;
   listView?: boolean;
 }) {
-  const { loggedIn, setLoggedIn } = usePrototypeState();
+  const { loggedIn, setLoggedIn, theme, setTheme } = usePrototypeState();
   const router = useRouter();
   const section: SettingsSection = sections.some(
     ([key]) => key === requestedSection,
@@ -62,7 +62,6 @@ export default function SettingsSectionClient({
     spoilers: true,
     mature: false,
   });
-  const [theme, setTheme] = useState<"dark" | "light" | "system">("dark");
   const [notice, setNotice] = useState("");
 
   if (!loggedIn) return <MembersOnly pageName="Settings" />;
@@ -103,10 +102,7 @@ export default function SettingsSectionClient({
 
   return (
     <PageShell className="min-h-screen">
-      <div
-        className="mx-auto max-w-[1084px]"
-        data-view={listView ? "list" : "section"}
-      >
+      <div data-view={listView ? "list" : "section"}>
         <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
           Settings<span className="text-offscript-lime">.</span>
         </DisplayText>
@@ -137,14 +133,13 @@ export default function SettingsSectionClient({
           </nav>
 
           <section className={listView ? "max-[900px]:hidden" : ""}>
-            {listView && (
-              <button
-                className="mono mb-3 block min-[901px]:hidden"
-                type="button"
-                onClick={() => router.push("/settings/account")}
+            {!listView && (
+              <Link
+                className="mono mb-4 inline-block border-b border-[#555] pb-1 no-underline min-[901px]:hidden"
+                href="/settings"
               >
                 ← Settings
-              </button>
+              </Link>
             )}
             {section === "account" && (
               <>
@@ -523,7 +518,7 @@ function SettingsRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-[#333] py-4">
+    <div className="flex items-center justify-between gap-4 border-t border-[#333] py-4 max-[500px]:flex-wrap">
       <div className="min-w-0">
         <strong>{title}</strong>
         {description && <p className="mono mt-0.5">{description}</p>}

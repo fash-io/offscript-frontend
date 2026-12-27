@@ -9,11 +9,17 @@ import { DisplayText } from "@/components/shared/DisplayText";
 
 type AuthDialogProps = {
   mode: "in" | "join";
+  reason?: string;
   onClose: () => void;
   onSuccess: () => void;
 };
 
-export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
+export function AuthDialog({
+  mode,
+  reason,
+  onClose,
+  onSuccess,
+}: AuthDialogProps) {
   const [activeMode, setActiveMode] = useState<AuthMode>(
     mode === "in" ? "login" : "signup",
   );
@@ -30,7 +36,7 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[85] flex items-end justify-center overflow-y-auto bg-[rgba(10,10,10,.68)] backdrop-blur-[3px]"
+      className="fixed inset-0 z-[85] flex items-center max-md:items-end justify-center overflow-y-auto bg-[rgba(10,10,10,.68)] backdrop-blur-[3px]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -101,6 +107,11 @@ export function AuthDialog({ mode, onClose, onSuccess }: AuthDialogProps) {
             ))}
           </div>
 
+          {reason && (
+            <p className="mono mt-4 text-offscript-lime" role="status">
+              {reason}
+            </p>
+          )}
           <div className="mt-5">
             <AuthCredentialsForm
               mode={activeMode}

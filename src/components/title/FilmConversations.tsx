@@ -154,11 +154,11 @@ export function FilmConversations({ title }: FilmConversationsProps) {
 
   return (
     <section>
-      <div className="flex flex-wrap items-end justify-between gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-5">
         <DisplayText as="h2" className="text-[clamp(30px,5.2vw,90px)]">
           Talk about it
         </DisplayText>
-        <AccentButton  type="button" onClick={() => setComposing(true)}>
+        <AccentButton square type="button" onClick={() => setComposing(true)}>
           Start a conversation
         </AccentButton>
       </div>
@@ -203,7 +203,7 @@ export function FilmConversations({ title }: FilmConversationsProps) {
                       @{item.username} ·{" "}
                       {item.replies + (replies[item.id]?.length ?? 0)} replies ·{" "}
                       {formatDiscussionAge(item.minutesAgo)}
-                      {item.spoiler ? " · Spoilers" : " · Spoiler-free"}
+                      {item.spoiler ? " · Spoilers" : ""}
                       {hidden && (
                         <span className="text-offscript-lime">
                           {" "}

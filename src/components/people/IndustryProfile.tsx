@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { ActionButton } from "@/components/shared/ActionButton";
-import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { EmptyState } from "@/components/app/EmptyState";
 import { PageShell } from "@/components/app/PageShell";
 import { SocialPost } from "@/components/app/SocialPost";
@@ -25,9 +24,7 @@ type IndustryPerson = {
 
 export function IndustryProfile({ person }: { person: IndustryPerson }) {
   const [fullFilmography, setFullFilmography] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
-  const { loggedIn, setLoggedIn, following, toggleFollow } =
-    usePrototypeState();
+  const { following, toggleFollow } = usePrototypeState();
   const slug = slugify(person.name);
   const profile = industryProfiles[slug];
   const knownForSlugs =
@@ -60,10 +57,6 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
   const followingPerson = following.has(person.name);
 
   const toggleFollowPerson = () => {
-    if (!loggedIn) {
-      setAuthOpen(true);
-      return;
-    }
     toggleFollow(person.name);
   };
 
@@ -77,7 +70,7 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
   return (
     <PageShell className="block pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
       <section
-        className="relative min-h-[clamp(520px,62vw,720px)] max-[900px]:min-h-0"
+        className="relative min-h-[clamp(520px,62vw,720px)] max-md:min-h-0"
         style={
           {
             "--h": (person.name.length * 37) % 360,
@@ -85,7 +78,7 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
         }
       >
         <div
-          className="absolute right-[2%] top-0 grid aspect-[3/4] w-[min(40%,400px)] place-items-start p-[18px] font-display text-[72px] font-black text-[#f4f0e8]/50 [font-stretch:62%] max-[900px]:relative max-[900px]:ml-auto max-[900px]:mr-0 max-[900px]:w-[70%] max-[900px]:text-[96px]"
+          className="absolute right-[2%] top-0 grid aspect-[3/4] w-[min(40%,400px)] place-items-start p-[18px] font-display text-[72px] font-black text-[#f4f0e8]/50 [font-stretch:62%] max-md:relative max-md:ml-auto max-md:mr-0 max-md:w-[70%] max-md:text-[96px]"
           style={{
             background: `linear-gradient(160deg, hsl(var(--h) 45% 38%), hsl(var(--h) 40% 12%))`,
           }}
@@ -94,11 +87,11 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
         </div>
         <DisplayText
           as="h1"
-          className="absolute bottom-[clamp(120px,14vw,170px)] left-[-.02em] z-[2] max-w-[92%] text-[clamp(70px,15vw,230px)] max-[900px]:relative max-[900px]:bottom-auto max-[900px]:left-0 max-[900px]:-mt-[.35em] max-[900px]:max-w-none max-[900px]:text-[clamp(56px,18vw,120px)]"
+          className="absolute bottom-[clamp(120px,14vw,170px)] left-[-.02em] z-[2] max-w-[92%] text-[clamp(70px,15vw,230px)] max-md:relative max-md:bottom-auto max-md:left-0 max-md:-mt-[.35em] max-md:max-w-none max-md:text-[clamp(56px,18vw,120px)]"
         >
           {person.name}
         </DisplayText>
-        <div className="absolute bottom-0 left-0 z-[3] grid max-w-[560px] gap-3 max-[900px]:relative max-[900px]:mt-3.5">
+        <div className="absolute bottom-0 left-0 z-[3] grid max-w-[560px] gap-3 max-md:relative max-md:mt-3.5">
           <div className="flex flex-wrap gap-2">
             {person.roles.map((role) => (
               <span
@@ -273,18 +266,6 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
           </EmptyState>
         )}
       </section>
-
-      {authOpen && (
-        <AuthDialog
-          mode="join"
-          onClose={() => setAuthOpen(false)}
-          onSuccess={() => {
-            setLoggedIn(true);
-            toggleFollow(person.name);
-            setAuthOpen(false);
-          }}
-        />
-      )}
     </PageShell>
   );
 }

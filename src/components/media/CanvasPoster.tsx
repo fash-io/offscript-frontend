@@ -39,16 +39,16 @@ export function CanvasPoster({
             "--m": m,
           } as React.CSSProperties
         }
-        onClick={() => openQuickView(title)}
+        onClick={() => openQuickView(title.name)}
         aria-label={`${title.name}, ${title.kind} ${title.year}`}
       >
         <Artwork title={title} variant={title.shape} muted={mutedArt} />
-        <span
-          className={`pointer-events-none absolute left-0 top-full mt-2 translate-y-[-4px] whitespace- text-[13px] font-semibold opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:static max-md:mt-1.5 max-md:translate-y-0 max-md:opacity-100 ${caption ? "mt-3 max-w-[30ch] whitespace-normal text-left font-normal text-offscript-muted max-md:mt-3" : ""}`}
+        <div
+          className={`pointer-events-none absolute left-0 top-full mt-2 translate-y-[-4px] whitespace- text-[13px] opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:static max-md:mt-1.5 max-md:translate-y-0 max-md:opacity-100 ${caption ? "mt-3 max-w-[30ch] whitespace-normal text-left text-offscript-muted max-md:mt-2" : "font-semibold"}`}
         >
           {caption ? (
             <>
-              <strong className="block font-semibold text-offscript-text mt-0.5">
+              <strong className="block font-semibold text-offscript-text mb-0.5">
                 {title.name}
               </strong>
               {title.synopsis}
@@ -61,7 +61,7 @@ export function CanvasPoster({
               </i>
             </>
           )}
-        </span>
+        </div>
       </button>
     </>
   );

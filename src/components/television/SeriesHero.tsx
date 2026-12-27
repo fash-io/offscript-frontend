@@ -39,11 +39,6 @@ export function SeriesHero({
       artworkSubtitle={artworkSubtitle}
       headingSize={headingSize}
       headingLength={headingLength}
-      placeholderDescription={
-        details.placeholder
-          ? "Placeholder series. Episodes, cast and credits are invented for the prototype."
-          : undefined
-      }
     />
   );
 }

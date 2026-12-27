@@ -1,6 +1,10 @@
-import { redirect } from "next/navigation";
-import { routes } from "@/lib/constants/routes";
+import type { Metadata } from "next";
+import { PeopleDirectoryPage } from "@/components/people/PeopleDirectoryPage";
 
-export default function ExplorePeopleRedirect() {
-  redirect(routes.people);
+export const metadata: Metadata = {
+  title: "People — OFFSCRIPT.",
+};
+
+export default function ExplorePeoplePage() {
+  return <PeopleDirectoryPage />;
 }

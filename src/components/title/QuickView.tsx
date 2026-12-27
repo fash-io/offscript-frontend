@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Artwork } from "@/components/media/Artwork";
 import { TitleActions } from "@/components/title/TitleActions";
@@ -18,22 +12,20 @@ import { titles } from "@/lib/data/titles";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
 import { getSeriesByTitle } from "@/lib/utils/series";
 import { slugify } from "@/lib/utils/slug";
-import { AccentButton } from "@/components/shared/AccentButton";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { InitialAvatar } from "@/components/shared/InitialAvatar";
 import { useQuickView } from "@/hooks/useQuickView";
+import { getTitleBySlug } from "@/lib/utils/title-lookup";
 
 export function QuickView() {
-  const { selectedTitle, isOpen, closeQuickView } = useQuickView();
+  const { slug, closeQuickView } = useQuickView();
   const [visible, setVisible] = useState(false);
-  const [activeConversation, setActiveConversation] = useState<string | null>(
-    null,
-  );
-  const [replies, setReplies] = useState<Record<string, string[]>>({});
   const closeTimerRef = useRef<number | null>(null);
 
+  const selectedTitle = getTitleBySlug(slug);
+
   useEffect(() => {
-    if (!isOpen) {
+    if (!slug) {
       const frame = window.requestAnimationFrame(() => setVisible(false));
       return () => window.cancelAnimationFrame(frame);
     }
@@ -46,14 +38,13 @@ export function QuickView() {
       window.cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen]);
+  }, [slug]);
 
   const closeView = useCallback(() => {
     setVisible(false);
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(() => {
       closeQuickView();
-      setActiveConversation(null);
     }, 400);
   }, [closeQuickView]);
 
@@ -64,23 +55,20 @@ export function QuickView() {
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!selectedTitle) return;
 
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (activeConversation) setActiveConversation(null);
-        else closeView();
+        closeView();
       }
     };
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [isOpen, activeConversation, closeView]);
+  }, [selectedTitle, closeView]);
 
-  if (!selectedTitle || !isOpen) return null;
+  if (!slug || !selectedTitle) return null;
 
-  // ...rest of your derived values and submitReply
-  const slug = slugify(selectedTitle.name);
   const series =
     selectedTitle.kind === "Series"
       ? getSeriesByTitle(selectedTitle)
@@ -107,22 +95,6 @@ export function QuickView() {
   const discussions = socialConversations
     .filter((item) => item.titleSlug === slug)
     .slice(0, 2);
-
-  const submitReply = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!activeConversation) return;
-    const form = event.currentTarget;
-    const reply = new FormData(form).get("reply");
-    if (typeof reply !== "string" || !reply.trim()) return;
-    setReplies((current) => ({
-      ...current,
-      [activeConversation]: [
-        ...(current[activeConversation] ?? []),
-        reply.trim(),
-      ],
-    }));
-    form.reset();
-  };
 
   return (
     <div
@@ -195,7 +167,12 @@ export function QuickView() {
                       ? "Created by"
                       : "Directed by"}
                   </span>
-                  {selectedTitle.director}
+                  <Link
+                    onClick={closeView}
+                    href={`/people/${slugify(selectedTitle.director)}`}
+                  >
+                    {selectedTitle.director}
+                  </Link>
                 </p>
               </div>
             </div>
@@ -205,7 +182,9 @@ export function QuickView() {
               <p className="mono mb-2.5">Featured cast</p>
               <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
                 {cast.slice(0, 5).map((credit, index) => (
-                  <span
+                  <Link
+                    onClick={closeView}
+                    href={`/people/${slugify(credit.name)}`}
                     className="grid min-w-0 grid-cols-[40px_minmax(0,1fr)] items-center gap-x-2.5"
                     key={credit.name}
                   >
@@ -224,7 +203,7 @@ export function QuickView() {
                         {credit.character}
                       </i>
                     </div>
-                  </span>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -237,8 +216,14 @@ export function QuickView() {
                   </p>
                   <div className="h-1.5 bg-[#3a3a3a]">
                     <i
-                      className="block h-full bg-offscript-lime"
-                      style={{ width: `${reaction.percentage}%` }}
+                      className="block h-full bg-offscript-lime opacity-[--opacity]"
+                      style={
+                        {
+                          width: `${reaction.percentage}%`,
+
+                          "--opacity": reaction.percentage / 100,
+                        } as React.CSSProperties
+                      }
                     />
                   </div>
                 </>
@@ -250,11 +235,11 @@ export function QuickView() {
               <p className="mono my-2.5 mt-5">Conversations</p>
               {discussions.length ? (
                 discussions.map((discussion) => (
-                  <button
-                    className="w-full py-2.5 text-left"
+                  <Link
+                    className="w-full py-2.5 text-left block"
                     key={discussion.id}
-                    type="button"
-                    onClick={() => setActiveConversation(discussion.id)}
+                    onClick={closeView}
+                    href={`/conversations/${discussion.id}`}
                   >
                     <q className="text-[clamp(20px,2.6vw,32px)] text-lg font-semibold leading-[1.15] tracking-[-.02em] [quotes:none]">
                       {discussion.headline}
@@ -263,7 +248,7 @@ export function QuickView() {
                       @{discussion.username} · {discussion.replies} replies ·{" "}
                       {formatDiscussionAge(discussion.minutesAgo)}
                     </span>
-                  </button>
+                  </Link>
                 ))
               ) : (
                 <p className="mono">
@@ -271,86 +256,8 @@ export function QuickView() {
                 </p>
               )}
             </div>
-            <p className="mono">
-              Public domain films. Credits from the public record; verify before
-              publishing.
-            </p>
           </div>
         </div>
-        {activeConversation && (
-          <div
-            className="quick-view-thread fixed inset-0 z-[110] grid place-items-center bg-[rgba(10,10,10,.5)]"
-            role="presentation"
-            onMouseDown={() => setActiveConversation(null)}
-          >
-            <dialog
-              className="m-0 max-h-[min(82dvh,740px)] w-[min(760px,calc(100vw-24px))] overflow-auto rounded-md border-0 bg-offscript-surface p-0 text-offscript-text backdrop:bg-transparent"
-              open
-              aria-label="Conversation"
-              onMouseDown={(event) => event.stopPropagation()}
-            >
-              <button
-                className="sticky top-0 z-[2] float-right mx-4 mt-3.5 border-b-2 border-offscript-lime bg-offscript-surface p-1 font-mono text-xs font-medium uppercase"
-                type="button"
-                onClick={() => setActiveConversation(null)}
-              >
-                Close
-              </button>
-              <div className="grid gap-4 p-7">
-                <p className="mono">
-                  On {selectedTitle.name} · @
-                  {
-                    discussions.find((item) => item.id === activeConversation)
-                      ?.username
-                  }
-                </p>
-                <h3 className="m-0 mt-1.5 font-sans text-[26px] font-semibold leading-[1.15]">
-                  {
-                    discussions.find((item) => item.id === activeConversation)
-                      ?.headline
-                  }
-                </h3>
-                {[
-                  "Same. I had to sit in silence for ten minutes.",
-                  "Hard disagree, but I respect it.",
-                  "This is the take I was looking for.",
-                ].map((reply, index) => (
-                  <p className="m-0 border-t border-[#333] py-3" key={reply}>
-                    <span className="mono">
-                      @{["sade.s", "dami.d", "maro.k"][index]}
-                    </span>
-                    <br />
-                    {reply}
-                  </p>
-                ))}
-                {(replies[activeConversation] ?? []).map((reply, index) => (
-                  <p
-                    className="m-0 border-t border-[#333] py-3"
-                    key={`${activeConversation}-${index}`}
-                  >
-                    <span className="mono">@you</span>
-                    <br />
-                    {reply}
-                  </p>
-                ))}
-                <form
-                  className="flex gap-2 max-md:flex-col"
-                  onSubmit={submitReply}
-                >
-                  <input
-                    className="min-w-0 flex-1 rounded-[3px] border border-[#4a4a4a] bg-[#171717] p-3 text-inherit"
-                    name="reply"
-                    required
-                    placeholder="Add your take. No review required."
-                  />
-                  <AccentButton square type="submit">
-                    Reply
-                  </AccentButton>
-                </form>
-              </div>
-            </dialog>
-          </div>
-        )}
       </aside>
     </div>
   );

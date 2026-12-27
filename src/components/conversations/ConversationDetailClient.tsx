@@ -5,12 +5,12 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { Avatar } from "@/components/shared/Avatar";
 import { DisplayText } from "@/components/shared/DisplayText";
-import { AuthDialog } from "@/components/overlays/AuthDialog";
 import { PageShell } from "@/components/app/PageShell";
 import { EmptyState } from "@/components/app/EmptyState";
 import { FollowButton } from "@/components/app/FollowButton";
 import { SpoilerContent } from "@/components/app/SpoilerContent";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
+import { BackButton } from "@/components/navigation/BackButton";
 import { communityPeople } from "@/lib/data/community";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
@@ -81,12 +81,10 @@ export function ConversationDetailClient({
   const [containsSpoilers, setContainsSpoilers] = useState(false);
   const [replyTo, setReplyTo] = useState<Reply | null>(null);
   const [newReplies, setNewReplies] = useState<Reply[]>([]);
-  const [authOpen, setAuthOpen] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
   const {
-    loggedIn,
-    setLoggedIn,
     followedConversations,
+    requireAuth,
     toggleConversationFollow,
   } = usePrototypeState();
 
@@ -118,35 +116,31 @@ export function ConversationDetailClient({
     .slice(0, 3);
   const followingConversation = followedConversations.has(conversation.id);
 
-  const requireAuth = () => {
-    if (!loggedIn) {
-      setAuthOpen(true);
-      return false;
-    }
-    return true;
-  };
-
   const submitReply = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!requireAuth()) return;
     if (!replyText.trim()) return;
-    setNewReplies((current) => [
-      ...current,
-      {
-        id: `local-${current.length + 1}`,
-        username: "you",
-        text: replyText.trim(),
-        age: "now",
-        spoiler: containsSpoilers,
-        reactionCount: 0,
-        quote: replyTo
-          ? { username: replyTo.username, text: replyTo.text.slice(0, 44) }
-          : undefined,
-      },
-    ]);
-    setReplyText("");
-    setContainsSpoilers(false);
-    setReplyTo(null);
+    const text = replyText.trim();
+    const spoiler = containsSpoilers;
+    const quote = replyTo
+      ? { username: replyTo.username, text: replyTo.text.slice(0, 44) }
+      : undefined;
+    requireAuth("Reply to this conversation", () => {
+      setNewReplies((current) => [
+        ...current,
+        {
+          id: `local-${current.length + 1}`,
+          username: "you",
+          text,
+          age: "now",
+          spoiler,
+          reactionCount: 0,
+          quote,
+        },
+      ]);
+      setReplyText("");
+      setContainsSpoilers(false);
+      setReplyTo(null);
+    });
   };
 
   const copyLink = async () => {
@@ -162,12 +156,12 @@ export function ConversationDetailClient({
     <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
       <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-[clamp(24px,4vw,64px)] max-md:grid-cols-1">
         <div className="min-w-0">
-          <Link
+          <BackButton
             className="mono no-underline hover:text-offscript-text"
-            href="/conversations"
+            fallbackHref="/conversations"
           >
             ← Conversations
-          </Link>
+          </BackButton>
 
           <article className="pb-[26px] pt-4">
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
@@ -245,11 +239,7 @@ export function ConversationDetailClient({
                   followingConversation ? "text-offscript-lime" : ""
                 }`}
                 type="button"
-                onClick={() => {
-                  if (requireAuth()) {
-                    toggleConversationFollow(conversation.id);
-                  }
-                }}
+                onClick={() => toggleConversationFollow(conversation.id)}
               >
                 {followingConversation
                   ? "Following conversation"
@@ -505,16 +495,6 @@ export function ConversationDetailClient({
         </div>
       )}
 
-      {authOpen && (
-        <AuthDialog
-          mode="join"
-          onClose={() => setAuthOpen(false)}
-          onSuccess={() => {
-            setLoggedIn(true);
-            setAuthOpen(false);
-          }}
-        />
-      )}
     </PageShell>
   );
 }
