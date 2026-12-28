@@ -9,6 +9,7 @@ import { PageShell } from "@/components/app/PageShell";
 import { SocialPost } from "@/components/app/SocialPost";
 import { FollowButton } from "@/components/app/FollowButton";
 import { TabList } from "@/components/shared/TabList";
+import { PreviewStateRegion } from "@/components/layout/PreviewStateBoundary";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { communityPeople, YOUR_WATCHED_TITLES } from "@/lib/data/community";
 import { allConversations } from "@/lib/data/conversation-directory";
@@ -95,6 +96,34 @@ export function AuthenticatedHome() {
         </button>
       )}
 
+      <PreviewStateRegion
+        region={tab === "Following" ? "following" : "feed"}
+        emptyActions={
+          tab === "Following" ? (
+            <Link
+              className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm no-underline"
+              href="/explore/people"
+            >
+              Find people
+            </Link>
+          ) : (
+            <>
+              <Link
+                className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm no-underline"
+                href="/explore/people"
+              >
+                Find people
+              </Link>
+              <Link
+                className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm no-underline"
+                href="/explore"
+              >
+                Explore titles
+              </Link>
+            </>
+          )
+        }
+      >
       <div className="mx-auto max-w-[720px]">
         {tab === "Following" ? (
           <>
@@ -297,6 +326,7 @@ export function AuthenticatedHome() {
           </>
         )}
       </div>
+      </PreviewStateRegion>
     </PageShell>
   );
 }

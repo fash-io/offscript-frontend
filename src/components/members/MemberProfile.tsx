@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/app/EmptyState";
 import { FollowButton } from "@/components/app/FollowButton";
 import { PageShell } from "@/components/app/PageShell";
 import { SocialPost } from "@/components/app/SocialPost";
+import { PreviewStateRegion } from "@/components/layout/PreviewStateBoundary";
 import { TabList } from "@/components/shared/TabList";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { allConversations } from "@/lib/data/conversation-directory";
@@ -27,7 +28,7 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
   const bestSlugs =
     loggedIn && person.username === "tola_3am" && myBest.length
       ? myBest
-      : profile?.bestSlugs ?? person.watched.slice(0, 5);
+      : (profile?.bestSlugs ?? person.watched.slice(0, 5));
   const worth =
     profile?.worthSlugs ??
     person.recommends.slice(0, 3).map((slug) => ({
@@ -45,6 +46,8 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
   const personConversations = allConversations.filter(
     (conversation) => conversation.username === person.username,
   );
+  const activityPosts =
+    activity === "Thoughts" ? allConversations.slice(0, 2) : personConversations;
   const ownProfile = loggedIn && person.username === "tola_3am";
 
   const titleForSlug = (slug: string) =>
@@ -85,7 +88,7 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
           } as React.CSSProperties
         }
       >
-        <div className="relative px-page-gutter max-w-content mx-auto min-h-[clamp(470px,54vw,640px)] overflow-hidden max-md:mx-0 max-md:min-h-[620px]">
+        <div className="relative md:px-page-gutter max-w-content mx-auto min-h-[clamp(470px,54vw,640px)] overflow-hidden max-md:mx-0 max-md:min-h-[620px]">
           {bestPosters.map((title, index) => (
             <Link
               aria-label={`Open ${title.name}`}
@@ -111,13 +114,15 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
               <Artwork title={title} variant={title.shape} />
             </Link>
           ))}
-          <div className="absolute bottom-[clamp(20px,3vw,40px)] left-[clamp(16px,4vw,48px)] right-[clamp(16px,4vw,48px)] z-[3] max-w-[560px] max-md:left-4 max-md:right-4">
+          <div className="absolute max-md:bg-gradient-to-t from-offscript-background bottom-[clamp(20px,3vw,40px)] md:left-[clamp(16px,4vw,48px)] md:right-[clamp(16px,4vw,48px)] z-[3] max-w-[560px] max-md:px-page-gutter">
+            <p className="mono mb-2">
+              Signature banner · {bestPosters.length} of 5 titles
+            </p>
             <DisplayText
               as="h1"
               className="mb-3 text-[clamp(64px,8.5vw,128px)] [text-shadow:0_4px_40px_rgba(10,10,10,.65)]"
             >
-              @{person.name.split(" ")[0]}
-              {"'"}s best<span className="text-offscript-lime">.</span>
+              My best<span className="text-offscript-lime">.</span>
             </DisplayText>
             <div className="flex flex-wrap items-center gap-3.5">
               <Avatar hue={person.hue} size="large" className="size-16" />
@@ -228,7 +233,7 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
           )}
         </section>
 
-        <section className="mx-auto mt-14 max-w-[720px]">
+        <section className="mt-14 max-w-[720px]">
           <DisplayText as="h2" className="mb-2 text-[36px]">
             Activity
           </DisplayText>
@@ -240,20 +245,22 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
             variant="compact"
             onChange={setActivity}
           />
-          {personConversations.length ? (
-            personConversations.map((conversation) => (
-              <SocialPost
-                compact
-                conversation={conversation}
-                title={titleForSlug(conversation.titleSlug)}
-                key={conversation.id}
-              />
-            ))
-          ) : (
-            <EmptyState eyebrow="This section" title="Nothing here yet.">
-              Members choose what to show. This section is still empty.
-            </EmptyState>
-          )}
+          <PreviewStateRegion region="profile">
+            {activityPosts.length ? (
+              activityPosts.map((conversation) => (
+                <SocialPost
+                  compact
+                  conversation={conversation}
+                  title={titleForSlug(conversation.titleSlug)}
+                  key={conversation.id}
+                />
+              ))
+            ) : (
+              <EmptyState eyebrow="This section" title="Nothing here yet.">
+                Members choose what to show. This section is still empty.
+              </EmptyState>
+            )}
+          </PreviewStateRegion>
         </section>
       </div>
     </PageShell>

@@ -12,7 +12,6 @@ type DiscoveryTitleTileProps = {
   hideLabel?: boolean;
   muted?: boolean;
   variant?: "p" | "l" | "s";
-  showPreview?: boolean;
 };
 
 export function DiscoveryTitleTile({
@@ -23,7 +22,6 @@ export function DiscoveryTitleTile({
   hideLabel = false,
   muted = false,
   variant,
-  showPreview = true,
 }: DiscoveryTitleTileProps) {
   const { openQuickView } = useQuickView();
 

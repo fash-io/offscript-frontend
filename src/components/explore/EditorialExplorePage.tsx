@@ -107,7 +107,7 @@ function getMoodTitles(genres: readonly Genre[]) {
     .slice(0, 2);
 }
 
-function CollectionPreview({
+export function CollectionPreview({
   collection,
 }: {
   collection: (typeof allCollections)[number];
@@ -151,12 +151,6 @@ function CollectionPreview({
 
 export function EditorialExplorePage() {
   const [featureIndex, setFeatureIndex] = useState(0);
-  const [activeCategory, setActiveCategory] =
-    useState<ExploreCategoryId>("all");
-  const selectCategory = (category: ExploreCategoryId) => {
-    setActiveCategory(category);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
   const feature = editorialFeatures[featureIndex];
   const spotlightTitles = feature.titleSlugs
     .slice(0, 3)
@@ -170,44 +164,31 @@ export function EditorialExplorePage() {
           as="h1"
           className="mt-[6px] -ml-[.03em] text-[clamp(64px,11.5vw,180px)] leading-[.8] max-md:text-[64px]"
         >
-          {activeCategory === "all"
-            ? "EXPLORE"
-            : activeCategory === "shows"
-              ? "TV SHOWS"
-              : activeCategory.toUpperCase()}
+          EXPLORE
           <b className="text-offscript-lime">.</b>
         </DisplayText>
-        {activeCategory === "all" && (
-          <>
-            <LeadText className="mt-4 mb-3 max-w-[34ch] !text-[clamp(18px,2.2vw,26px)] italic">
-              Find something worth watching. Find something worth talking about.
-            </LeadText>
-            <Link
-              className="inline-flex items-center gap-2.5 border-b border-[#555] pb-1.5 text-[14px] text-offscript-muted no-underline hover:border-offscript-lime hover:text-offscript-text"
-              href={routes.search}
-            >
-              <span className="mono">Know what you want? Search</span>
-              <span className="text-offscript-lime">↗</span>
-            </Link>
-          </>
-        )}
+        <LeadText className="mt-4 mb-3 max-w-[34ch] !text-[clamp(18px,2.2vw,26px)] italic">
+          Find something worth watching. Find something worth talking about.
+        </LeadText>
+        <Link
+          className="inline-flex items-center gap-2.5 border-b border-[#555] pb-1.5 text-[14px] text-offscript-muted no-underline hover:border-offscript-lime hover:text-offscript-text"
+          href={routes.search}
+        >
+          <span className="mono">Know what you want? Search</span>
+          <span className="text-offscript-lime">↗</span>
+        </Link>
       </section>
 
-      <ExploreCategoryNavigation
-        active={activeCategory}
-        onSelect={selectCategory}
-      />
+      <ExploreCategoryNavigation active="all" />
 
-      {activeCategory === "all" ? (
-        <>
-          <section className="relative grid grid-cols-12 items-start gap-x-6 max-lg:block">
-            <div className="z-[0] relative col-[1/8] row-start-1 min-h-[clamp(320px,46vw,620px)] max-lg:row-auto max-lg:min-h-[72vw]">
+          <section className="relative grid grid-cols-12 items-end gap-x-6 md:px-[clamp(16px,4vw,48px)] pb-[clamp(48px,7vw,100px)] pt-[clamp(20px,3vw,36px)] max-lg:block">
+            <div className="relative col-[1/8] row-start-1 min-h-[clamp(320px,46vw,620px)] max-lg:row-auto max-lg:min-h-[72vw]">
               {spotlightTitles.map((title, index) => {
                 const position =
                   index === 0
                     ? "left-[10%] top-0 w-[34%]"
                     : index === 1
-                      ? "left-[40%] bottom-0 w-[44%]"
+                      ? "left-[20%] bottom-[20%] w-[44%]"
                       : "left-0 bottom-[8%] w-[17%]";
                 return (
                   <div
@@ -230,28 +211,30 @@ export function EditorialExplorePage() {
                 );
               })}
             </div>
-            <div className="col-[6/-1] row-start-1 pb-4 max-lg:col-auto max-lg:row-auto max-lg:-mt-[12vw]">
-              <p
-                className={`mono ${
-                  feature.username
-                    ? "text-offscript-text"
-                    : "text-offscript-lime"
-                }`}
-              >
-                {feature.category}
-              </p>
-              <DisplayText
-                as="h2"
-                className="my-[10px] mb-4 text-[clamp(40px,7.4vw,112px)] leading-[.84] [text-shadow:0_4px_40px_rgba(10,10,10,.65)]"
-              >
-                {feature.title}
-              </DisplayText>
-              <LeadText className="max-w-[36ch]">{feature.intro}</LeadText>
-              <p className="mono mt-3">
-                {feature.username
-                  ? `Selected by @${feature.username} · Not OFFSCRIPT-authored`
-                  : "By the OFFSCRIPT editorial team"}
-              </p>
+            <div className="col-[6/-1] row-start-1 pb-4 max-lg:col-auto max-lg:row-auto -mt-[12vw] min-[560px]:-mt-[8vw]">
+              <div className="max-sm:h-48">
+                <p
+                  className={`mono ${
+                    feature.username
+                      ? "text-offscript-text"
+                      : "text-offscript-lime"
+                  }`}
+                >
+                  {feature.category}
+                </p>
+                <DisplayText
+                  as="h2"
+                  className="my-[10px] mb-4 text-[clamp(40px,7.4vw,112px)] leading-[.84] [text-shadow:0_4px_40px_rgba(10,10,10,.65)]"
+                >
+                  {feature.title}
+                </DisplayText>
+                <LeadText className="max-w-[36ch]">{feature.intro}</LeadText>
+                <p className="mono mt-3">
+                  {feature.username
+                    ? `Selected by @${feature.username} · Not OFFSCRIPT-authored`
+                    : "By the OFFSCRIPT editorial team"}
+                </p>
+              </div>
               <div className="mt-5 flex flex-wrap items-center gap-[18px]">
                 <Link
                   className="inline-flex rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-semibold text-[#171717] no-underline"
@@ -462,7 +445,7 @@ export function EditorialExplorePage() {
               </DisplayText>
             </div>
             <p className="mono mb-3 text-offscript-lime">OFFSCRIPT Editorial</p>
-            <div className="grid grid-cols-3 gap-x-7 gap-y-9 md:grid-cols-1">
+            <div className="grid grid-cols-3 gap-x-7 gap-y-9 max-md:grid-cols-1">
               {editorialCollections.slice(0, 2).map((collection) => (
                 <CollectionPreview
                   collection={collection}
@@ -667,164 +650,6 @@ export function EditorialExplorePage() {
               visibility isn’t a quality score.
             </p>
           </section>
-        </>
-      ) : (
-        <ExploreQuickBrowse category={activeCategory} />
-      )}
     </PageShell>
-  );
-}
-
-type QuickBrowseCategory = Exclude<ExploreCategoryId, "all">;
-
-const quickBrowseRoutes: Record<QuickBrowseCategory, string> = {
-  movies: "/explore/movies",
-  shows: "/explore/shows",
-  // conversations: routes.conversations,
-  collections: "/explore/collections",
-  people: routes.people,
-};
-
-function QuickBrowseHeader({
-  category,
-  heading,
-}: {
-  category: QuickBrowseCategory;
-  heading: string;
-}) {
-  return (
-    <div className="mb-6 flex items-end justify-between gap-5">
-      <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)] flex-1">
-        {heading}
-      </DisplayText>
-      <Link
-        className="mono shrink-0 border-b border-[#555] pb-1 no-underline hover:border-offscript-lime"
-        href={quickBrowseRoutes[category]}
-      >
-        See all
-      </Link>
-    </div>
-  );
-}
-
-function ExploreQuickBrowse({ category }: { category: QuickBrowseCategory }) {
-  if (category === "movies" || category === "shows") {
-    const previewTitles = titles
-      .filter((title) =>
-        category === "movies" ? title.kind === "Film" : title.kind === "Series",
-      )
-      .sort(
-        (left, right) =>
-          getDiscoverySignal(slugify(right.name)).trendScore -
-          getDiscoverySignal(slugify(left.name)).trendScore,
-      )
-      .slice(0, 10);
-
-    return (
-      <section className="py-[clamp(30px,7vw,100px)]">
-        <QuickBrowseHeader category={category} heading="A focused selection" />
-        <div className="flex flex-wrap items-start gap-x-[clamp(14px,3vw,40px)] gap-y-7">
-          {previewTitles.map((title, index) => (
-            <DiscoveryTitleTile
-              title={title}
-              width={[170, 140, 210, 120, 160][index % 5]}
-              marginTop={[0, 16, 32, 8, 24][index % 5]}
-              subtitle={`${title.name} · ${title.year}`}
-              key={title.name}
-            />
-          ))}
-        </div>
-        {category === "shows" && (
-          <p className="mono mt-8 text-offscript-muted">
-            Only a few series are in the prototype catalogue.
-          </p>
-        )}
-      </section>
-    );
-  }
-
-  // if (category === "conversations") {
-  //   return (
-  //     <section className="py-[clamp(30px,7vw,100px)]">
-  //       <QuickBrowseHeader
-  //         category={category}
-  //         heading="Conversations worth having"
-  //       />
-  //       <ConversationFeed initialTab="Trending" pageSize={6} detailLinks />
-  //     </section>
-  //   );
-  // }
-
-  if (category === "collections") {
-    return (
-      <section className="py-[clamp(30px,7vw,100px)]">
-        <QuickBrowseHeader
-          category={category}
-          heading="Collections worth exploring"
-        />
-        <div className="grid grid-cols-3 gap-x-7 gap-y-9 max-md:grid-cols-1 md:grid-cols-2">
-          {allCollections.slice(0, 6).map((collection) => (
-            <CollectionPreview collection={collection} key={collection.title} />
-          ))}
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="py-[clamp(30px,7vw,100px)]">
-      <QuickBrowseHeader category={category} heading="People worth knowing" />
-      <p className="mono mb-3 text-offscript-lime">
-        The people behind the stories
-      </p>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-[22px]">
-        {industryPeople.slice(0, 8).map((person) => (
-          <Link
-            className="flex items-center gap-3.5 border-t border-[#333] pt-4 no-underline"
-            href={`/people/${slugify(person.name)}`}
-            key={person.name}
-          >
-            <Avatar hue={(person.name.length * 37) % 360} size="small" />
-            <span>
-              <strong>{person.name}</strong>
-              <span className="mono block">
-                {person.roles.join(" / ")} · {person.count} in catalogue
-              </span>
-            </span>
-          </Link>
-        ))}
-      </div>
-      <p className="mono mb-3 mt-9 text-offscript-lime">
-        People who get it · OFFSCRIPT members
-      </p>
-      <div className="grid grid-cols-3 gap-6 max-md:grid-cols-1">
-        {communityPeople.slice(0, 3).map((person) => {
-          const activity = socialConversations.find(
-            (conversation) => conversation.username === person.username,
-          );
-          return (
-            <Link
-              className="border-t border-[#333] pt-4 no-underline"
-              href={`/members/${person.username}`}
-              key={person.username}
-            >
-              <span className="flex items-center gap-3">
-                <Avatar hue={person.hue} size="small" />
-                <span>
-                  <strong>@{person.username}</strong>
-                  <span className="mono block">{person.name}</span>
-                </span>
-              </span>
-              <p className="mono mt-3">{person.bio}</p>
-              <p className="mono mt-3">
-                {activity
-                  ? `Active in “${activity.headline}”`
-                  : "Selected for public activity"}
-              </p>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
   );
 }

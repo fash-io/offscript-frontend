@@ -8,12 +8,14 @@ import { usePrototypeState } from "@/components/providers/PrototypeStateProvider
 
 type SeriesReactionProps = {
   reactionKey: string;
+  label?: string;
   note?: string;
   compact?: boolean;
 };
 
 export function SeriesReaction({
   reactionKey,
+  label,
   compact = false,
 }: SeriesReactionProps) {
   const [reactions, setReactions] = useState<
@@ -39,6 +41,7 @@ export function SeriesReaction({
 
   return (
     <div>
+      {label && <p className="mono mb-2">{label}</p>}
       <ReactionStats
         compact={compact}
         percentage={percentage}

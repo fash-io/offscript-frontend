@@ -6,6 +6,7 @@ import { PageShell } from "@/components/app/PageShell";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { DiscoveryTitleTile } from "@/components/community/DiscoveryTitleTile";
 import { ExploreCategoryNavigation } from "@/components/explore/ExploreCategoryNavigation";
+import { BackToTopButton } from "@/components/explore/BackToTopButton";
 import { genres } from "@/lib/data/genres";
 import type { Title } from "@/lib/types/title";
 import { slugify } from "@/lib/utils/slug";
@@ -18,14 +19,16 @@ type ExploreTitleBrowserProps = {
   allTitles: Title[];
   filters: Record<string, string>;
   sort: string;
+  search: string;
 };
 
 const sortOptions = [
-  ["recommended", "Recommended"],
-  ["popular", "Popular"],
-  ["discussed", "Most discussed"],
-  ["recent", "Recently released"],
   ["trending", "Trending"],
+  ["popular", "Popular"],
+  ["recent", "Newest"],
+  ["rated", "Highest rated"],
+  ["recommended", "Recommended"],
+  ["discussed", "Most discussed"],
   ["radar", "Under the radar"],
 ] as const;
 
@@ -35,6 +38,7 @@ export function ExploreTitleBrowser({
   allTitles,
   filters,
   sort,
+  search,
 }: ExploreTitleBrowserProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(12);
@@ -51,6 +55,7 @@ export function ExploreTitleBrowser({
 
   const filterHref = (key: string, value?: string) => {
     const params = new URLSearchParams(Object.entries(filters));
+    if (search) params.set("q", search);
     if (value === undefined || params.get(key) === value) params.delete(key);
     else params.set(key, value);
     const query = params.toString();
@@ -78,7 +83,7 @@ export function ExploreTitleBrowser({
       label: "Genre",
       options: genres.map((value) => [value, value]),
     },
-    { key: "decade", label: "Decade", options: decadeOptions },
+    { key: "decade", label: "Release year", options: decadeOptions },
     { key: "country", label: "Country", options: countryOptions },
     { key: "language", label: "Language", options: languageOptions },
     {
@@ -98,16 +103,34 @@ export function ExploreTitleBrowser({
             options: [
               ["Ended", "Ended"],
               ["Ongoing", "Ongoing"],
+              ["Cancelled", "Cancelled"],
             ],
           },
         ]
       : []),
     { key: "radar", label: "Discovery", options: [["Under the radar", "1"]] },
+    {
+      key: "rating",
+      label: "Rating",
+      options: [
+        ["8.5+", "85"],
+        ["8+", "80"],
+        ["7.5+", "75"],
+      ],
+    },
+    {
+      key: "popularity",
+      label: "Popularity",
+      options: [
+        ["Most popular", "high"],
+        ["Picking up", "rising"],
+      ],
+    },
   ];
 
   return (
     <PageShell>
-      <section className="">
+      <section>
         <DisplayText
           as="h1"
           className="mt-[6px] -ml-[.03em] text-[clamp(64px,11.5vw,180px)] leading-[.8] max-md:text-[64px]"
@@ -117,7 +140,10 @@ export function ExploreTitleBrowser({
         </DisplayText>
       </section>
 
-      <ExploreCategoryNavigation active={category} />
+      <ExploreCategoryNavigation
+        active={category}
+        previewLinks
+      />
 
       <section className="py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-5">
@@ -139,6 +165,7 @@ export function ExploreTitleBrowser({
               .map(([key, value]) => (
                 <input key={key} name={key} type="hidden" value={value} />
               ))}
+            {search && <input name="q" type="hidden" value={search} />}
             <label className="mono flex items-center gap-2">
               Sort
               <select
@@ -187,6 +214,32 @@ export function ExploreTitleBrowser({
             ))}
           </div>
         )}
+
+        <form action={basePath} className="mb-5 flex max-w-[620px] items-center gap-2">
+          {Object.entries(filters)
+            .filter(([key]) => key !== "sort")
+            .map(([key, value]) => (
+              <input key={key} name={key} type="hidden" value={value} />
+            ))}
+          {filters.sort && <input name="sort" type="hidden" value={filters.sort} />}
+          <label className="sr-only" htmlFor="explore-title-search">
+            Search {label.toLowerCase()}
+          </label>
+          <input
+            className="w-full border-0 border-b border-[#444] bg-transparent py-1.5 text-sm outline-none focus:border-offscript-lime"
+            defaultValue={search}
+            id="explore-title-search"
+            name="q"
+            placeholder={`Search ${label.toLowerCase()}`}
+            type="search"
+          />
+          <button
+            className="text-xs text-offscript-muted underline underline-offset-4"
+            type="submit"
+          >
+            Search
+          </button>
+        </form>
 
         {Object.keys(filters).some((key) => key !== "sort") && (
           <div className="mb-6 flex flex-wrap gap-2">
@@ -246,6 +299,7 @@ export function ExploreTitleBrowser({
           </p>
         )}
       </section>
+      <BackToTopButton />
     </PageShell>
   );
 }

@@ -8,6 +8,7 @@ import { ActionButton } from "@/components/shared/ActionButton";
 import { EmptyState } from "@/components/app/EmptyState";
 import { PageShell } from "@/components/app/PageShell";
 import { SocialPost } from "@/components/app/SocialPost";
+import { PreviewStateRegion } from "@/components/layout/PreviewStateBoundary";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { titles } from "@/lib/data/titles";
@@ -24,7 +25,7 @@ type IndustryPerson = {
 
 export function IndustryProfile({ person }: { person: IndustryPerson }) {
   const [fullFilmography, setFullFilmography] = useState(false);
-  const { following, toggleFollow } = usePrototypeState();
+  const { following, toggleFollow, requireAuth } = usePrototypeState();
   const slug = slugify(person.name);
   const profile = industryProfiles[slug];
   const knownForSlugs =
@@ -122,7 +123,7 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
         <DisplayText as="h2" className="mb-4 text-[clamp(40px,7vw,84px)]">
           Known for<span className="text-offscript-lime">.</span>
         </DisplayText>
-        <div className="flex flex-wrap items-end gap-x- gap-[clamp(16px,3vw,40px)]">
+        <div className="flex flex-wrap items-end gap-[clamp(16px,3vw,40px)]">
           {knownFor.map(({ title, reason }, index) => (
             <Link
               aria-label={`Open ${title.name}`}
@@ -238,33 +239,47 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
         <DisplayText as="h2" className="mb-2 text-[clamp(34px,5vw,60px)]">
           What the community says
         </DisplayText>
-        {communityConversations.length ? (
-          communityConversations.map((conversation) => (
-            <SocialPost
-              compact
-              conversation={conversation}
-              title={titles.find(
-                (title) => slugify(title.name) === conversation.titleSlug,
-              )}
-              key={conversation.id}
-            />
-          ))
-        ) : (
-          <EmptyState
-            eyebrow="Community"
-            title="No thoughts on this person yet."
-            actions={
-              <button
-                className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
-                type="button"
-              >
-                Share a thought
-              </button>
-            }
-          >
-            Be the first to share a thought about their work.
-          </EmptyState>
-        )}
+        <PreviewStateRegion
+          region="industry"
+          emptyActions={
+            <button
+              className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
+              type="button"
+              onClick={() => requireAuth("Share a thought")}
+            >
+              Share a thought
+            </button>
+          }
+        >
+          {communityConversations.length ? (
+            communityConversations.map((conversation) => (
+              <SocialPost
+                compact
+                conversation={conversation}
+                title={titles.find(
+                  (title) => slugify(title.name) === conversation.titleSlug,
+                )}
+                key={conversation.id}
+              />
+            ))
+          ) : (
+            <EmptyState
+              eyebrow="Community"
+              title="No thoughts on this person yet."
+              actions={
+                <button
+                  className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
+                  type="button"
+                  onClick={() => requireAuth("Share a thought")}
+                >
+                  Share a thought
+                </button>
+              }
+            >
+              Be the first to share a thought about their work.
+            </EmptyState>
+          )}
+        </PreviewStateRegion>
       </section>
     </PageShell>
   );

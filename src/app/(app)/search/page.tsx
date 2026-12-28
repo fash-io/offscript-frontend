@@ -15,6 +15,7 @@ import { series } from "@/lib/data/series";
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
 import { routes } from "@/lib/constants/routes";
+import { PageShell } from "@/components/app/PageShell";
 
 type SearchCategory =
   | "All"
@@ -122,9 +123,9 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
       : results.industry.slice(0, 12);
 
   return (
-    <main className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[calc(var(--header-height)+36px)]">
+    <PageShell className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[calc(var(--header-height)+36px)]">
       <DisplayText as="h1" className="mb-6 text-[clamp(48px,9vw,120px)]">
-        WHAT YOU LOOKING FOR<b className="text-offscript-lime">?</b>
+        SEARCH
       </DisplayText>
       <input
         className="w-full border-0 border-b border-[#4a4a4a] bg-transparent pb-3 text-[clamp(24px,4vw,48px)] text-inherit outline-none"
@@ -366,7 +367,7 @@ function SearchExperience({ initialQuery }: { initialQuery: string }) {
       {normalized && !hasResults && (
         <p className="mono mt-10">No results found for “{query.trim()}”.</p>
       )}
-    </main>
+    </PageShell>
   );
 }
 

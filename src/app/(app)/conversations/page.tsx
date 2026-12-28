@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/app/EmptyState";
 import { PageShell } from "@/components/app/PageShell";
 import { SocialPost } from "@/components/app/SocialPost";
 import { TabList } from "@/components/shared/TabList";
+import { PreviewStateRegion } from "@/components/layout/PreviewStateBoundary";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { titles } from "@/lib/data/titles";
@@ -112,41 +113,10 @@ export default function ConversationsPage() {
         </p>
       )}
 
-      {conversations.length ? (
-        conversations.map((conversation, index) => (
-          <div key={conversation.id}>
-            <SocialPost
-              conversation={conversation}
-              title={titles.find(
-                (title) => slugify(title.name) === conversation.titleSlug,
-              )}
-              momentum={
-                tab === "Trending"
-                  ? Math.max(40, Math.round(conversation.replies / 2))
-                  : undefined
-              }
-            />
-            {(tab === "For You" || tab === "Recent") && index === 2 && (
-              <section className="my-[18px] border-y border-[#333] py-[26px]">
-                <p className="mono mb-2 text-offscript-lime">Worth a read</p>
-                <blockquote className="my-2 max-w-[30ch] text-[clamp(22px,3vw,34px)] font-medium italic leading-[1.25]">
-                  “The last ten minutes change what the first hour meant.”
-                </blockquote>
-                <Link
-                  className="mono no-underline"
-                  href="/conversations/kid-ending"
-                >
-                  @dami in a conversation about silence in film →
-                </Link>
-              </section>
-            )}
-          </div>
-        ))
-      ) : (
-        <EmptyState
-          eyebrow="Conversations"
-          title="No conversations match this."
-          actions={
+      <PreviewStateRegion
+        region="conversations"
+        emptyActions={
+          <>
             <button
               className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
               type="button"
@@ -154,11 +124,64 @@ export default function ConversationsPage() {
             >
               Clear filter
             </button>
-          }
-        >
-          Try another topic, or start the one you wish existed.
-        </EmptyState>
-      )}
+            <button
+              className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
+              type="button"
+              onClick={startConversation}
+            >
+              Start a conversation
+            </button>
+          </>
+        }
+      >
+        {conversations.length ? (
+          conversations.map((conversation, index) => (
+            <div key={conversation.id}>
+              <SocialPost
+                conversation={conversation}
+                title={titles.find(
+                  (title) => slugify(title.name) === conversation.titleSlug,
+                )}
+                momentum={
+                  tab === "Trending"
+                    ? Math.max(40, Math.round(conversation.replies / 2))
+                    : undefined
+                }
+              />
+              {(tab === "For You" || tab === "Recent") && index === 2 && (
+                <section className="my-[18px] border-y border-[#333] py-[26px]">
+                  <p className="mono mb-2 text-offscript-lime">Worth a read</p>
+                  <blockquote className="my-2 max-w-[30ch] text-[clamp(22px,3vw,34px)] font-medium italic leading-[1.25]">
+                    “The last ten minutes change what the first hour meant.”
+                  </blockquote>
+                  <Link
+                    className="mono no-underline"
+                    href="/conversations/kid-ending"
+                  >
+                    @dami in a conversation about silence in film →
+                  </Link>
+                </section>
+              )}
+            </div>
+          ))
+        ) : (
+          <EmptyState
+            eyebrow="Conversations"
+            title="No conversations match this."
+            actions={
+              <button
+                className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
+                type="button"
+                onClick={() => setFilter("All")}
+              >
+                Clear filter
+              </button>
+            }
+          >
+            Try another topic, or start the one you wish existed.
+          </EmptyState>
+        )}
+      </PreviewStateRegion>
 
     </PageShell>
   );

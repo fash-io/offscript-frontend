@@ -34,11 +34,14 @@ const routeGroups = [
   },
   {
     label: "Onboarding",
-    items: [1, 2, 3, 4].map((step) => ({
-      label: `Step ${step}`,
-      href: `/onboarding/${step}`,
-      private: true,
-    })),
+    items: [
+      ...[1, 2, 3, 4].map((step) => ({
+        label: `Step ${step}`,
+        href: `/onboarding/${step}`,
+        private: true,
+      })),
+      { label: "Complete", href: "/onboarding/done", private: true },
+    ],
   },
   {
     label: "Library",

@@ -22,6 +22,7 @@ export function ApplicationNavigation() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const { openQuickView } = useQuickView();
   const homeHref = loggedIn ? routes.appHome : routes.home;
+  const isConversationDetail = pathname.startsWith(`${routes.conversations}/`);
 
   const desktopItems: NavItem[] = [
     { label: "Home", href: homeHref },
@@ -159,34 +160,36 @@ export function ApplicationNavigation() {
         </div>
       </header>
 
-      <nav
-        className="fixed inset-x-0 bottom-0 z-50 hidden min-h-mobile-nav items-center justify-around border-t border-[#333] bg-[rgba(23,23,23,.94)] px-1 pb-[env(safe-area-inset-bottom,0px)] pt-1.5 backdrop-blur-xl max-[900px]:flex"
-        aria-label="Primary mobile navigation"
-      >
-        {mobileItems.map((item) =>
-          item.label === "Join" ? (
-            <Link
-              className="border-t-2 border-transparent px-2 py-2 font-mono text-[11px] text-offscript-lime no-underline"
-              href={item.href}
-              key={item.href}
-            >
-              Join
-            </Link>
-          ) : (
-            <Link
-              className={`border-t-2 px-2 py-2 font-mono text-[11px] no-underline ${
-                isActive(item.href)
-                  ? "border-offscript-lime text-offscript-text"
-                  : "border-transparent text-offscript-muted"
-              }`}
-              href={item.href}
-              key={item.href}
-            >
-              {item.mobileLabel ?? item.label}
-            </Link>
-          ),
-        )}
-      </nav>
+      {!isConversationDetail && (
+        <nav
+          className="fixed inset-x-0 bottom-0 z-50 hidden min-h-mobile-nav items-center justify-around border-t border-[#333] bg-[rgba(23,23,23,.94)] px-1 pb-[env(safe-area-inset-bottom,0px)] pt-1.5 backdrop-blur-xl max-[900px]:flex"
+          aria-label="Primary mobile navigation"
+        >
+          {mobileItems.map((item) =>
+            item.label === "Join" ? (
+              <Link
+                className="border-t-2 border-transparent px-2 py-2 font-mono text-[11px] text-offscript-lime no-underline"
+                href={item.href}
+                key={item.href}
+              >
+                Join
+              </Link>
+            ) : (
+              <Link
+                className={`border-t-2 px-2 py-2 font-mono text-[11px] no-underline ${
+                  isActive(item.href)
+                    ? "border-offscript-lime text-offscript-text"
+                    : "border-transparent text-offscript-muted"
+                }`}
+                href={item.href}
+                key={item.href}
+              >
+                {item.mobileLabel ?? item.label}
+              </Link>
+            ),
+          )}
+        </nav>
+      )}
 
       {searchOpen && (
         <SearchOverlay
