@@ -22,13 +22,13 @@ The identity should feel like an editorial culture magazine crossed with a livel
 
 The palette is deliberately restrained so artwork and people remain the focus.
 
-| Role | Color | Hex | Use |
-| --- | --- | --- | --- |
-| Background | Near-black | `#171717` | Primary page and navigation background |
-| Surface | Charcoal | `#242424` | Cards, panels, and raised interface surfaces |
-| Text | Warm off-white | `#F4F0E8` | Headlines and primary body text |
-| Muted text | Neutral gray | `#A3A3A3` | Metadata, secondary copy, and supporting labels |
-| Accent | Electric lime | `#D8FF3E` | Highlights, active states, focus rings, and key calls to action |
+| Role       | Color          | Hex       | Use                                                             |
+| ---------- | -------------- | --------- | --------------------------------------------------------------- |
+| Background | Near-black     | `#171717` | Primary page and navigation background                          |
+| Surface    | Charcoal       | `#242424` | Cards, panels, and raised interface surfaces                    |
+| Text       | Warm off-white | `#F4F0E8` | Headlines and primary body text                                 |
+| Muted text | Neutral gray   | `#A3A3A3` | Metadata, secondary copy, and supporting labels                 |
+| Accent     | Electric lime  | `#D8FF3E` | Highlights, active states, focus rings, and key calls to action |
 
 Use lime with intent rather than as a large background field. Maintain readable contrast for every text size; do not use muted gray for essential information at small sizes.
 

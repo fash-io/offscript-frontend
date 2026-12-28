@@ -22,6 +22,8 @@ type PrototypeState = {
   following: ReadonlySet<string>;
   followedConversations: ReadonlySet<string>;
   followedCollections: ReadonlySet<string>;
+  followedEntities: ReadonlySet<string>;
+  toggleEntityFollow: (id: string) => void;
   savedCollections: ReadonlySet<string>;
   myBest: ReadonlyArray<string>;
   loggedIn: boolean;
@@ -52,9 +54,13 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
     liked: new Set(),
     disliked: new Set(),
   });
-  const [following, setFollowing] = useState<ReadonlySet<string>>(() => new Set());
+  // Sample follows so the prototype's Following feed has something to show.
+  const [following, setFollowing] = useState<ReadonlySet<string>>(() => new Set(["maro.k", "sade.s"]));
+  const [followedEntities, setFollowedEntities] = useState<ReadonlySet<string>>(
+    () => new Set(["ines-marlowe", "salt-road", "night-shift"]),
+  );
   const [followedConversations, setFollowedConversations] =
-    useState<ReadonlySet<string>>(() => new Set());
+    useState<ReadonlySet<string>>(() => new Set(["phantom-tragic"]));
   const [followedCollections, setFollowedCollections] = useState<ReadonlySet<string>>(() => new Set());
   const [savedCollections, setSavedCollections] = useState<ReadonlySet<string>>(() => new Set());
   const [myBest, setMyBest] = useState<string[]>([]);
@@ -115,6 +121,15 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
     following,
     followedConversations,
     followedCollections,
+    followedEntities,
+    toggleEntityFollow: (id) => requireAuth("Follow this to see its updates", () => {
+      setFollowedEntities((current) => {
+        const next = new Set(current);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      });
+    }),
     savedCollections,
     myBest,
     loggedIn,
@@ -194,6 +209,7 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
       },
     ),
   }), [
+    followedEntities,
     followedCollections,
     followedConversations,
     following,
