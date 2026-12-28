@@ -13,6 +13,7 @@ import { TabList } from "@/components/shared/TabList";
 const tabs = ["For You", "Following", "Discover"] as const;
 type HomeTab = (typeof tabs)[number];
 
+// Remembered for the session, so Back from a title returns to the same tab.
 let lastTab: HomeTab = "For You";
 
 const emptyLink =

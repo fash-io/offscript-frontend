@@ -23,6 +23,12 @@ const seriesConversations: SocialConversation[] = series.flatMap((details) => {
           ? discussion.level
           : "general",
       spoiler: discussion.containsSpoilers,
+      scope:
+        discussion.level === "episode"
+          ? `Season ${discussion.season}, episode ${discussion.episode}`
+          : discussion.level === "season"
+            ? `Season ${discussion.season}`
+            : undefined,
     }),
   );
 });

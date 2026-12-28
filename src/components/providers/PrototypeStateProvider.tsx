@@ -12,7 +12,12 @@ import {
 } from "react";
 import { AuthDialog } from "@/components/overlays/AuthDialog";
 
-export type TitleAction = "watchlist" | "watching" | "watched" | "liked" | "disliked";
+export type TitleAction =
+  | "watchlist"
+  | "watching"
+  | "watched"
+  | "liked"
+  | "disliked";
 export type ThemePreference = "dark" | "light" | "system";
 export type PreviewState = "live" | "loading" | "empty" | "error";
 export type PreviewEmptyState = "library" | "notifications";
@@ -47,7 +52,9 @@ type PrototypeState = {
 const PrototypeStateContext = createContext<PrototypeState | null>(null);
 
 export function PrototypeStateProvider({ children }: PropsWithChildren) {
-  const [titles, setTitles] = useState<Record<TitleAction, ReadonlySet<string>>>({
+  const [titles, setTitles] = useState<
+    Record<TitleAction, ReadonlySet<string>>
+  >({
     watchlist: new Set(),
     watching: new Set(),
     watched: new Set(),
@@ -55,14 +62,21 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
     disliked: new Set(),
   });
   // Sample follows so the prototype's Following feed has something to show.
-  const [following, setFollowing] = useState<ReadonlySet<string>>(() => new Set(["maro.k", "sade.s"]));
+  const [following, setFollowing] = useState<ReadonlySet<string>>(
+    () => new Set(["maro.k", "sade.s"]),
+  );
   const [followedEntities, setFollowedEntities] = useState<ReadonlySet<string>>(
     () => new Set(["ines-marlowe", "salt-road", "night-shift"]),
   );
-  const [followedConversations, setFollowedConversations] =
-    useState<ReadonlySet<string>>(() => new Set(["phantom-tragic"]));
-  const [followedCollections, setFollowedCollections] = useState<ReadonlySet<string>>(() => new Set());
-  const [savedCollections, setSavedCollections] = useState<ReadonlySet<string>>(() => new Set());
+  const [followedConversations, setFollowedConversations] = useState<
+    ReadonlySet<string>
+  >(() => new Set(["phantom-tragic"]));
+  const [followedCollections, setFollowedCollections] = useState<
+    ReadonlySet<string>
+  >(() => new Set());
+  const [savedCollections, setSavedCollections] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [myBest, setMyBest] = useState<string[]>([]);
   const [loggedIn, setLoggedIn] = useState(false);
   const [theme, setTheme] = useState<ThemePreference>("dark");
@@ -116,113 +130,112 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
     pending?.();
   }, []);
 
-  const value = useMemo<PrototypeState>(() => ({
-    titles,
-    following,
-    followedConversations,
-    followedCollections,
-    followedEntities,
-    toggleEntityFollow: (id) => requireAuth("Follow this to see its updates", () => {
-      setFollowedEntities((current) => {
-        const next = new Set(current);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        return next;
-      });
+  const value = useMemo<PrototypeState>(
+    () => ({
+      titles,
+      following,
+      followedConversations,
+      followedCollections,
+      followedEntities,
+      toggleEntityFollow: (id) =>
+        requireAuth("Follow this to see its updates", () => {
+          setFollowedEntities((current) => {
+            const next = new Set(current);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+          });
+        }),
+      savedCollections,
+      myBest,
+      loggedIn,
+      theme,
+      previewState,
+      previewEmpty,
+      setLoggedIn,
+      setTheme,
+      setMyBest,
+      setPreviewState,
+      togglePreviewEmpty: (state) =>
+        setPreviewEmpty((current) => ({
+          ...current,
+          [state]: !current[state],
+        })),
+      requireAuth,
+      openAuthPrompt,
+      toggleTitleAction: (slug, action) =>
+        requireAuth("Save this title to your account", () => {
+          setTitles((current) => {
+            const next: Record<TitleAction, Set<string>> = {
+              watchlist: new Set(current.watchlist),
+              watching: new Set(current.watching),
+              watched: new Set(current.watched),
+              liked: new Set(current.liked),
+              disliked: new Set(current.disliked),
+            };
+            const actionSet = next[action];
+            if (actionSet.has(slug)) actionSet.delete(slug);
+            else actionSet.add(slug);
+            if (action === "liked" && actionSet.has(slug))
+              next.disliked.delete(slug);
+            if (action === "disliked" && actionSet.has(slug))
+              next.liked.delete(slug);
+            return next;
+          });
+        }),
+      toggleFollow: (username) =>
+        requireAuth("Follow people to shape your feed", () => {
+          setFollowing((current) => {
+            const next = new Set(current);
+            if (next.has(username)) next.delete(username);
+            else next.add(username);
+            return next;
+          });
+        }),
+      toggleConversationFollow: (conversationId) =>
+        requireAuth("Follow this conversation to keep up with replies", () => {
+          setFollowedConversations((current) => {
+            const next = new Set(current);
+            if (next.has(conversationId)) next.delete(conversationId);
+            else next.add(conversationId);
+            return next;
+          });
+        }),
+      toggleCollectionFollow: (slug) =>
+        requireAuth("Follow collections to keep them in your Library", () => {
+          setFollowedCollections((current) => {
+            const next = new Set(current);
+            if (next.has(slug)) next.delete(slug);
+            else next.add(slug);
+            return next;
+          });
+        }),
+      toggleCollectionSave: (slug) =>
+        requireAuth("Save collections to your Library", () => {
+          setSavedCollections((current) => {
+            const next = new Set(current);
+            if (next.has(slug)) next.delete(slug);
+            else next.add(slug);
+            return next;
+          });
+        }),
     }),
-    savedCollections,
-    myBest,
-    loggedIn,
-    theme,
-    previewState,
-    previewEmpty,
-    setLoggedIn,
-    setTheme,
-    setMyBest,
-    setPreviewState,
-    togglePreviewEmpty: (state) =>
-      setPreviewEmpty((current) => ({ ...current, [state]: !current[state] })),
-    requireAuth,
-    openAuthPrompt,
-    toggleTitleAction: (slug, action) => requireAuth(
-      "Save this title to your account",
-      () => {
-      setTitles((current) => {
-        const next: Record<TitleAction, Set<string>> = {
-          watchlist: new Set(current.watchlist),
-          watching: new Set(current.watching),
-          watched: new Set(current.watched),
-          liked: new Set(current.liked),
-          disliked: new Set(current.disliked),
-        };
-        const actionSet = next[action];
-        if (actionSet.has(slug)) actionSet.delete(slug);
-        else actionSet.add(slug);
-        if (action === "liked" && actionSet.has(slug)) next.disliked.delete(slug);
-        if (action === "disliked" && actionSet.has(slug)) next.liked.delete(slug);
-        return next;
-      });
-      },
-    ),
-    toggleFollow: (username) => requireAuth(
-      "Follow people to shape your feed",
-      () => {
-      setFollowing((current) => {
-        const next = new Set(current);
-        if (next.has(username)) next.delete(username);
-        else next.add(username);
-        return next;
-      });
-      },
-    ),
-    toggleConversationFollow: (conversationId) => requireAuth(
-      "Follow this conversation to keep up with replies",
-      () => {
-      setFollowedConversations((current) => {
-        const next = new Set(current);
-        if (next.has(conversationId)) next.delete(conversationId);
-        else next.add(conversationId);
-        return next;
-      });
-      },
-    ),
-    toggleCollectionFollow: (slug) => requireAuth(
-      "Follow collections to keep them in your Library",
-      () => {
-      setFollowedCollections((current) => {
-        const next = new Set(current);
-        if (next.has(slug)) next.delete(slug);
-        else next.add(slug);
-        return next;
-      });
-      },
-    ),
-    toggleCollectionSave: (slug) => requireAuth(
-      "Save collections to your Library",
-      () => {
-      setSavedCollections((current) => {
-        const next = new Set(current);
-        if (next.has(slug)) next.delete(slug);
-        else next.add(slug);
-        return next;
-      });
-      },
-    ),
-  }), [
-    followedEntities,
-    followedCollections,
-    followedConversations,
-    following,
-    loggedIn,
-    myBest,
-    openAuthPrompt,
-    previewEmpty,
-    previewState,
-    requireAuth,
-    savedCollections,
-    theme,
-    titles,
-  ]);
+    [
+      followedEntities,
+      followedCollections,
+      followedConversations,
+      following,
+      loggedIn,
+      myBest,
+      openAuthPrompt,
+      previewEmpty,
+      previewState,
+      requireAuth,
+      savedCollections,
+      theme,
+      titles,
+    ],
+  );
 
   return (
     <PrototypeStateContext.Provider value={value}>
@@ -241,6 +254,9 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
 
 export function usePrototypeState() {
   const context = useContext(PrototypeStateContext);
-  if (!context) throw new Error("usePrototypeState must be used within PrototypeStateProvider");
+  if (!context)
+    throw new Error(
+      "usePrototypeState must be used within PrototypeStateProvider",
+    );
   return context;
 }

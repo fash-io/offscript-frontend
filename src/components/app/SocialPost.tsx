@@ -17,6 +17,8 @@ export function SocialPost({
   title,
   momentum,
   compact = false,
+  excerpt,
+  context,
   replyCount = conversation.replies,
   onConversationOpen,
   onTitleSelect,
@@ -25,6 +27,8 @@ export function SocialPost({
   title?: Title;
   momentum?: number;
   compact?: boolean;
+  excerpt?: string;
+  context?: string;
   replyCount?: number;
   onConversationOpen?: () => void;
   onTitleSelect?: () => void;
@@ -150,6 +154,12 @@ export function SocialPost({
             <span className="mono mt-1 block">General entertainment</span>
           )}
           <div className="mt-2">{headline}</div>
+          {excerpt && !conversation.spoiler && (
+            <p className="m-0 mt-1.5 line-clamp-2 max-w-[58ch] text-sm text-offscript-muted">
+              {excerpt}
+            </p>
+          )}
+          {context && <p className="mono mt-1.5">{context}</p>}
           <div className="mt-2 flex flex-wrap gap-5 font-mono text-xs text-offscript-muted">
             <button
               aria-pressed={reacted}

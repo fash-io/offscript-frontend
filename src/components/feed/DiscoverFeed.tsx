@@ -19,7 +19,11 @@ import { slugify } from "@/lib/utils/slug";
 const releases = [
   { name: "Harbour Lights (2026)", meta: "New film · Released Dec 5" },
   { name: "Night Shift, S1E6", meta: "New episode · 6 of 8" },
-  { name: "Safety Last!", meta: "Gaining attention this week", href: "/film/safety-last" },
+  {
+    name: "Safety Last!",
+    meta: "Gaining attention this week",
+    href: "/film/safety-last",
+  },
   { name: "Salt Road (2027)", meta: "Upcoming film · not out yet" },
 ];
 
@@ -33,31 +37,54 @@ export function DiscoverFeed() {
       {/* The guest sections show placeholder toasts; members get the real Explore page. */}
       <PicksSection onMessage={() => router.push("/explore")} />
       <TrendingSection onMessage={() => router.push("/explore")} />
-      <ConversationSection onJoin={() => router.push("/conversations")} onTitleSelect={(title) => openQuickView(title.name)} />
+      <ConversationSection
+        onJoin={() => router.push("/conversations")}
+        onTitleSelect={(title) => openQuickView(title.name)}
+      />
       <RadarSection />
       <section className="mx-auto max-w-[980px] px-page-gutter pt-16">
-        <DisplayText as="h2" className="mb-4 text-[clamp(32px,4vw,46px)]">New and noteworthy.</DisplayText>
+        <DisplayText as="h2" className="mb-4 text-[clamp(32px,4vw,46px)]">
+          New and noteworthy.
+        </DisplayText>
         {releases.map((item) => {
           const body = (
             <>
-              <b className="block font-display text-[clamp(22px,3vw,30px)] uppercase [font-stretch:62%]">{item.name}</b>
+              <b className="block font-display text-[clamp(22px,3vw,30px)] uppercase [font-stretch:62%]">
+                {item.name}
+              </b>
               <span className="mono">{item.meta}</span>
             </>
           );
           return item.href ? (
-            <Link className="block border-t border-[#333] py-3 no-underline hover:text-offscript-lime" href={item.href} key={item.name}>{body}</Link>
+            <Link
+              className="block border-t border-[#333] py-3 no-underline hover:text-offscript-lime"
+              href={item.href}
+              key={item.name}
+            >
+              {body}
+            </Link>
           ) : (
-            <div className="border-t border-[#333] py-3" key={item.name}>{body}</div>
+            <div className="border-t border-[#333] py-3" key={item.name}>
+              {body}
+            </div>
           );
         })}
       </section>
       <div className="mx-auto grid max-w-[980px] gap-14 px-page-gutter pt-16 md:grid-cols-2">
         <section>
-          <DisplayText as="h2" className="mb-4 text-[clamp(32px,4vw,46px)]">People worth a look.</DisplayText>
+          <DisplayText as="h2" className="mb-4 text-[clamp(32px,4vw,46px)]">
+            People worth a look.
+          </DisplayText>
           {communityPeople.slice(2, 6).map((person) => (
-            <div className="flex items-center gap-3 border-t border-[#333] py-3" key={person.username}>
+            <div
+              className="flex items-center gap-3 border-t border-[#333] py-3"
+              key={person.username}
+            >
               <Avatar hue={person.hue} size="small" />
-              <Link className="min-w-0 flex-1 no-underline" href={`/members/${person.username}`}>
+              <Link
+                className="min-w-0 flex-1 no-underline"
+                href={`/members/${person.username}`}
+              >
                 <b className="block">{person.name}</b>
                 <span className="mono">{person.bio}</span>
               </Link>
@@ -66,11 +93,19 @@ export function DiscoverFeed() {
           ))}
         </section>
         <section>
-          <DisplayText as="h2" className="mb-4 text-[clamp(32px,4vw,46px)]">Collections.</DisplayText>
+          <DisplayText as="h2" className="mb-4 text-[clamp(32px,4vw,46px)]">
+            Collections.
+          </DisplayText>
           {allCollections.slice(0, 5).map((collection) => (
-            <Link className="block border-t border-[#333] py-3 no-underline hover:text-offscript-lime" href={`/collections/${slugify(collection.title)}`} key={collection.title}>
+            <Link
+              className="block border-t border-[#333] py-3 no-underline hover:text-offscript-lime"
+              href={`/collections/${slugify(collection.title)}`}
+              key={collection.title}
+            >
               <b className="block">{collection.title}</b>
-              <span className="mono">{collection.titleSlugs.length} titles</span>
+              <span className="mono">
+                {collection.titleSlugs.length} titles
+              </span>
             </Link>
           ))}
         </section>
