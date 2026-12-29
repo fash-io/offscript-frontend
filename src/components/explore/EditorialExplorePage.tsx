@@ -109,15 +109,26 @@ function getMoodTitles(genres: readonly Genre[]) {
 
 export function CollectionPreview({
   collection,
+  splitLinks = false,
 }: {
   collection: (typeof allCollections)[number];
+  /** Separate links for the collection, its creator and each title. */
+  splitLinks?: boolean;
 }) {
+  const href = `/collections/${slugify(collection.title)}`;
+  const Card = splitLinks ? "article" : Link;
+  const Art = splitLinks ? Link : "span";
+
   return (
-    <Link
-      className="grid gap-3.5 border-t border-[#333] pt-4 text-left no-underline"
-      href={`/collections/${slugify(collection.title)}`}
+    <Card
+      className="grid content-start gap-3.5 border-t border-[#333] pt-4 text-left no-underline"
+      href={href}
     >
-      <span className="relative block h-[200px] overflow-hidden bg-[hsl(35_40%_14%)]">
+      <Art
+        aria-label={splitLinks ? `Open ${collection.title}` : undefined}
+        className="relative block h-[200px] overflow-hidden bg-[hsl(35_40%_14%)]"
+        href={href}
+      >
         {collection.titleSlugs.slice(0, 3).map((slug, index) => {
           const title = getTitle(slug);
           if (!title) return null;
@@ -132,20 +143,53 @@ export function CollectionPreview({
             </span>
           );
         })}
-      </span>
+      </Art>
       <DisplayText
         as="span"
         className="text-[clamp(30px,5vw,64px)] leading-[.84]"
       >
-        {collection.title}
+        {splitLinks ? (
+          <Link className="no-underline hover:text-offscript-lime" href={href}>
+            {collection.title}
+          </Link>
+        ) : (
+          collection.title
+        )}
       </DisplayText>
       <span className="mono">
         {collection.editorial ? "OFFSCRIPT collection" : "Community collection"}
         {" · "}
         {collection.titleSlugs.length} titles
-        {collection.editorial ? "" : ` · @${collection.username}`}
+        {!collection.editorial && (
+          <>
+            {" · "}
+            {splitLinks ? (
+              <Link href={`/members/${collection.username}`}>
+                @{collection.username}
+              </Link>
+            ) : (
+              `@${collection.username}`
+            )}
+          </>
+        )}
       </span>
-    </Link>
+      {splitLinks && (
+        <span className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+          {collection.titleSlugs.slice(0, 3).map((slug) => {
+            const title = getTitle(slug);
+            return title ? (
+              <Link
+                className="py-1 underline decoration-offscript-muted underline-offset-4 hover:text-offscript-lime"
+                href={`/${title.kind === "Series" ? "series" : "film"}/${slug}`}
+                key={slug}
+              >
+                {title.name}
+              </Link>
+            ) : null;
+          })}
+        </span>
+      )}
+    </Card>
   );
 }
 

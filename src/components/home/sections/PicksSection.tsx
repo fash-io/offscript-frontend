@@ -11,12 +11,14 @@ export function PicksSection({
   supporting = [3, 7, 2, 15],
   note = "Selected for the curious. Not ranked. Not popular. Just good.",
   footer,
+  linked = false,
 }: {
   onMessage?: (message: string) => void;
   lead?: number;
   supporting?: number[];
   note?: string;
   footer?: React.ReactNode;
+  linked?: boolean;
 }) {
   return (
     <section id="picks" className="relative overflow-x-clip">
@@ -36,8 +38,17 @@ export function PicksSection({
         <CanvasCopy x={8} y={3}>
           <p className="mono text-offscript-lime">Pick of the week</p>
         </CanvasCopy>
-        <CanvasPoster index={lead} x={8} y={6} w={34} m={6} caption />
         <CanvasPoster
+          linked={linked}
+          index={lead}
+          x={8}
+          y={6}
+          w={34}
+          m={6}
+          caption
+        />
+        <CanvasPoster
+          linked={linked}
           index={supporting[0]}
           x={58}
           y={30}
@@ -46,6 +57,7 @@ export function PicksSection({
           caption
         />
         <CanvasPoster
+          linked={linked}
           index={supporting[1]}
           x={46}
           y={58}
@@ -54,6 +66,7 @@ export function PicksSection({
           caption
         />
         <CanvasPoster
+          linked={linked}
           index={supporting[2]}
           x={68}
           y={60}
@@ -61,7 +74,14 @@ export function PicksSection({
           m={6}
           caption
         />
-        <CanvasPoster index={supporting[3]} x={86} y={8} w={11} m={2} />
+        <CanvasPoster
+          linked={linked}
+          index={supporting[3]}
+          x={86}
+          y={8}
+          w={11}
+          m={2}
+        />
         <CanvasCopy x={44} y={40}>
           <p className="mono max-w-[24ch]">{note}</p>
         </CanvasCopy>

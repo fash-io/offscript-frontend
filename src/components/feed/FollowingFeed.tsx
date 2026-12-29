@@ -138,7 +138,7 @@ export function FollowingFeed() {
               </p>
             )}
             <p className="mono mt-2">
-              {fresh ? "Notable contribution" : "Last activity"} ·{" "}
+              {fresh ? "Latest contribution" : "Last activity"} ·{" "}
               {formatDiscussionAge(minutesAgo)} · {conversation.replies} replies
             </p>
           </article>

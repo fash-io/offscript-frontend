@@ -56,10 +56,12 @@ export function StoryCard({
   story,
   reason,
   quiet = false,
+  decorativeArt = false,
 }: {
   story: Story;
   reason: string;
   quiet?: boolean;
+  decorativeArt?: boolean;
 }) {
   const { followedEntities, toggleEntityFollow } = usePrototypeState();
   const [open, setOpen] = useState(false);
@@ -88,7 +90,10 @@ export function StoryCard({
         }
       >
         {leadArt && (
-          <div className="cursor-pointer" onClick={toggle}>
+          <div
+            className={decorativeArt ? "" : "cursor-pointer"}
+            onClick={decorativeArt ? undefined : toggle}
+          >
             <Art
               story={story}
               className="aspect-[16/9] w-full [container-type:inline-size]"
@@ -116,6 +121,7 @@ export function StoryCard({
           {story.weight === "minor" ? (
             <h3 className="m-0 text-[18px] font-medium leading-snug">
               <button
+                aria-controls={open ? panel : undefined}
                 aria-expanded={open}
                 className="text-left hover:text-offscript-lime"
                 type="button"
@@ -130,6 +136,7 @@ export function StoryCard({
               className={`!leading-[.92] ${major ? "text-[clamp(34px,5vw,52px)]" : "text-[clamp(24px,3.2vw,32px)]"}`}
             >
               <button
+                aria-controls={open ? panel : undefined}
                 aria-expanded={open}
                 className="text-left uppercase [font:inherit] [letter-spacing:inherit] hover:text-offscript-lime"
                 type="button"
@@ -140,7 +147,10 @@ export function StoryCard({
             </DisplayText>
           )}
           {open && (
-            <div id={panel} className="mt-3 max-w-[56ch]">
+            <div
+              id={panel}
+              className="mt-3 max-w-[56ch] border-l border-[#444] bg-offscript-surface p-4"
+            >
               <p className="m-0 text-sm leading-relaxed">{story.detail}</p>
               <p className="mono mt-2">
                 Source: {story.source}.{story.real ? "" : " Sample story."}
@@ -181,7 +191,10 @@ export function StoryCard({
           </button>
         </div>
         {story.weight === "standard" && (
-          <div className="cursor-pointer" onClick={toggle}>
+          <div
+            className={decorativeArt ? "" : "cursor-pointer"}
+            onClick={decorativeArt ? undefined : toggle}
+          >
             <Art
               story={story}
               className="aspect-[2/3] w-full [container-type:inline-size]"

@@ -1,12 +1,12 @@
-# OFFSCRIPT V9 Screenshot Review
+# OFFSCRIPT Screenshot Review
 
 Captured from the local OFFSCRIPT application at `http://localhost:3000`.
 
 ## Summary
 
-- Desktop: 47 screenshots
-- Mobile: 47 screenshots
-- Total: 94 screenshots
+- Desktop: 50 screenshots
+- Mobile: 50 screenshots
+- Total: 100 screenshots
 - Desktop target: 1440 × 900
 - Mobile target: 390 × 844
 
@@ -18,8 +18,10 @@ Full-page captures may exceed the target height for long pages. Viewport capture
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | Guest Home `/`                                       | `desktop/home-guest.webp`, plus `desktop/home-guest-viewport.webp`                   | `mobile/home-guest.webp`, plus `mobile/home-guest-viewport.webp`                   |
 | Member Home `/`                                      | `desktop/home-member.webp`, plus `desktop/home-member-viewport.webp`                 | `mobile/home-member.webp`, plus `mobile/home-member-viewport.webp`                 |
+| For You Home `/home`                                  | `desktop/for-you.webp`                                                              | `mobile/for-you.webp`                                                              |
 | Following `/` (member feed)                          | `desktop/following.webp`, plus `desktop/following-viewport.webp`                     | `mobile/following.webp`, plus `desktop/following-viewport.webp`                    |
-| Following `/` (discover feed)                        | `desktop/discover.webp`, plus `desktop/discover-viewport.webp`                       | `mobile/discover.webp`, plus `desktop/discover-viewport.webp`                      |
+| Discover `/home`                                     | `desktop/discover.webp`, plus `desktop/discover-viewport.webp`                       | `mobile/discover.webp`, plus `mobile/discover-viewport.webp`                       |
+| Expanded Discover story                              | `desktop/discover-story-expanded.webp`                                                | `mobile/discover-story-expanded.webp`                                              |
 | Explore `/explore`                                   | `desktop/explore.webp`, plus `desktop/explore-viewport.webp`                         | `mobile/explore.webp`, plus `mobile/explore-viewport.webp`                         |
 | Explore Movies `/explore/movies`                     | `desktop/explore-movies.webp`, plus `desktop/explore-movies-viewport.webp`           | `mobile/explore-movies.webp`, plus `mobile/explore-movies-viewport.webp`           |
 | Explore TV Shows `/explore/shows`                    | `desktop/explore-tv-shows.webp`, plus `desktop/explore-tv-shows-viewport.webp`       | `mobile/explore-tv-shows.webp`, plus `mobile/explore-tv-shows-viewport.webp`       |
@@ -73,5 +75,4 @@ Each interaction state has desktop and mobile versions.
 
 ## Source/worktree note
 
-This screenshot task did not edit application source files. The workspace may already contain uncommitted source changes from prior work.
-gi
+The review page embeds every screenshot directly as base64, so it can be opened without a running application.

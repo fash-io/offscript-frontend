@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { FollowButton } from "@/components/app/FollowButton";
+import { CollectionPreview } from "@/components/explore/EditorialExplorePage";
+import { InitialAvatar } from "@/components/shared/InitialAvatar";
 import { StoryCard } from "@/components/feed/StoryCard";
 import { findTitle, titleHref } from "@/components/feed/titles";
 import { PicksSection } from "@/components/home/sections/PicksSection";
@@ -129,26 +132,34 @@ function Trending() {
       />
       <p className="mono mt-3 text-offscript-lime">{reason(first)}</p>
       <Link
-        className="font-display text-[clamp(28px,4vw,44px)] font-black uppercase no-underline [font-stretch:62%]"
+        className="font-display text-[clamp(28px,4vw,44px)] font-black uppercase no-underline [font-stretch:62%] hover:text-offscript-lime"
         href={titleHref(first.title)}
       >
         {first.title.name}
       </Link>
-      <div className="mt-4 grid gap-x-6 md:grid-cols-3">
+      <Debate slug={first.slug} />
+      <div className="mt-6 grid gap-x-6 md:grid-cols-3">
         {rest.map((item) => (
-          <Link
-            className="flex items-center gap-3 border-t border-[#333] py-4 no-underline hover:text-offscript-lime"
-            href={titleHref(item.title)}
+          <article
+            className="flex items-start gap-3 border-t border-[#333] py-4"
             key={item.slug}
           >
-            <span className="w-[56px] shrink-0">
-              <Artwork title={item.title} variant="p" />
-            </span>
-            <span>
-              <b className="block">{item.title.name}</b>
-              <span className="mono">{reason(item)}</span>
-            </span>
-          </Link>
+            <TitleLink
+              className="w-[56px] shrink-0"
+              shape="p"
+              title={item.title}
+            />
+            <div className="min-w-0">
+              <Link
+                className="block font-semibold no-underline hover:text-offscript-lime"
+                href={titleHref(item.title)}
+              >
+                {item.title.name}
+              </Link>
+              <p className="mono m-0">{reason(item)}</p>
+              <Debate slug={item.slug} />
+            </div>
+          </article>
         ))}
       </div>
     </section>
@@ -202,13 +213,10 @@ function News() {
       <Heading note="Releases, trailers, casting and festivals.">
         New &amp; noteworthy.
       </Heading>
-      <p className="mono mb-2">
-        Prototype: stories about films and people outside the classic catalogue
-        are invented samples.
-      </p>
       <div className="grid items-start gap-x-10 md:grid-cols-2">
         {list.map((story) => (
           <StoryCard
+            decorativeArt
             key={story.id}
             reason=""
             story={{
@@ -223,30 +231,48 @@ function News() {
 }
 
 function Person() {
-  const works = personSpotlight.titleSlugs.flatMap(
-    (slug) => findTitle(slug) ?? [],
-  );
+  const { name, why, titleSlugs } = personSpotlight;
+  const works = titleSlugs.flatMap((slug) => findTitle(slug) ?? []);
+  const href = `/people/${slugify(name)}`;
+  const initials = name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2);
   return (
     <section className={shell} id="discover-person">
       <div className="grid items-center gap-6 bg-offscript-surface p-6 md:grid-cols-[minmax(0,1fr)_260px]">
         <div>
-          <p className="mono mb-2 text-offscript-lime">A person worth a look</p>
-          <DisplayText as="h2" className="text-[clamp(36px,5vw,56px)]">
-            {personSpotlight.name}
-          </DisplayText>
-          <p className="max-w-[48ch] text-sm leading-relaxed">
-            {personSpotlight.why}
-          </p>
+          <p className="mono mb-3 text-offscript-lime">A person worth a look</p>
           <Link
-            className="border-b-2 border-offscript-lime text-sm font-semibold no-underline"
-            href={`/people/${slugify(personSpotlight.name)}`}
+            aria-label={`${name}’s profile`}
+            className="inline-block"
+            href={href}
           >
-            See their work
+            <InitialAvatar hue={150} initials={initials} large />
           </Link>
+          <DisplayText as="h2" className="mt-2 text-[clamp(36px,5vw,56px)]">
+            <Link
+              className="no-underline hover:text-offscript-lime"
+              href={href}
+            >
+              {name}
+            </Link>
+          </DisplayText>
+          <p className="max-w-[48ch] text-sm leading-relaxed">{why}</p>
+          <FollowButton username={name} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           {works.map((title) => (
-            <TitleLink key={title.name} shape="p" title={title} />
+            <div key={title.name}>
+              <TitleLink shape="p" title={title} />
+              <Link
+                className="mt-2 block text-sm no-underline hover:text-offscript-lime"
+                href={titleHref(title)}
+              >
+                {title.name}
+              </Link>
+            </div>
           ))}
         </div>
       </div>
@@ -265,52 +291,15 @@ function Collections() {
       <Heading note="Shelves from the OFFSCRIPT desk and from members.">
         Collections.
       </Heading>
-      {list.map((collection) => {
-        const items = collection.titleSlugs.flatMap(
-          (slug) => findTitle(slug) ?? [],
-        );
-        const href = `/collections/${slugify(collection.title)}`;
-        return (
-          <article
-            className="border-t border-[#333] py-6"
+      <div className="grid gap-x-6 gap-y-10 md:grid-cols-2">
+        {list.map((collection) => (
+          <CollectionPreview
+            collection={collection}
             key={collection.title}
-          >
-            <p
-              className={`mono mb-1 ${collection.editorial ? "text-offscript-lime" : ""}`}
-            >
-              {collection.editorial ? (
-                "OFFSCRIPT Editorial"
-              ) : (
-                <>
-                  Member collection ·{" "}
-                  <Link href={`/members/${collection.username}`}>
-                    @{collection.username}
-                  </Link>
-                </>
-              )}
-            </p>
-            <Link
-              className="text-xl font-semibold no-underline hover:text-offscript-lime"
-              href={href}
-            >
-              {collection.title}
-            </Link>
-            <div className="mt-3 flex gap-3">
-              {items.slice(0, 4).map((title) => (
-                <TitleLink
-                  className="w-[84px] max-md:w-0 max-md:flex-1"
-                  key={title.name}
-                  shape="p"
-                  title={title}
-                />
-              ))}
-            </div>
-            <Link className="mono mt-3 inline-block underline" href={href}>
-              See all {items.length} titles
-            </Link>
-          </article>
-        );
-      })}
+            splitLinks
+          />
+        ))}
+      </div>
     </section>
   );
 }
@@ -334,6 +323,7 @@ export function DiscoverFeed() {
     pick: (
       <div id="discover-pick">
         <PicksSection
+          linked
           footer={pickFooter}
           lead={pick.lead}
           note="Chosen by the desk. Not ranked."
