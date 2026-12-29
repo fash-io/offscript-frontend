@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { routes } from "@/lib/constants/routes";
 
 const categories = [
@@ -21,15 +24,27 @@ export function ExploreCategoryNavigation({
   onSelect?: (category: ExploreCategoryId) => void;
   previewLinks?: boolean;
 }) {
+  const nav = useRef<HTMLElement>(null);
+  // On narrow screens keep the current category in view without moving the page.
+  useEffect(() => {
+    const bar = nav.current;
+    const current = bar?.querySelector<HTMLElement>(
+      '[aria-current="page"],[aria-selected="true"]',
+    );
+    if (bar && current)
+      bar.scrollLeft =
+        current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
+  }, [active]);
   const previewHref = (category: (typeof categories)[number]) => category.href;
   return (
     <nav
+      ref={nav}
       className="sticky top-[64px] z-40 flex gap-x-6 overflow-x-auto border-b border-[#2c2c2c] bg-[rgba(23,23,23,0.94)] py-[10px] backdrop-blur-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       aria-label="Explore categories"
       role={onSelect ? "tablist" : undefined}
     >
       {categories.map((category) => {
-        const className = `shrink-0 border-b-2 py-1.5 text-sm no-underline ${
+        const className = `shrink-0 border-b-2 py-2.5 text-sm no-underline ${
           active === category.id
             ? "border-offscript-lime text-offscript-text"
             : "border-transparent text-offscript-muted hover:text-offscript-text"

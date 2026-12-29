@@ -2,26 +2,23 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ConversationFeed } from "@/components/community/ConversationFeed";
 import { DiscoveryTitleTile } from "@/components/community/DiscoveryTitleTile";
 import { Artwork } from "@/components/media/Artwork";
 import { Avatar } from "@/components/shared/Avatar";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { LeadText } from "@/components/shared/LeadText";
 import { ExploreBrowseBy } from "@/components/explore/ExploreBrowseBy";
+import { InASentence, Overlooked, TalkingAbout } from "@/components/explore/ExploreSections";
+import { IndustryCard, MemberCard } from "@/components/people/PersonCard";
+import { moods } from "@/lib/data/moods";
+import { industryProfiles } from "@/lib/data/member-industry-profiles";
 import { allCollections } from "@/lib/data/collections";
 import {
   communityPeople,
   filmCollections,
-  socialConversations,
 } from "@/lib/data/community";
 import { editorialCollections, editorialFeatures } from "@/lib/data/editorial";
 import { titleGenres, type Genre } from "@/lib/data/genres";
-import {
-  getDiscoverySignal,
-  topTalkingCount,
-  trendingTitles,
-} from "@/lib/data/discovery-signals";
 import { industryPeople } from "@/lib/data/people";
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
@@ -31,69 +28,6 @@ import {
   type ExploreCategoryId,
 } from "@/components/explore/ExploreCategoryNavigation";
 import { PageShell } from "../app/PageShell";
-
-const radarSlugs = ["nanook-of-the-north", "d-o-a", "faust"];
-const radarReasons = [
-  "A year with a family in the Arctic that still feels startlingly alive.",
-  "A poisoned man has one day to find out why.",
-  "A grand, strange bargain that few people think to start with.",
-];
-const moods = [
-  {
-    id: "thrill",
-    label: "THRILL ME.",
-    copy: "Thrillers, mystery, crime",
-    genres: ["Thriller", "Mystery", "Crime"],
-    cols: 3,
-    rows: 2,
-    hue: 10,
-  },
-  {
-    id: "feel",
-    label: "MAKE ME FEEL.",
-    copy: "Romance, drama, coming-of-age",
-    genres: ["Romance", "Drama"],
-    cols: 3,
-    rows: 1,
-    hue: 340,
-  },
-  {
-    id: "elsewhere",
-    label: "TAKE ME ELSEWHERE.",
-    copy: "Sci-fi, fantasy, adventure",
-    genres: ["Science Fiction", "Fantasy", "Adventure"],
-    cols: 2,
-    rows: 1,
-    hue: 200,
-  },
-  {
-    id: "fun",
-    label: "LET ME HAVE FUN.",
-    copy: "Comedy and feel-good",
-    genres: ["Comedy"],
-    cols: 2,
-    rows: 2,
-    hue: 48,
-  },
-  {
-    id: "guess",
-    label: "KEEP ME GUESSING.",
-    copy: "Mystery and psychological thrillers",
-    genres: ["Mystery"],
-    cols: 2,
-    rows: 1,
-    hue: 280,
-  },
-  {
-    id: "real",
-    label: "GIVE ME SOMETHING REAL.",
-    copy: "Documentary and the real world",
-    genres: ["Documentary"],
-    cols: 3,
-    rows: 1,
-    hue: 150,
-  },
-] as const;
 
 function getTitle(slug: string) {
   return titles.find((title) => slugify(title.name) === slug);
@@ -214,19 +148,25 @@ export function EditorialExplorePage() {
         <LeadText className="mt-4 mb-3 max-w-[34ch] !text-[clamp(18px,2.2vw,26px)] italic">
           Find something worth watching. Find something worth talking about.
         </LeadText>
-        <Link
-          className="inline-flex items-center gap-2.5 border-b border-[#555] pb-1.5 text-[14px] text-offscript-muted no-underline hover:border-offscript-lime hover:text-offscript-text"
-          href={routes.search}
-        >
-          <span className="mono">Know what you want? Search</span>
-          <span className="text-offscript-lime">↗</span>
-        </Link>
+        <form action={routes.search} className="flex max-w-[520px] items-center gap-3" role="search">
+          <label className="sr-only" htmlFor="explore-search">Search OFFSCRIPT</label>
+          <input
+            className="min-h-11 min-w-0 flex-1 border-0 border-b border-[#555] bg-transparent text-base outline-none focus:border-offscript-lime"
+            id="explore-search"
+            name="q"
+            placeholder="Titles, people, collections"
+            type="search"
+          />
+          <button className="min-h-11 rounded-[3px] bg-offscript-lime px-4 text-sm font-semibold text-[#171717]" type="submit">
+            Search
+          </button>
+        </form>
       </section>
 
       <ExploreCategoryNavigation active="all" />
 
           <section className="relative grid grid-cols-12 items-end gap-x-6 md:px-[clamp(16px,4vw,48px)] pb-[clamp(48px,7vw,100px)] pt-[clamp(20px,3vw,36px)] max-lg:block">
-            <div className="relative col-[1/8] row-start-1 min-h-[clamp(320px,46vw,620px)] max-lg:row-auto max-lg:min-h-[72vw]">
+            <div className="relative col-[1/8] row-start-1 min-h-[clamp(300px,36vw,500px)] max-lg:row-auto max-lg:min-h-[62vw]">
               {spotlightTitles.map((title, index) => {
                 const position =
                   index === 0
@@ -268,7 +208,7 @@ export function EditorialExplorePage() {
                 </p>
                 <DisplayText
                   as="h2"
-                  className="my-[10px] mb-4 text-[clamp(40px,7.4vw,112px)] leading-[.84] [text-shadow:0_4px_40px_rgba(10,10,10,.65)]"
+                  className="my-[10px] mb-4 text-[clamp(36px,5.6vw,84px)] leading-[.84] [text-shadow:0_4px_40px_rgba(10,10,10,.65)]"
                 >
                   {feature.title}
                 </DisplayText>
@@ -344,65 +284,7 @@ export function EditorialExplorePage() {
                 What is everyone talking about?
               </DisplayText>
             </div>
-            <div className="grid grid-cols-[5fr_7fr] gap-8 max-md:grid-cols-1">
-              {trendingTitles[0] && (
-                <div>
-                  <DiscoveryTitleTile
-                    title={trendingTitles[0].title}
-                    width="100%"
-                    variant="p"
-                    hideLabel
-                  />
-                  <p className="mono mt-3 text-offscript-lime">
-                    {trendingTitles[0].awareness <= 30 &&
-                    trendingTitles[0].growth >= 200
-                      ? "Unexpectedly Popular"
-                      : trendingTitles[0].talking === topTalkingCount
-                        ? "Most Discussed"
-                        : "Picking Up Momentum"}
-                  </p>
-                  <DisplayText
-                    as="h3"
-                    className="mt-2 text-[clamp(34px,5vw,72px)]"
-                  >
-                    {trendingTitles[0].title.name}
-                  </DisplayText>
-                  <p className="mono mt-2">
-                    {trendingTitles[0].title.kind} ·{" "}
-                    {trendingTitles[0].title.year} · {trendingTitles[0].talking}{" "}
-                    people talking
-                  </p>
-                </div>
-              )}
-              <div className="grid grid-cols-2 gap-x-5 gap-y-7">
-                {trendingTitles.slice(1, 5).map((entry) => (
-                  <div key={entry.title.name}>
-                    <DiscoveryTitleTile
-                      title={entry.title}
-                      width="100%"
-                      hideLabel
-                    />
-                    <p className="mono mt-2 text-offscript-lime">
-                      {entry.awareness <= 30 && entry.growth >= 200
-                        ? "Unexpectedly Popular"
-                        : entry.talking === topTalkingCount
-                          ? "Most Discussed"
-                          : "Picking Up Momentum"}
-                    </p>
-                    <strong className="mt-1 block font-sans font-semibold">
-                      {entry.title.name}
-                    </strong>
-                    <p className="mono mt-1">
-                      {entry.title.kind} · {entry.talking} people talking
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <p className="mono mt-9 text-offscript-lime">
-              Most replies this week
-            </p>
-            <ConversationFeed />
+            <TalkingAbout />
           </section>
 
           <section className="py-[clamp(30px,7vw,100px)]">
@@ -422,7 +304,7 @@ export function EditorialExplorePage() {
                       gridRow: `span ${mood.rows}`,
                       backgroundColor: `hsl(${mood.hue} 45% 16%)`,
                     }}
-                    href={`/explore/movies?genre=${encodeURIComponent(mood.genres[0])}`}
+                    href={`/explore/movies?mood=${mood.id}`}
                     key={mood.id}
                   >
                     <span
@@ -466,11 +348,10 @@ export function EditorialExplorePage() {
                 Say it in a sentence.
               </DisplayText>
               <LeadText className="max-w-[46ch] mt-2">
-                Share a reaction without writing a review. Watching something
-                never posts anything on its own.
+                A thought, a question or a rant is enough to start a conversation.
               </LeadText>
             </div>
-            <ConversationFeed />
+            <InASentence />
             <Link
               className="mono mt-6 inline-block border-b-2 border-offscript-lime no-underline"
               href={routes.conversations}
@@ -488,24 +369,16 @@ export function EditorialExplorePage() {
                 Taste, arranged.
               </DisplayText>
             </div>
-            <p className="mono mb-3 text-offscript-lime">OFFSCRIPT Editorial</p>
-            <div className="grid grid-cols-3 gap-x-7 gap-y-9 max-md:grid-cols-1">
-              {editorialCollections.slice(0, 2).map((collection) => (
-                <CollectionPreview
-                  collection={collection}
-                  key={collection.title}
-                />
-              ))}
-            </div>
-            <p className="mono mb-3 mt-10 text-offscript-lime">
-              From the community
-            </p>
+            <p className="mono mb-3 text-offscript-lime">From the community</p>
             <div className="grid grid-cols-3 gap-x-7 gap-y-9 max-md:grid-cols-1">
               {filmCollections.map((collection) => (
-                <CollectionPreview
-                  collection={collection}
-                  key={collection.title}
-                />
+                <CollectionPreview collection={collection} key={collection.title} splitLinks />
+              ))}
+            </div>
+            <p className="mono mb-3 mt-12 text-offscript-lime">OFFSCRIPT Editorial</p>
+            <div className="grid grid-cols-3 gap-x-7 gap-y-9 max-md:grid-cols-1">
+              {editorialCollections.slice(0, 3).map((collection) => (
+                <CollectionPreview collection={collection} key={collection.title} splitLinks />
               ))}
             </div>
           </section>
@@ -527,172 +400,31 @@ export function EditorialExplorePage() {
                 See all people ↗
               </Link>
             </div>
-            <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-[22px]">
-              {industryPeople.slice(0, 6).map((person) => {
-                const credits = person.titleSlugs
-                  .map((slug) => getTitle(slug))
-                  .filter((title) => title !== undefined);
-                return (
-                  <Link
-                    className="flex items-center gap-3.5 no-underline"
-                    href={`/people/${slugify(person.name)}`}
-                    key={person.name}
-                  >
-                    <Avatar
-                      hue={(person.name.length * 37) % 360}
-                      size="small"
-                    />
-                    <span>
-                      <strong>{person.name}</strong>
-                      <span className="mono block">
-                        {person.roles.join(" / ")} · {person.count} in catalogue
-                      </span>
-                      <span className="mono block">
-                        {credits
-                          .slice(0, 2)
-                          .map((title) => title.name)
-                          .join(", ")}
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })}
+            <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-6">
+              {industryPeople
+                .filter((person) => industryProfiles[slugify(person.name)])
+                .slice(0, 3)
+                .map((person) => (
+                  <IndustryCard key={person.name} person={person} />
+                ))}
             </div>
-            <p className="mono mt-9 text-offscript-lime">
-              People who get it · OFFSCRIPT members
-            </p>
-            <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6">
-              {communityPeople.slice(0, 3).map((person) => {
-                const recommendations = person.recommends
-                  .slice(0, 3)
-                  .map(getTitle)
-                  .filter((title) => title !== undefined);
-                const activity = socialConversations.find(
-                  (conversation) => conversation.username === person.username,
-                );
-                const collectionCount = filmCollections.filter(
-                  (collection) => collection.username === person.username,
-                ).length;
-                return (
-                  <Link
-                    className="border-t border-[#333] pt-4 no-underline"
-                    href={`/members/${person.username}`}
-                    key={person.username}
-                  >
-                    <span className="flex items-center gap-3">
-                      <Avatar hue={person.hue} size="small" />
-                      <span>
-                        <strong>@{person.username}</strong>
-                        <span className="mono block">{person.name}</span>
-                      </span>
-                    </span>
-                    <p className="mono mt-3">{person.bio}</p>
-                    <div className="mt-3 flex items-start gap-2.5">
-                      {recommendations.map((title) => (
-                        <span className="block w-12" key={title.name}>
-                          <Artwork title={title} variant="p" />
-                        </span>
-                      ))}
-                    </div>
-                    <p className="mono mt-3">
-                      {collectionCount
-                        ? `${collectionCount} public collection${collectionCount > 1 ? "s" : ""} · `
-                        : ""}
-                      {activity
-                        ? `Active in “${activity.headline}”`
-                        : "Selected for public activity"}
-                    </p>
-                    <p className="mono mt-2">{person.genres.join(" · ")}</p>
-                  </Link>
-                );
-              })}
+            <p className="mono mt-10 text-offscript-lime">People who get it · OFFSCRIPT members</p>
+            <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-6">
+              {communityPeople.slice(0, 3).map((person) => (
+                <MemberCard key={person.username} person={person} />
+              ))}
             </div>
           </section>
 
           <section className="py-[clamp(30px,7vw,100px)]">
             <div className="mb-6">
-              <p className="mono text-offscript-lime">Under the Radar</p>
+              <p className="mono text-offscript-lime">Browse the overlooked</p>
               <DisplayText as="h2" className="mt-2 text-[clamp(36px,6vw,84px)]">
                 Not everything good gets the attention.
               </DisplayText>
+              <LeadText className="mt-2 max-w-[46ch]">Lower-visibility titles from across the catalogue.</LeadText>
             </div>
-            <div className="mb-6 flex justify-end">
-              <Link
-                className="mono shrink-0 border-b border-[#555] pb-1 no-underline hover:border-offscript-lime"
-                href="/explore/movies"
-              >
-                Browse films ↗
-              </Link>
-            </div>
-            <div className="grid grid-cols-[6fr_5fr] gap-8 max-md:grid-cols-1">
-              {radarSlugs[0] &&
-                (() => {
-                  const title = getTitle(radarSlugs[0]);
-                  return title ? (
-                    <div>
-                      <DiscoveryTitleTile
-                        title={title}
-                        width="100%"
-                        variant="p"
-                        muted
-                        key={title.name}
-                      />
-                      <p className="mono mt-3 text-offscript-lime">
-                        OFFSCRIPT discovery
-                      </p>
-                      <DisplayText
-                        as="h3"
-                        className="my-2 text-[clamp(30px,4.6vw,64px)]"
-                      >
-                        {title.name}
-                      </DisplayText>
-                      <LeadText>{radarReasons[0]}</LeadText>
-                      <p className="mono mt-3">
-                        {getDiscoverySignal(radarSlugs[0]).talking} people
-                        talking · awareness{" "}
-                        {getDiscoverySignal(radarSlugs[0]).awareness}/100 ·
-                        sample signals
-                      </p>
-                    </div>
-                  ) : null;
-                })()}
-              <div className="grid content-start gap-7">
-                {radarSlugs.slice(1).map((slug, index) => {
-                  const title = getTitle(slug);
-                  return title ? (
-                    <div
-                      className="grid grid-cols-[100px_1fr] items-start gap-x-4 gap-y-1"
-                      key={slug}
-                    >
-                      <DiscoveryTitleTile
-                        title={title}
-                        width="100%"
-                        variant="p"
-                        muted
-                        hideLabel
-                      />
-                      <div>
-                        <strong className="font-sans font-semibold">
-                          {title.name}
-                        </strong>
-                        <p className="mono mt-1 text-offscript-lime">
-                          OFFSCRIPT discovery
-                        </p>
-                        <p className="mono mt-1">{radarReasons[index + 1]}</p>
-                        <p className="mono mt-1">
-                          {getDiscoverySignal(slug).talking} talking vs
-                          awareness {getDiscoverySignal(slug).awareness}/100
-                        </p>
-                      </div>
-                    </div>
-                  ) : null;
-                })}
-              </div>
-            </div>
-            <p className="mono mt-5">
-              Under the Radar means discovery potential, not endorsement. Low
-              visibility isn’t a quality score.
-            </p>
+            <Overlooked />
           </section>
     </PageShell>
   );

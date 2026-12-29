@@ -13,17 +13,22 @@ import { TabList } from "@/components/shared/TabList";
 const tabs = ["For You", "Following", "Discover"] as const;
 type HomeTab = (typeof tabs)[number];
 
-// Remembered for the session, so Back from a title returns to the same tab.
-let lastTab: HomeTab = "For You";
+const homeTabStorageKey = "offscript.home-tab";
+
+function readStoredTab(): HomeTab {
+  if (typeof window === "undefined") return "For You";
+  const stored = window.sessionStorage.getItem(homeTabStorageKey);
+  return tabs.includes(stored as HomeTab) ? (stored as HomeTab) : "For You";
+}
 
 const emptyLink =
   "rounded-[3px] border border-offscript-text px-4 py-2 text-sm no-underline";
 
 export function AuthenticatedHome() {
-  const [tab, setTab] = useState<HomeTab>(() => lastTab);
+  const [tab, setTab] = useState<HomeTab>(() => readStoredTab());
   const { requireAuth } = usePrototypeState();
   const change = (next: HomeTab) => {
-    lastTab = next;
+    window.sessionStorage.setItem(homeTabStorageKey, next);
     setTab(next);
   };
   const tabBar = (

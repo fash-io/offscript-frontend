@@ -40,6 +40,10 @@ const signals = new Map<string, DiscoverySignal>(
   }),
 );
 
+// Shows have no sample signals yet. This one is tagged by hand so the
+// overlooked browser has a series to show.
+signals.set("the-wire", { awareness: 44, growth: 0, talking: 0, trendScore: 0, radarScore: 0 });
+
 export function getDiscoverySignal(slug: string): DiscoverySignal {
   return (
     signals.get(slug) ?? {

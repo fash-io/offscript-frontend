@@ -153,7 +153,7 @@ export function FilmConversations({ title }: FilmConversationsProps) {
   };
 
   return (
-    <section>
+    <section id="conversations" className="scroll-mt-32">
       <div className="flex flex-wrap items-center justify-between gap-5">
         <DisplayText as="h2" className="text-[clamp(30px,5.2vw,90px)]">
           Talk about it

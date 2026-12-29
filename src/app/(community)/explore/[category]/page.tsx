@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CollectionPreview } from "@/components/explore/EditorialExplorePage";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { titles } from "@/lib/data/titles";
 import { titleGenres } from "@/lib/data/genres";
@@ -8,12 +9,12 @@ import { slugify } from "@/lib/utils/slug";
 import { notFound, redirect } from "next/navigation";
 import { routes } from "@/lib/constants/routes";
 import { allCollections } from "@/lib/data/collections";
+import { moods } from "@/lib/data/moods";
 import { series } from "@/lib/data/series";
 import { getDiscoverySignal } from "@/lib/data/discovery-signals";
 import { ExploreTitleBrowser } from "@/components/explore/ExploreTitleBrowser";
 import { ExploreCategoryNavigation } from "@/components/explore/ExploreCategoryNavigation";
 import { PageShell } from "@/components/app/PageShell";
-import { Artwork } from "@/components/media/Artwork";
 import { BackToTopButton } from "@/components/explore/BackToTopButton";
 import { CollectionsExploreControls } from "@/components/explore/CollectionsExploreControls";
 
@@ -27,6 +28,7 @@ type FilterKey =
   | "runtime"
   | "status"
   | "radar"
+  | "mood"
   | "rating"
   | "popularity"
   | "sort";
@@ -87,6 +89,9 @@ async function ExploreCategoryContent({
         collection.titleSlugs
           .map((slug) => titleForSlug(slug)?.name ?? slug)
           .join(" "),
+        collection.titleSlugs
+          .flatMap((slug) => titleGenres[slug] ?? [])
+          .join(" "),
       ]
         .join(" ")
         .toLowerCase();
@@ -123,7 +128,7 @@ async function ExploreCategoryContent({
     const collectionSort =
       (Array.isArray(query.collectionSort)
         ? query.collectionSort[0]
-        : query.collectionSort) ?? "Trending";
+        : query.collectionSort) ?? "Featured";
     const matchesSearch = (collection: (typeof allCollections)[number]) => {
       if (!search) return true;
       const haystack = [
@@ -147,7 +152,7 @@ async function ExploreCategoryContent({
       (!created ||
         created === "Everyone" ||
         (created === "People you follow" &&
-          ["maro.k", "tola_3am", "sade.s"].includes(collection.username)));
+          ["maro.k", "sade.s"].includes(collection.username)));
     const filteredCollections = allCollections.filter(matchesCollections);
     const editorial = filteredCollections.filter(
       (collection) => collection.editorial,
@@ -157,29 +162,14 @@ async function ExploreCategoryContent({
     );
     const sortCollections = (items: (typeof allCollections)[number][]) =>
       [...items].sort((left, right) => {
-        if (collectionSort === "Recently created")
+        if (collectionSort === "Newest added")
           return allCollections.indexOf(right) - allCollections.indexOf(left);
-        if (collectionSort === "Most saved")
+        if (collectionSort === "A–Z")
+          return left.title.localeCompare(right.title);
+        if (collectionSort === "Most titles")
           return right.titleSlugs.length - left.titleSlugs.length;
-        if (collectionSort === "Popular")
-          return allCollections.indexOf(left) - allCollections.indexOf(right);
         return allCollections.indexOf(left) - allCollections.indexOf(right);
       });
-    const browseParam = (key: string, value: string) => {
-      const params = new URLSearchParams();
-      if (search) params.set("q", search);
-      if (genre) params.set("genre", genre);
-      if (mood) params.set("mood", mood);
-      if (topic) params.set("topic", topic);
-      if (theme) params.set("theme", theme);
-      if (created) params.set("created", created);
-      if (collectionSort !== "Trending")
-        params.set("collectionSort", collectionSort);
-      if (params.get(key) === value) params.delete(key);
-      else params.set(key, value);
-      const valueString = params.toString();
-      return `/explore/collections${valueString ? `?${valueString}` : ""}`;
-    };
     const dimensionOptions = {
       genre: ["All", "Horror", "Comedy", "Thriller", "Drama", "Sci-Fi"],
       mood: ["All", "Mind-bending", "Comforting", "Dark", "Funny"],
@@ -215,12 +205,25 @@ async function ExploreCategoryContent({
             action="/explore/collections"
             className="flex max-w-[620px] items-center gap-2"
           >
+            {Object.entries({
+              genre,
+              mood,
+              topic,
+              theme,
+              created,
+              collectionSort,
+            })
+              .filter(([, value]) => value)
+              .map(([key, value]) => (
+                <input key={key} name={key} type="hidden" value={value} />
+              ))}
             <label className="sr-only" htmlFor="collections-search">
               Search collections
             </label>
             <input
               className="min-w-0 flex-1 border-0 border-b border-[#444] bg-transparent py-1.5 text-sm outline-none focus:border-offscript-lime"
               defaultValue={search}
+              key={search}
               id="collections-search"
               name="q"
               placeholder="Search by collection, curator or title"
@@ -234,94 +237,77 @@ async function ExploreCategoryContent({
             </button>
           </form>
 
-          <div className="mt-12">
-            <p className="mono mb-5 text-offscript-lime">From our curators</p>
-            {sortCollections(editorial).length ? (
-              <div className="grid grid-cols-3 gap-x-7 gap-y-10 max-md:grid-cols-1">
-                {sortCollections(editorial).map((collection) => (
-                  <Link
-                    className="group grid gap-3 text-inherit no-underline"
-                    href={`/collections/${slugify(collection.title)}`}
-                    key={collection.title}
-                  >
-                    <span className="relative block h-[220px] overflow-hidden bg-[hsl(35_40%_14%)]">
-                      {collection.titleSlugs.slice(0, 3).map((slug, index) => {
-                        const title = titleForSlug(slug);
-                        if (!title) return null;
-                        const position = [
-                          "left-[8%] top-[12%] z-[3] -rotate-[3deg]",
-                          "left-[34%] top-[6%] z-[2] rotate-[2deg]",
-                          "left-[58%] top-[16%] z-[1] -rotate-[1deg]",
-                        ][index];
-                        return (
-                          <span
-                            className={`absolute block w-[34%] ${position}`}
-                            key={slug}
-                          >
-                            <Artwork title={title} variant="p" />
-                          </span>
-                        );
-                      })}
-                    </span>
-                    <DisplayText
-                      as="b"
-                      className="text-[clamp(30px,4vw,58px)] leading-[.86]"
+          {[search, genre, mood, topic, theme, created].some(Boolean) && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {Object.entries({ q: search, genre, mood, topic, theme, created })
+                .filter(([, value]) => value)
+                .map(([key, value]) => {
+                  const next = new URLSearchParams();
+                  Object.entries({
+                    q: search,
+                    genre,
+                    mood,
+                    topic,
+                    theme,
+                    created,
+                    collectionSort,
+                  })
+                    .filter(([other, v]) => v && other !== key)
+                    .forEach(([other, v]) => next.set(other, v as string));
+                  return (
+                    <Link
+                      className="mono inline-flex min-h-10 items-center border border-offscript-lime px-3 text-offscript-lime no-underline"
+                      href={`/explore/collections?${next}`}
+                      key={key}
+                      scroll={false}
                     >
-                      {collection.title}
-                    </DisplayText>
-                    <span className="mono text-offscript-muted">
-                      OFFSCRIPT collection · {collection.titleSlugs.length}{" "}
-                      titles
-                    </span>
-                    <span className="max-w-[42ch] text-sm italic text-offscript-muted">
-                      {collection.description}
-                    </span>
-                  </Link>
+                      {value} ×
+                    </Link>
+                  );
+                })}
+              <Link
+                className="mono inline-flex min-h-10 items-center"
+                href="/explore/collections"
+                scroll={false}
+              >
+                Clear all
+              </Link>
+            </div>
+          )}
+
+          <div className="mt-10">
+            <p className="mono mb-5 text-offscript-lime">From the community</p>
+            {sortCollections(community).length ? (
+              <div className="grid grid-cols-2 gap-x-7 gap-y-10 max-md:grid-cols-1">
+                {sortCollections(community).map((collection) => (
+                  <CollectionPreview
+                    collection={collection}
+                    key={collection.title}
+                    splitLinks
+                  />
                 ))}
               </div>
             ) : (
               <p className="mono text-offscript-muted">
-                No editorial collections match that search.
+                No community collections match that.
               </p>
             )}
           </div>
-
-          <div className="mt-16">
-            <p className="mono mb-5 text-offscript-lime">From the community</p>
-            {sortCollections(community).length ? (
+          <div className="mt-20 border-t border-[#333] pt-8">
+            <p className="mono mb-5 text-offscript-lime">OFFSCRIPT Editorial</p>
+            {sortCollections(editorial).length ? (
               <div className="grid grid-cols-3 gap-x-7 gap-y-10 max-md:grid-cols-1">
-                {sortCollections(community).map((collection) => (
-                  <Link
-                    className="grid gap-3 border-t border-[#333] pt-4 text-inherit no-underline"
-                    href={`/collections/${slugify(collection.title)}`}
+                {sortCollections(editorial).map((collection) => (
+                  <CollectionPreview
+                    collection={collection}
                     key={collection.title}
-                  >
-                    <div className="flex h-[150px] overflow-hidden bg-offscript-surface p-3">
-                      {collection.titleSlugs.slice(0, 4).map((slug, index) => {
-                        const title = titleForSlug(slug);
-                        return title ? (
-                          <span
-                            className={`block w-[72px] shrink-0 ${index ? "-ml-[18px]" : ""}`}
-                            key={slug}
-                          >
-                            <Artwork title={title} variant="p" />
-                          </span>
-                        ) : null;
-                      })}
-                    </div>
-                    <b className="text-[22px]">{collection.title}</b>
-                    <span className="mono text-offscript-muted">
-                      @{collection.username} · {collection.titleSlugs.length}{" "}
-                      titles
-                    </span>
-                  </Link>
+                    splitLinks
+                  />
                 ))}
               </div>
             ) : (
               <p className="mono text-offscript-muted">
-                {search
-                  ? "No community collections match that search."
-                  : "No community collections yet."}
+                No editorial collections match that.
               </p>
             )}
           </div>
@@ -340,6 +326,7 @@ async function ExploreCategoryContent({
         "runtime",
         "status",
         "radar",
+        "mood",
         "rating",
         "popularity",
         "sort",
@@ -402,16 +389,21 @@ async function ExploreCategoryContent({
       return false;
     }
     if (filters.radar && getDiscoverySignal(slug).awareness > 45) return false;
+    const mood = moods.find((item) => item.id === filters.mood);
+    if (mood && !mood.genres.some((genre) => titleGenreList.includes(genre)))
+      return false;
     if (filters.runtime) {
       const minutes =
         title.kind === "Series"
           ? Number(show?.runtime.match(/\d+/)?.[0])
           : title.runtime;
       if (!Number.isFinite(minutes)) return false;
-      if (filters.runtime === "short" && minutes >= 70) return false;
-      if (filters.runtime === "medium" && (minutes < 70 || minutes > 100))
+      // Episodes and films are measured on different scales.
+      const [short, long] = title.kind === "Series" ? [35, 55] : [70, 100];
+      if (filters.runtime === "short" && minutes >= short) return false;
+      if (filters.runtime === "medium" && (minutes < short || minutes > long))
         return false;
-      if (filters.runtime === "long" && minutes <= 100) return false;
+      if (filters.runtime === "long" && minutes <= long) return false;
     }
     return true;
   });

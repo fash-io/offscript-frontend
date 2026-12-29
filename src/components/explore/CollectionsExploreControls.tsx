@@ -38,7 +38,7 @@ export function CollectionsExploreControls({
     if (topic) params.set("topic", topic);
     if (theme) params.set("theme", theme);
     if (created) params.set("created", created);
-    if (sort !== "Trending") params.set("collectionSort", sort);
+    if (sort !== "Featured") params.set("collectionSort", sort);
     if (params.get(key) === option) params.delete(key);
     else params.set(key, option);
     const query = params.toString();
@@ -52,7 +52,7 @@ export function CollectionsExploreControls({
     if (topic) params.set("topic", topic);
     if (theme) params.set("theme", theme);
     if (created) params.set("created", created);
-    if (value !== "Trending") params.set("collectionSort", value);
+    if (value !== "Featured") params.set("collectionSort", value);
     const query = params.toString();
     return `/explore/collections${query ? `?${query}` : ""}`;
   };
@@ -81,7 +81,7 @@ export function CollectionsExploreControls({
               window.location.assign(sortHref(event.currentTarget.value))
             }
           >
-            {["Trending", "Popular", "Recently created", "Most saved"].map(
+            {["Featured", "Newest added", "A–Z", "Most titles"].map(
               (option) => (
                 <option className="bg-[#171717]" key={option}>
                   {option}

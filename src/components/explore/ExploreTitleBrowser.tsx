@@ -7,6 +7,9 @@ import { DisplayText } from "@/components/shared/DisplayText";
 import { DiscoveryTitleTile } from "@/components/community/DiscoveryTitleTile";
 import { ExploreCategoryNavigation } from "@/components/explore/ExploreCategoryNavigation";
 import { BackToTopButton } from "@/components/explore/BackToTopButton";
+import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
+import { allConversations } from "@/lib/data/conversation-directory";
+import { moods } from "@/lib/data/moods";
 import { genres } from "@/lib/data/genres";
 import type { Title } from "@/lib/types/title";
 import { slugify } from "@/lib/utils/slug";
@@ -31,6 +34,28 @@ const sortOptions = [
   ["discussed", "Most discussed"],
   ["radar", "Under the radar"],
 ] as const;
+
+/** Poster with one quiet community line under it. */
+function CatalogueItem({ title, following }: { title: Title; following: ReadonlySet<string> }) {
+  const slug = slugify(title.name);
+  const talk = allConversations.filter((item) => item.titleSlug === slug);
+  const followed = talk.find((item) => following.has(item.username));
+  return (
+    <div>
+      <DiscoveryTitleTile linked title={title} width="100%" variant="p" />
+      {talk.length > 0 && (
+        <Link
+          className="mono mt-1 block py-1 underline"
+          href={`/${title.kind === "Series" ? "series" : "film"}/${slug}#conversations`}
+        >
+          {followed
+            ? `@${followed.username} is talking`
+            : `${talk.length} ${talk.length === 1 ? "conversation" : "conversations"}`}
+        </Link>
+      )}
+    </div>
+  );
+}
 
 export function ExploreTitleBrowser({
   category,
@@ -77,6 +102,7 @@ export function ExploreTitleBrowser({
   ]
     .sort()
     .map((value) => [value!, value!] as const);
+  const { following } = usePrototypeState();
   const filterGroups = [
     {
       key: "genre",
@@ -87,13 +113,25 @@ export function ExploreTitleBrowser({
     { key: "country", label: "Country", options: countryOptions },
     { key: "language", label: "Language", options: languageOptions },
     {
+      key: "mood",
+      label: "Mood",
+      options: moods.map((mood) => [mood.label, mood.id]),
+    },
+    {
       key: "runtime",
-      label: "Runtime",
-      options: [
-        ["Short (under 70 min)", "short"],
-        ["Medium (70–100 min)", "medium"],
-        ["Long (over 100 min)", "long"],
-      ],
+      label: category === "shows" ? "Episode length" : "Runtime",
+      options:
+        category === "shows"
+          ? [
+              ["Under 35 min", "short"],
+              ["35–55 min", "medium"],
+              ["Over 55 min", "long"],
+            ]
+          : [
+              ["Short (under 70 min)", "short"],
+              ["Medium (70–100 min)", "medium"],
+              ["Long (over 100 min)", "long"],
+            ],
     },
     ...(category === "shows"
       ? [
@@ -171,6 +209,7 @@ export function ExploreTitleBrowser({
               <select
                 className="border-b border-[#555] bg-transparent py-1 text-offscript-text"
                 defaultValue={sort}
+                key={sort}
                 name="sort"
                 onChange={(event) => event.currentTarget.form?.requestSubmit()}
               >
@@ -197,8 +236,9 @@ export function ExploreTitleBrowser({
                 <div className="flex flex-wrap gap-2">
                   {group.options.map(([name, value]) => (
                     <Link
+                      scroll={false}
                       aria-pressed={filters[group.key] === value}
-                      className={`mono border px-3 py-1.5 no-underline ${
+                      className={`mono inline-flex min-h-10 items-center border px-3 no-underline ${
                         filters[group.key] === value
                           ? "border-offscript-lime text-offscript-lime"
                           : "border-[#444] hover:border-offscript-lime"
@@ -228,6 +268,7 @@ export function ExploreTitleBrowser({
           <input
             className="w-full border-0 border-b border-[#444] bg-transparent py-1.5 text-sm outline-none focus:border-offscript-lime"
             defaultValue={search}
+            key={search}
             id="explore-title-search"
             name="q"
             placeholder={`Search ${label.toLowerCase()}`}
@@ -247,18 +288,24 @@ export function ExploreTitleBrowser({
               .filter(([key]) => key !== "sort")
               .map(([key, value]) => (
                 <Link
-                  className="mono border border-offscript-lime px-3 py-1.5 text-offscript-lime no-underline"
+                  scroll={false}
+                  className="mono inline-flex min-h-10 items-center border border-offscript-lime px-3 py-1.5 text-offscript-lime no-underline"
                   href={filterHref(key)}
                   key={key}
                 >
                   {key === "radar"
                     ? "Under the radar"
-                    : `${key[0].toUpperCase()}${key.slice(1)}: ${value}`}
+                    : `${key[0].toUpperCase()}${key.slice(1)}: ${
+                        filterGroups
+                          .find((group) => group.key === key)
+                          ?.options.find((option) => option[1] === value)?.[0] ?? value
+                      }`}
                   {" ×"}
                 </Link>
               ))}
             <Link
-              className="mono ml-2 text-offscript-muted"
+              scroll={false}
+              className="mono ml-2 inline-flex min-h-10 items-center text-offscript-muted"
               href={
                 filters.sort
                   ? `${basePath}?sort=${encodeURIComponent(filters.sort)}`
@@ -272,12 +319,12 @@ export function ExploreTitleBrowser({
 
         {filteredTitles.length ? (
           <>
-            <div className="flex flex-wrap items-start gap-[clamp(14px,3vw,40px)]">
+            <div className="grid grid-cols-2 items-start gap-x-4 gap-y-8 min-[560px]:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] md:gap-x-8">
               {filteredTitles.slice(0, visibleCount).map((title) => (
-                <DiscoveryTitleTile
-                  title={title}
-                  width={150}
+                <CatalogueItem
+                  following={following}
                   key={slugify(title.name)}
+                  title={title}
                 />
               ))}
             </div>

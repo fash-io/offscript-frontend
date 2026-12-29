@@ -146,7 +146,7 @@ export function SeriesConversations({
   };
 
   return (
-    <section>
+    <section id="conversations" className="scroll-mt-32">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <DisplayText as="h2" className="text-[clamp(30px,5vw,40px)]">
           {heading}
