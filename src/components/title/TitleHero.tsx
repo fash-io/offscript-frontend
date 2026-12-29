@@ -1,3 +1,6 @@
+"use client";
+
+import { useId, useLayoutEffect } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { DisplayText } from "@/components/shared/DisplayText";
@@ -32,7 +35,40 @@ export function TitleHero({
   metaClassName = "",
   placeholderDescription,
 }: TitleHeroProps) {
-  const mobileHeadingSize = `min(19vw, calc(88vw / ${headingLength * 0.45}))`;
+  // Long titles wrap, so they only need to step down once.
+  const mobileHeadingSize = headingLength > 18 ? "13vw" : "19vw";
+
+  const headingId = useId();
+
+  // Full size by default. Shrink only when the longest word is wider than
+  // the page, so no word overflows or splits.
+  useLayoutEffect(() => {
+    const element = document.getElementById(headingId);
+    if (!element) return;
+
+    const fit = () => {
+      element.style.setProperty("--heading-fit-scale", "1");
+      const available = element.clientWidth;
+      // At min-content, the box is exactly as wide as the longest word.
+      element.style.width = "min-content";
+      const longestWord = element.scrollWidth;
+      element.style.width = "";
+      // 0.99 leaves a hair of room for rounding.
+      if (longestWord > available) {
+        element.style.setProperty(
+          "--heading-fit-scale",
+          String((available / longestWord) * 0.99),
+        );
+      }
+    };
+
+    fit();
+    document.fonts.ready.then(fit);
+    const section = element.closest("section");
+    const observer = new ResizeObserver(fit);
+    if (section) observer.observe(section);
+    return () => observer.disconnect();
+  }, [heading, headingId]);
 
   return (
     <section className="relative isolate grid min-h-[calc(100svh-60px)] grid-cols-[repeat(12,minmax(0,1fr))] grid-rows-[1fr_auto_auto] overflow-hidden px-page-gutter pb-8 max-md:min-h-0 max-md:grid-rows-[auto_auto_auto_auto] max-md:pb-6">
@@ -65,7 +101,8 @@ export function TitleHero({
       </div>
       <DisplayText
         as="h1"
-        className={`col-span-full row-start-1  z-[2] mb-[-.04em] self-end text-[length:var(--desktop-heading-size)] [overflow-wrap:anywhere] [text-shadow:0_4px_40px_rgba(10,10,10,.6)] max-md:row-start-2 max-md:mt-[-.10em] max-md:text-[length:var(--mobile-heading-size)] ${headingClassName}`}
+        id={headingId}
+        className={`col-span-full row-start-1 z-[2] mb-[-.04em] min-w-0 break-words self-end text-[length:calc(var(--desktop-heading-size)*var(--heading-fit-scale,1))] [text-shadow:0_4px_40px_rgba(10,10,10,.6)] max-md:row-start-2 max-md:mt-[-.10em] max-md:text-[length:calc(var(--mobile-heading-size)*var(--heading-fit-scale,1))] ${headingClassName}`}
         style={
           {
             "--desktop-heading-size": headingSize,

@@ -45,7 +45,7 @@ export function EpisodeDetail({
   );
   const previous = allEpisodes[currentIndex - 1];
   const next = allEpisodes[currentIndex + 1];
-  const episodeHeadingSize = `min(${Math.max(6, Math.min(13, 95 / (episode.title.length * 0.46)))}vw, 200px)`;
+  const episodeHeadingSize = `min(${Math.max(9, Math.min(13, 95 / (episode.title.length * 0.46)))}vw, 200px)`;
 
   return (
     <main className="min-h-screen">

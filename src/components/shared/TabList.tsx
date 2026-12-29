@@ -20,7 +20,7 @@ export function TabList<T extends string>({
   const display =
     variant === "compact"
       ? "border-b-[3px] px-0 py-2 font-display text-[26px] font-black uppercase [font-stretch:62%]"
-      : "shrink-0 border-b-[3px] px-0 py-2 font-display text-[clamp(26px,4.2vw,46px)] font-black uppercase leading-none [font-stretch:62%]";
+      : "shrink-0 border-b-[3px] px-0 py-2 font-display text-[clamp(26px,4.2vw,46px)] max-[350px]:text-[22px] font-black uppercase leading-none [font-stretch:62%]";
 
   return (
     <div

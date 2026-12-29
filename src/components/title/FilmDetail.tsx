@@ -29,7 +29,7 @@ export function FilmDetail({ title }: { title: Title }) {
   );
   const directors = title.director.split(" & ");
   const genres = titleGenres[titleSlug] ?? [];
-  const headingDesktopSize = `min(${Math.max(7, Math.min(15, 95 / (title.name.length * 0.46)))}vw, 230px)`;
+  const headingDesktopSize = `min(${Math.max(10, Math.min(15, 95 / (title.name.length * 0.46)))}vw, 230px)`;
   const sameDirector: Title[] = [];
   const sameCast: Title[] = [];
   const similar: Title[] = [];
@@ -86,7 +86,7 @@ export function FilmDetail({ title }: { title: Title }) {
         title={title}
         heading={title.name}
         headingSize={headingDesktopSize}
-        headingClassName="w-[56rem]"
+        headingClassName="w-[56rem] max-w-full"
         metaClassName="mt-8"
         meta={
           <>

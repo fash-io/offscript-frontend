@@ -181,7 +181,7 @@ async function ExploreCategoryContent({
         <section>
           <DisplayText
             as="h1"
-            className="mt-[6px] -ml-[.03em] text-[clamp(64px,11.5vw,180px)] leading-[.8] max-md:text-[64px]"
+            className="mt-[6px] -ml-[.03em] text-[clamp(64px,11.5vw,180px)] leading-[.8] max-md:text-[min(64px,16vw)]"
           >
             Collections
             <b className="text-offscript-lime">.</b>

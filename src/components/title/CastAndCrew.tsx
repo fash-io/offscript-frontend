@@ -23,7 +23,7 @@ export function CastAndCrew({
       <div className="my-5 mb-7 flex flex-wrap gap-x-[clamp(20px,4vw,56px)] gap-y-5">
         {credits.map((credit, index) => (
           <div
-            className="flex items-center gap-3 max-w-[46%]"
+            className="flex items-center gap-3 max-w-[46%] break-words max-[400px]:max-w-full [&>*:last-child]:min-w-0"
             style={{ marginTop: `${(index * 23) % 40}px` }}
             key={credit.name}
           >

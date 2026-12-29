@@ -62,7 +62,7 @@ export default function ConversationsPage() {
   return (
     <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
+        <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)] max-md:text-[13vw]">
           Conversations<span className="text-offscript-lime">.</span>
         </DisplayText>
         <button
