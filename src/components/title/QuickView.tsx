@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Artwork } from "@/components/media/Artwork";
 import { TitleActions } from "@/components/title/TitleActions";
@@ -82,6 +82,9 @@ export function QuickView() {
       ? (titleGenres[slug] ?? [])
       : (series?.genres ?? []);
   const seasonCount = series?.seasons.length ?? 1;
+  const seasonLabel = seasonCount
+    ? `${seasonCount} ${seasonCount === 1 ? "season" : "seasons"}`
+    : "Series";
   const fullPageHref =
     selectedTitle.kind === "Film" ? routes.film(slug) : routes.series(slug);
   const titleIndex = titles.findIndex((entry) => slugify(entry.name) === slug);
@@ -159,7 +162,7 @@ export function QuickView() {
                   {genres.join(" · ")} ·{" "}
                   {selectedTitle.kind === "Film"
                     ? `${selectedTitle.runtime} min`
-                    : `${seasonCount} ${seasonCount === 1 ? "season" : "seasons"}`}
+                    : seasonLabel}
                 </p>
                 <p className="mt-3.5 text-lg leading-tight font-semibold">
                   <span className="mono block">

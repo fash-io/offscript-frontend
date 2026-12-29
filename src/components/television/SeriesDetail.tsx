@@ -52,8 +52,11 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
         meta={
           <>
             <p className="mono">
-              {details.run} · {details.status} · {details.seasons.length}{" "}
-              seasons · {episodeCount} episodes · {details.genres.join(" · ")}
+              {details.run} · {details.status}
+              {episodeCount > 0 &&
+                ` · ${details.seasons.length} seasons · ${episodeCount} episodes`}
+              {" · "}
+              {details.genres.join(" · ")}
             </p>
             <p className="mt-3.5 text-xl font-semibold">
               <span className="mono block">Created by</span>
@@ -168,7 +171,11 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
           heading={`Talk about ${title.name}`}
         />
 
-        <SeriesSeasonBrowser details={details} watched={watched} />
+        {episodeCount > 0 ? (
+          <SeriesSeasonBrowser details={details} watched={watched} />
+        ) : (
+          <p className="mono">Episode guide not added yet.</p>
+        )}
 
         <section className="min-w-0">
           <p className="mono text-offscript-lime">About the show</p>
@@ -193,10 +200,14 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
               { label: "Created by", value: details.creators.join(" & ") },
               { label: "Status", value: details.status },
               { label: "Run", value: details.run },
-              {
-                label: "Seasons",
-                value: `${details.seasons.length}, with ${episodeCount} episodes${details.note ? `. ${details.note}` : ""}`,
-              },
+              ...(episodeCount > 0
+                ? [
+                    {
+                      label: "Seasons",
+                      value: `${details.seasons.length}, with ${episodeCount} episodes${details.note ? `. ${details.note}` : ""}`,
+                    },
+                  ]
+                : []),
               { label: "Episode length", value: details.runtime },
               ...details.facts,
             ]}

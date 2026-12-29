@@ -4,10 +4,19 @@ import { CanvasPoster } from "@/components/media/CanvasPoster";
 import { CanvasCopy } from "@/components/home/CanvasCopy";
 import { CanvasStage } from "@/components/home/CanvasStage";
 
+/** Guest Home uses the defaults; member Discover passes its own selection. */
 export function PicksSection({
   onMessage,
+  lead = 0,
+  supporting = [3, 7, 2, 15],
+  note = "Selected for the curious. Not ranked. Not popular. Just good.",
+  footer,
 }: {
-  onMessage: (message: string) => void;
+  onMessage?: (message: string) => void;
+  lead?: number;
+  supporting?: number[];
+  note?: string;
+  footer?: React.ReactNode;
 }) {
   return (
     <section id="picks" className="relative overflow-x-clip">
@@ -27,25 +36,47 @@ export function PicksSection({
         <CanvasCopy x={8} y={3}>
           <p className="mono text-offscript-lime">Pick of the week</p>
         </CanvasCopy>
-        <CanvasPoster index={0} x={8} y={6} w={34} m={6} caption />
-        <CanvasPoster index={3} x={58} y={30} w={16} m={3} caption />
-        <CanvasPoster index={7} x={46} y={58} w={13} m={3} caption />
-        <CanvasPoster index={2} x={68} y={60} w={22} m={6} caption />
-        <CanvasPoster index={15} x={86} y={8} w={11} m={2} />
+        <CanvasPoster index={lead} x={8} y={6} w={34} m={6} caption />
+        <CanvasPoster
+          index={supporting[0]}
+          x={58}
+          y={30}
+          w={16}
+          m={3}
+          caption
+        />
+        <CanvasPoster
+          index={supporting[1]}
+          x={46}
+          y={58}
+          w={13}
+          m={3}
+          caption
+        />
+        <CanvasPoster
+          index={supporting[2]}
+          x={68}
+          y={60}
+          w={22}
+          m={6}
+          caption
+        />
+        <CanvasPoster index={supporting[3]} x={86} y={8} w={11} m={2} />
         <CanvasCopy x={44} y={40}>
-          <p className="mono max-w-[24ch]">
-            Selected for the curious. Not ranked. Not popular. Just good.
-          </p>
+          <p className="mono max-w-[24ch]">{note}</p>
         </CanvasCopy>
-        <CanvasCopy x={84} y={92} interactive>
-          <button
-            className="border-b-2 border-offscript-lime pb-[3px] font-semibold text-[15px] transition-colors hover:text-offscript-lime"
-            onClick={() => onMessage("Picks archive goes here")}
-          >
-            Explore All
-          </button>
-        </CanvasCopy>
+        {!footer && onMessage && (
+          <CanvasCopy x={84} y={92} interactive>
+            <button
+              className="border-b-2 border-offscript-lime pb-[3px] font-semibold text-[15px] transition-colors hover:text-offscript-lime"
+              onClick={() => onMessage("Picks archive goes here")}
+            >
+              Explore All
+            </button>
+          </CanvasCopy>
+        )}
       </CanvasStage>
+      {footer}
     </section>
   );
 }

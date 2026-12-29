@@ -407,4 +407,40 @@ export const series: SeriesDetails[] = [
       },
     ],
   },
+  {
+    slug: "fleabag", run: "2016–2019", status: "Ended", runtime: "about 27 min", primaryGenre: "Comedy",
+    creators: ["Phoebe Waller-Bridge"], genres: ["Comedy", "Drama"], synopsis: "A sharp, grieving woman in London lets us in on everything, except what hurts most.", extendedSynopsis: "A sharp, grieving woman in London lets us in on everything, except what hurts most.",
+    cast: [{ name: "Phoebe Waller-Bridge", character: "Fleabag" }, { name: "Sian Clifford", character: "Claire" }, { name: "Olivia Colman", character: "Godmother" }, { name: "Andrew Scott", character: "The Priest" }],
+    music: [], facts: [{ label: "Network", value: "BBC Three / BBC One (UK)" }], seasons: [], catalogueOnly: true,
+  },
+  {
+    slug: "chernobyl", run: "2019", status: "Ended", runtime: "about 65 min", primaryGenre: "Drama",
+    creators: ["Craig Mazin"], genres: ["Drama", "History"], synopsis: "The 1986 nuclear disaster, and the people who had to face it while others denied it.", extendedSynopsis: "The 1986 nuclear disaster, and the people who had to face it while others denied it.",
+    cast: [{ name: "Jared Harris", character: "Valery Legasov" }, { name: "Stellan Skarsgård", character: "Boris Shcherbina" }, { name: "Emily Watson", character: "Ulana Khomyuk" }, { name: "Jessie Buckley", character: "Lyudmilla Ignatenko" }],
+    music: [], facts: [{ label: "Network", value: "HBO / Sky Atlantic" }], seasons: [], catalogueOnly: true,
+  },
+  {
+    slug: "dark", run: "2017–2020", status: "Ended", runtime: "about 60 min", primaryGenre: "Mystery",
+    creators: ["Baran bo Odar", "Jantje Friese"], genres: ["Mystery", "Science fiction"], synopsis: "A child goes missing in a small German town, and four families find their histories knotted through time.", extendedSynopsis: "A child goes missing in a small German town, and four families find their histories knotted through time.",
+    cast: [{ name: "Louis Hofmann", character: "Jonas" }, { name: "Lisa Vicari", character: "Martha" }, { name: "Maja Schöne", character: "Hannah" }],
+    music: [], facts: [{ label: "Network", value: "Netflix" }], seasons: [], catalogueOnly: true,
+  },
+  {
+    slug: "the-wire", run: "2002–2008", status: "Ended", runtime: "about 60 min", primaryGenre: "Crime",
+    creators: ["David Simon"], genres: ["Crime", "Drama"], synopsis: "Baltimore seen from the police, the corners, the docks, the schools and the newsroom.", extendedSynopsis: "Baltimore seen from the police, the corners, the docks, the schools and the newsroom.",
+    cast: [{ name: "Dominic West", character: "Jimmy McNulty" }, { name: "Idris Elba", character: "Stringer Bell" }, { name: "Michael K. Williams", character: "Omar Little" }, { name: "Wendell Pierce", character: "Bunk Moreland" }],
+    music: [], facts: [{ label: "Network", value: "HBO" }], seasons: [], catalogueOnly: true,
+  },
+  {
+    slug: "i-may-destroy-you", run: "2020", status: "Ended", runtime: "about 30 min", primaryGenre: "Drama",
+    creators: ["Michaela Coel"], genres: ["Drama"], synopsis: "A young writer in London pieces together a night she cannot fully remember. Deals with sexual assault.", extendedSynopsis: "A young writer in London pieces together a night she cannot fully remember. Deals with sexual assault.",
+    cast: [{ name: "Michaela Coel", character: "Arabella" }, { name: "Weruche Opia", character: "Terry" }, { name: "Paapa Essiedu", character: "Kwame" }],
+    music: [], facts: [{ label: "Network", value: "BBC One / HBO" }], seasons: [], catalogueOnly: true,
+  },
+  {
+    slug: "severance", run: "2022–", status: "Ongoing", runtime: "about 50 min", primaryGenre: "Thriller",
+    creators: ["Dan Erickson"], genres: ["Thriller", "Science fiction"], synopsis: "Office workers have had their work memories surgically split from the rest of their lives.", extendedSynopsis: "Office workers have had their work memories surgically split from the rest of their lives.",
+    cast: [{ name: "Adam Scott", character: "Mark" }, { name: "Britt Lower", character: "Helly" }, { name: "Patricia Arquette", character: "Harmony Cobel" }, { name: "John Turturro", character: "Irving" }],
+    music: [], facts: [{ label: "Network", value: "Apple TV+" }], seasons: [], catalogueOnly: true,
+  },
 ];

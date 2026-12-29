@@ -38,6 +38,8 @@ export type SeriesDetails = {
   seasons: SeriesSeason[];
   note?: string;
   placeholder?: boolean;
+  /** Listed without an episode guide or sample threads yet. */
+  catalogueOnly?: boolean;
 };
 
 export type SeriesDiscussion = {

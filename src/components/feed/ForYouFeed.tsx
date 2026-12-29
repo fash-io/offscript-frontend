@@ -16,7 +16,14 @@ import { excerpts, stories } from "@/lib/data/feed";
 import { findTitle, titleHref } from "@/components/feed/titles";
 
 // For You: each candidate gets a score, then the list is composed so neighbours differ.
-type Candidate = { id: string; score: number; subject: string; member?: string; talk?: boolean; node: ReactNode };
+type Candidate = {
+  id: string;
+  score: number;
+  subject: string;
+  member?: string;
+  talk?: boolean;
+  node: ReactNode;
+};
 
 const weightScore = { major: 5.5, standard: 2.5, minor: 1 };
 // Popularity is logarithmic and capped below the relevance bonuses.
@@ -32,8 +39,13 @@ function compose(candidates: Candidate[]) {
     const value = (item: Candidate) =>
       item.score -
       (recent.some((other) => other.subject === item.subject) ? 6 : 0) -
-      (item.member && recent.some((other) => other.member === item.member) ? 4 : 0) -
-      (item.id.startsWith("feature") && recent.some((other) => other.id.startsWith("feature")) ? 6 : 0);
+      (item.member && recent.some((other) => other.member === item.member)
+        ? 4
+        : 0) -
+      (item.id.startsWith("feature") &&
+      recent.some((other) => other.id.startsWith("feature"))
+        ? 6
+        : 0);
     pool.sort((a, b) => value(b) - value(a));
     // Never a third conversation in a row; leftovers are dropped.
     const index = inRun ? pool.findIndex((item) => !item.talk) : 0;
@@ -52,30 +64,43 @@ function compose(candidates: Candidate[]) {
 export function ForYouFeed() {
   const { followedEntities, following } = usePrototypeState();
   const twin = useTasteTwin(following);
-  const watched = (slug?: string) => Boolean(slug && YOUR_WATCHED_TITLES.includes(slug));
+  const watched = (slug?: string) =>
+    Boolean(slug && YOUR_WATCHED_TITLES.includes(slug));
   const candidates: Candidate[] = [];
 
   for (const story of stories) {
-    if (story.certainty === "Speculation" || story.certainty === "Rumour") continue;
+    if (story.certainty === "Speculation" || story.certainty === "Rumour")
+      continue;
     const entity = story.entities.find((item) => followedEntities.has(item.id));
-    const reason = entity ? `Because you follow ${entity.name}`
-      : watched(story.titleSlug) ? `Because you watched ${story.entities[0].name}`
-      : "";
+    const reason = entity
+      ? `Because you follow ${entity.name}`
+      : watched(story.titleSlug)
+        ? `Because you watched ${story.entities[0].name}`
+        : "";
     candidates.push({
       id: story.id,
-      score: weightScore[story.weight] + (entity || watched(story.titleSlug) ? 3 : 0) - story.minutesAgo / 2000,
+      score:
+        weightScore[story.weight] +
+        (entity || watched(story.titleSlug) ? 3 : 0) -
+        story.minutesAgo / 2000,
       subject: story.entities[0].id,
       node: <StoryCard story={story} reason={reason} />,
     });
   }
 
-  for (const conversation of allConversations.filter((item) => !item.spoiler && item.category !== "episode").slice(0, 7)) {
+  for (const conversation of allConversations
+    .filter((item) => !item.spoiler && item.category !== "episode")
+    .slice(0, 7)) {
     const follows = following.has(conversation.username);
     const seen = watched(conversation.titleSlug);
     const title = findTitle(conversation.titleSlug);
     candidates.push({
       id: conversation.id,
-      score: (follows ? 3 : 0) + (seen ? 2.5 : 0) + buzz(conversation.replies) - conversation.minutesAgo / 2000,
+      score:
+        (follows ? 3 : 0) +
+        (seen ? 2.5 : 0) +
+        buzz(conversation.replies) -
+        conversation.minutesAgo / 2000,
       subject: conversation.titleSlug,
       member: conversation.username,
       talk: true,
@@ -96,16 +121,30 @@ export function ForYouFeed() {
   const pick = findTitle("his-girl-friday");
   if (pick) {
     candidates.push({
-      id: "feature-pick", score: 5, subject: "his-girl-friday",
+      id: "feature-pick",
+      score: 5,
+      subject: "his-girl-friday",
       node: (
         <section className="grid grid-cols-[minmax(0,1fr)_150px] items-end gap-4 border-t border-[#333] py-7 max-md:grid-cols-[minmax(0,1fr)_96px]">
           <div>
             <p className="mono mb-2 text-offscript-lime">Worth discovering</p>
-            <DisplayText as="h3" className="mb-3 text-[clamp(30px,4.4vw,46px)]">Fast talk, faster plot.</DisplayText>
-            <p className="mb-3 max-w-[48ch] text-sm italic text-offscript-muted">His Girl Friday never stops to breathe. Start here if you think old films are slow.</p>
-            <Link className="border-b border-offscript-muted text-sm no-underline" href={titleHref(pick)}>Open {pick.name}</Link>
+            <DisplayText as="h3" className="mb-3 text-[clamp(30px,4.4vw,46px)]">
+              Fast talk, faster plot.
+            </DisplayText>
+            <p className="mb-3 max-w-[48ch] text-sm italic text-offscript-muted">
+              His Girl Friday never stops to breathe. Start here if you think
+              old films are slow.
+            </p>
+            <Link
+              className="border-b border-offscript-muted text-sm no-underline"
+              href={titleHref(pick)}
+            >
+              Open {pick.name}
+            </Link>
           </div>
-          <Link aria-label={`Open ${pick.name}`} href={titleHref(pick)}><Artwork title={pick} variant="p" /></Link>
+          <Link aria-label={`Open ${pick.name}`} href={titleHref(pick)}>
+            <Artwork title={pick} variant="p" />
+          </Link>
         </section>
       ),
     });
@@ -114,13 +153,19 @@ export function ForYouFeed() {
   const strip = (id: string, score: number, label: string, slugs: string[]) => {
     const list = slugs.map(findTitle).filter((title) => title !== undefined);
     candidates.push({
-      id, score, subject: id,
+      id,
+      score,
+      subject: id,
       node: (
         <section className="border-t border-[#333] py-5">
           <p className="mono mb-3 text-offscript-lime">{label}</p>
           <div className="grid grid-cols-3 gap-3">
             {list.map((title) => (
-              <Link className="block no-underline" href={titleHref(title)} key={title.name}>
+              <Link
+                className="block no-underline"
+                href={titleHref(title)}
+                key={title.name}
+              >
                 <Artwork title={title} variant="l" preferStill />
                 <span className="mono mt-1.5 block">{title.name}</span>
               </Link>
@@ -130,25 +175,42 @@ export function ForYouFeed() {
       ),
     });
   };
-  strip("feature-overlooked", 3.5, "Overlooked: short, tense, worth a night", ["d-o-a", "detour", "carnival-of-souls"]);
+  strip("feature-overlooked", 3.5, "Overlooked: short, tense, worth a night", [
+    "d-o-a",
+    "detour",
+    "carnival-of-souls",
+  ]);
 
   if (twin) {
     candidates.push({
-      id: "feature-twin", score: 3.5, subject: "twin",
+      id: "feature-twin",
+      score: 3.5,
+      subject: "twin",
       node: (
         <section className="border-t border-[#333] py-5">
           <p className="mono mb-2 text-offscript-lime">Your taste twin</p>
           <div className="flex items-center gap-3">
             <Avatar hue={twin.person.hue} size="small" />
-            <Link className="min-w-0 flex-1 no-underline" href={`/members/${twin.person.username}`}>
+            <Link
+              className="min-w-0 flex-1 no-underline"
+              href={`/members/${twin.person.username}`}
+            >
               <b className="block">{twin.person.name}</b>
-              <span className="mono">You both watched {twin.shared.map((t) => t.name).join(", ")}</span>
+              <span className="mono">
+                You both watched {twin.shared.map((t) => t.name).join(", ")}
+              </span>
             </Link>
             <FollowButton username={twin.person.username} />
           </div>
           <p className="m-0 mt-3 text-sm text-offscript-muted">
-            Try: {twin.theirs.map((title, index) => (
-              <span key={title.name}>{index > 0 && ", "}<Link className="text-offscript-text" href={titleHref(title)}>{title.name}</Link></span>
+            Try:{" "}
+            {twin.theirs.map((title, index) => (
+              <span key={title.name}>
+                {index > 0 && ", "}
+                <Link className="text-offscript-text" href={titleHref(title)}>
+                  {title.name}
+                </Link>
+              </span>
             ))}
           </p>
         </section>
@@ -156,5 +218,7 @@ export function ForYouFeed() {
     });
   }
 
-  return compose(candidates).map((item) => <Fragment key={item.id}>{item.node}</Fragment>);
+  return compose(candidates).map((item) => (
+    <Fragment key={item.id}>{item.node}</Fragment>
+  ));
 }

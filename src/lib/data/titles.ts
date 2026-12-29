@@ -13,6 +13,9 @@ const wikiTitles: Record<string, string> = {
   Charade: "Charade (1963 film)",
   "The Last Man on Earth": "The Last Man on Earth (1964 film)",
   Sherlock: "Sherlock (TV series)",
+  Chernobyl: "Chernobyl (miniseries)",
+  Dark: "Dark (TV series)",
+  Severance: "Severance (TV series)",
 };
 
 const titleLocales: Record<string, { country: string; language: string }> = {
@@ -73,6 +76,12 @@ const titleRows: TitleRow[] = [
   ["Sherlock", "Series", 2010, 215, "p", "Holmes and Watson solve crimes in modern-day London.", "Mark Gatiss & Steven Moffat", 90],
   ["Jumong", "Series", 2019, 350, "p", "A placeholder series about an exiled archer who sets out to found a kingdom.", "Placeholder", 45],
   ["Naruto", "Series", 2024, 28, "p", "A placeholder series about a stubborn student who wants his village to take him seriously.", "Placeholder", 24],
+  ["Fleabag", "Series", 2016, 8, "p", "A sharp, grieving woman in London lets us in on everything, except what hurts most.", "Phoebe Waller-Bridge", 27],
+  ["Chernobyl", "Series", 2019, 95, "p", "The 1986 nuclear disaster, and the people who had to face it while others denied it.", "Craig Mazin", 65],
+  ["Dark", "Series", 2017, 230, "p", "A child goes missing in a small German town, and four families find their histories knotted through time.", "Baran bo Odar & Jantje Friese", 60],
+  ["The Wire", "Series", 2002, 40, "p", "Baltimore seen from the police, the corners, the docks, the schools and the newsroom.", "David Simon", 60],
+  ["I May Destroy You", "Series", 2020, 310, "p", "A young writer in London pieces together a night she cannot fully remember. Deals with sexual assault.", "Michaela Coel", 30],
+  ["Severance", "Series", 2022, 175, "p", "Office workers have had their work memories surgically split from the rest of their lives.", "Dan Erickson", 50],
 ];
 
 export const titles: Title[] = titleRows.map(([name, kind, year, hue, shape, synopsis, director, runtime]) => ({

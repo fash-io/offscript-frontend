@@ -47,7 +47,9 @@ function SeriesIndexLink({ details }: { details: (typeof series)[number] }) {
         {entry.title.name}
       </DisplayText>
       <span className="mono">
-        {details.run} · {details.seasons.length} seasons · {details.status}
+        {details.run}
+        {details.seasons.length > 0 &&
+          ` · ${details.seasons.length} seasons`} · {details.status}
         {details.placeholder ? " · Placeholder" : ""}
       </span>
     </Link>
