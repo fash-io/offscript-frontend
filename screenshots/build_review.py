@@ -1,6 +1,8 @@
+import argparse
 import base64
 from html import escape
 from pathlib import Path
+import sys
 
 # Change these folder names if your desktop/mobile subfolders are named differently
 DESKTOP_DIR = "desktop"
@@ -16,16 +18,18 @@ def encode_webp_data_uri(path: Path) -> str:
     return f"data:image/webp;base64,{b64}"
 
 
-def build_parent_review_html(
-    script_file: Path,
+def build_review_html(
+    target_dir: Path,
     output_html: Path | None = None,
 ) -> Path:
-    # Script location -> its parent folder (e.g. .../auth/script.py -> .../auth)
-    parent_dir = script_file.resolve().parent
-    section_title = humanize_stem(parent_dir.name)
+    folder = target_dir.expanduser().resolve()
+    if not folder.is_dir():
+        raise FileNotFoundError(f"Folder not found: {folder}")
 
-    desktop_root = parent_dir / DESKTOP_DIR
-    mobile_root = parent_dir / MOBILE_DIR
+    section_title = humanize_stem(folder.name)
+
+    desktop_root = folder / DESKTOP_DIR
+    mobile_root = folder / MOBILE_DIR
 
     desktop_files = {
         p.relative_to(desktop_root).with_suffix(""): p
@@ -39,7 +43,10 @@ def build_parent_review_html(
         if p.is_file()
     } if mobile_root.is_dir() else {}
 
-    all_keys = sorted(desktop_files.keys() | mobile_files.keys(), key=lambda p: p.as_posix())
+    all_keys = sorted(
+        desktop_files.keys() | mobile_files.keys(),
+        key=lambda p: p.as_posix(),
+    )
 
     sections: list[str] = []
     for rel_key in all_keys:
@@ -107,11 +114,31 @@ def build_parent_review_html(
 </html>
 """
 
-    target = output_html or (parent_dir / f"{parent_dir.name}-review.html")
+    target = output_html or (folder / f"{folder.name}-review.html")
     target.write_text(html, encoding="utf-8")
     return target
 
 
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Build an HTML screenshot review from <folder>/desktop and <folder>/mobile."
+    )
+    parser.add_argument(
+        "folder",
+        type=Path,
+        help="Target folder containing desktop/ and mobile/ WebP subfolders.",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        help="Optional output HTML path (defaults to <folder>/<folder>-review.html).",
+    )
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    out = build_parent_review_html(Path(__file__))
+    args = parse_args(sys.argv[1:])
+    out = build_review_html(args.folder, args.output)
     print(f"Wrote {out} ({len(out.read_bytes()):,} bytes)")
