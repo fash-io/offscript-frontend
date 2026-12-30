@@ -13,7 +13,6 @@ type SeriesHeroProps = {
   artworkLabel?: string;
   artworkSubtitle?: string;
   headingSize?: string;
-  headingLength?: number;
 };
 
 export function SeriesHero({
@@ -26,7 +25,6 @@ export function SeriesHero({
   artworkLabel,
   artworkSubtitle,
   headingSize,
-  headingLength,
 }: SeriesHeroProps) {
   return (
     <TitleHero
@@ -38,7 +36,6 @@ export function SeriesHero({
       artworkLabel={artworkLabel}
       artworkSubtitle={artworkSubtitle}
       headingSize={headingSize}
-      headingLength={headingLength}
     />
   );
 }

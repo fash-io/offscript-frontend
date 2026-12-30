@@ -15,7 +15,6 @@ type TitleHeroProps = {
   artworkLabel?: string;
   artworkSubtitle?: string;
   headingSize?: string;
-  headingLength?: number;
   headingClassName?: string;
   metaClassName?: string;
   placeholderDescription?: string;
@@ -29,19 +28,17 @@ export function TitleHero({
   imageVariant = "p",
   artworkLabel = title.name,
   artworkSubtitle,
-  headingSize = "min(16vw, 230px)",
-  headingLength = heading.length,
+  headingSize = "min(14vw, 200px)",
   headingClassName = "",
   metaClassName = "",
   placeholderDescription,
 }: TitleHeroProps) {
-  // Long titles wrap, so they only need to step down once.
-  const mobileHeadingSize = headingLength > 18 ? "13vw" : "19vw";
+  const mobileHeadingSize = "17vw";
 
   const headingId = useId();
 
-  // Full size by default. Shrink only when the longest word is wider than
-  // the page, so no word overflows or splits.
+  // Full size by default. Shrink when a word is wider than the page, or the
+  // title would run past three lines.
   useLayoutEffect(() => {
     const element = document.getElementById(headingId);
     if (!element) return;
@@ -54,11 +51,13 @@ export function TitleHero({
       const longestWord = element.scrollWidth;
       element.style.width = "";
       // 0.99 leaves a hair of room for rounding.
-      if (longestWord > available) {
-        element.style.setProperty(
-          "--heading-fit-scale",
-          String((available / longestWord) * 0.99),
-        );
+      let scale = longestWord > available ? (available / longestWord) * 0.99 : 1;
+      element.style.setProperty("--heading-fit-scale", String(scale));
+      // Measured, not guessed from character count: keep it to three lines.
+      const lines = () => element.offsetHeight / parseFloat(getComputedStyle(element).lineHeight);
+      while (lines() > 3.2 && scale > 0.5) {
+        scale *= 0.92;
+        element.style.setProperty("--heading-fit-scale", String(scale));
       }
     };
 

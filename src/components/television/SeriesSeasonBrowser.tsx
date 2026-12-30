@@ -163,6 +163,9 @@ export function EpisodeList({
               >
                 {episode.title}
               </Link>
+              {aired && episode.synopsis && (
+                <p className="m-0 mb-1 line-clamp-2 max-w-[62ch] text-sm text-offscript-muted">{episode.synopsis}</p>
+              )}
               <span className="mono">
                 {new Intl.DateTimeFormat("en", {
                   dateStyle: "medium",

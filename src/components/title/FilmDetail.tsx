@@ -1,80 +1,29 @@
-"use client";
-
-import { useState } from "react";
-import { FilmReaction } from "@/components/title/FilmReaction";
-import { TitleActions } from "@/components/title/TitleActions";
-import { FilmConversations } from "@/components/title/FilmConversations";
-import { FilmPersonPreview } from "@/components/title/FilmPersonPreview";
-import { FilmRelatedTitles } from "@/components/title/FilmRelatedTitles";
-import { FilmSynopsis } from "@/components/title/FilmSynopsis";
 import { CastAndCrew } from "@/components/title/CastAndCrew";
+import { Disclosure } from "@/components/title/Disclosure";
+import { FilmConversations } from "@/components/title/FilmConversations";
+import { FilmReaction } from "@/components/title/FilmReaction";
+import { FilmSynopsis } from "@/components/title/FilmSynopsis";
+import { PeopleLinks } from "@/components/title/PersonLink";
+import { RelatedTitles } from "@/components/title/RelatedTitles";
+import { TitleActions } from "@/components/title/TitleActions";
 import { TitleDetailSections } from "@/components/title/TitleDetailSections";
 import { TitleFacts } from "@/components/title/TitleFacts";
 import { TitleHero } from "@/components/title/TitleHero";
 import { TitlePageBar } from "@/components/title/TitlePageBar";
+import { TrailerButton } from "@/components/title/TrailerButton";
+import { routes } from "@/lib/constants/routes";
 import { getFilmCast } from "@/lib/data/film-cast";
 import { titleGenres } from "@/lib/data/genres";
 import { titles } from "@/lib/data/titles";
-import { routes } from "@/lib/constants/routes";
 import type { Title } from "@/lib/types/title";
 import { slugify } from "@/lib/utils/slug";
-import { DisplayText } from "@/components/shared/DisplayText";
 
 export function FilmDetail({ title }: { title: Title }) {
-  const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
+  const slug = slugify(title.name);
+  const titleIndex = titles.findIndex((entry) => slugify(entry.name) === slug);
   const credits = getFilmCast(title);
-  const titleSlug = slugify(title.name);
-  const titleIndex = titles.findIndex(
-    (entry) => slugify(entry.name) === titleSlug,
-  );
   const directors = title.director.split(" & ");
-  const genres = titleGenres[titleSlug] ?? [];
-  const headingDesktopSize = `min(${Math.max(10, Math.min(15, 95 / (title.name.length * 0.46)))}vw, 230px)`;
-  const sameDirector: Title[] = [];
-  const sameCast: Title[] = [];
-  const similar: Title[] = [];
-  titles
-    .filter(
-      (candidate) => candidate.kind === "Film" && candidate.name !== title.name,
-    )
-    .forEach((candidate) => {
-      if (
-        candidate.director
-          .split(" & ")
-          .some((director) => directors.includes(director))
-      ) {
-        sameDirector.push(candidate);
-        return;
-      }
-      const candidateCast = getFilmCast(candidate).map((credit) => credit.name);
-      if (credits.some((credit) => candidateCast.includes(credit.name))) {
-        sameCast.push(candidate);
-        return;
-      }
-      if (
-        (titleGenres[slugify(candidate.name)] ?? []).some((genre) =>
-          genres.includes(genre),
-        )
-      )
-        similar.push(candidate);
-    });
-
-  const personTitles = selectedPerson
-    ? titles.filter(
-        (candidate) =>
-          candidate.kind === "Film" &&
-          (candidate.director.split(" & ").includes(selectedPerson) ||
-            getFilmCast(candidate).some(
-              (credit) => credit.name === selectedPerson,
-            )),
-      )
-    : [];
-  const isDirector = selectedPerson
-    ? directors.includes(selectedPerson)
-    : false;
-  const isActor = selectedPerson
-    ? credits.some((credit) => credit.name === selectedPerson)
-    : false;
+  const genres = titleGenres[slug] ?? [];
 
   return (
     <main className="min-h-screen">
@@ -85,136 +34,77 @@ export function FilmDetail({ title }: { title: Title }) {
       <TitleHero
         title={title}
         heading={title.name}
-        headingSize={headingDesktopSize}
-        headingClassName="w-[56rem] max-w-full"
         metaClassName="mt-8"
         meta={
-          <>
-            <p className="mono">
-              {title.year} · {title.runtime} min · {genres.join(" · ")}
-            </p>
-            <p className="mt-5 text-xl font-semibold max-md:text-lg">
-              <span className="mono block">Directed by</span>
-              {directors.map((director, index) => (
-                <span key={director}>
-                  {index > 0 && " & "}
-                  <button
-                    className="border-b border-[#555] text-left font-semibold transition-colors hover:border-offscript-lime hover:text-offscript-lime focus-visible:border-offscript-lime focus-visible:text-offscript-lime"
-                    type="button"
-                    onClick={() => setSelectedPerson(director)}
-                  >
-                    {director}
-                  </button>
-                </span>
-              ))}
-            </p>
-          </>
+          <p className="mono">
+            {title.year} · {title.runtime} min · {genres.join(" · ")}
+          </p>
         }
-        actions={<TitleActions title={title} watchedFirst />}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <TitleActions title={title} watchedFirst />
+            <TrailerButton name={title.name} slug={slug} />
+          </div>
+        }
       />
 
       <TitleDetailSections>
+        <section className="min-w-0">
+          <p className="mono text-offscript-lime">Synopsis</p>
+          <FilmSynopsis title={title} />
+          <p className="mt-8">
+            <span className="mono block">Directed by</span>
+            <PeopleLinks names={directors} />
+          </p>
+          {credits.length > 0 && (
+            <p>
+              <span className="mono block">Starring</span>
+              <PeopleLinks
+                names={credits.slice(0, 3).map((credit) => credit.name)}
+              />
+            </p>
+          )}
+          <Disclosure label="More details">
+            <TitleFacts
+              items={[
+                { label: "Released", value: title.year },
+                { label: "Runtime", value: `${title.runtime} min` },
+                { label: "Genres", value: genres.join(" · ") || "Not listed" },
+                {
+                  label: "Rights",
+                  value: "Public domain in the US. Verify for your region.",
+                },
+                {
+                  label: "Artwork",
+                  value: "Wikimedia Commons, where available",
+                },
+              ]}
+            />
+          </Disclosure>
+          <div className="mt-12">
+            <FilmReaction title={title} />
+          </div>
+        </section>
+
         <CastAndCrew
           credits={credits.map((credit, index) => ({
             ...credit,
             hue: (titleIndex * 40 + index * 55) % 360,
           }))}
-          onSelectPerson={setSelectedPerson}
         >
-          <>
-            <p className="mono">Directed by</p>
-            <p>
-              {directors.map((director) => (
-                <button
-                  className="mr-2 border-b border-[#555] text-left font-semibold transition-colors hover:border-offscript-lime hover:text-offscript-lime"
-                  type="button"
-                  key={director}
-                  onClick={() => setSelectedPerson(director)}
-                >
-                  {director}
-                </button>
-              ))}
-            </p>
-            <p className="mono">Cast, as listed</p>
-            {credits.map((credit) => (
-              <p key={credit.name}>
-                <button
-                  className="border-b border-[#555] text-left font-semibold transition-colors hover:border-offscript-lime hover:text-offscript-lime"
-                  type="button"
-                  onClick={() => setSelectedPerson(credit.name)}
-                >
-                  {credit.name}
-                </button>
-                <span className="mono"> as {credit.character}</span>
-              </p>
-            ))}
-            <p className="mono mt-2">
-              Writers, cinematographers and the rest of the crew aren’t in the
-              prototype data.
-            </p>
-          </>
+          <p className="mono">Director</p>
+          <p>
+            <PeopleLinks names={directors} />
+          </p>
+          <p className="mono">
+            Writers, cinematographers and other crew aren’t listed yet.
+          </p>
         </CastAndCrew>
-
-        <section className="min-w-0">
-          <FilmReaction title={title} />
-        </section>
 
         <FilmConversations title={title} />
 
-        <section className="min-w-0">
-          <p className="mono text-offscript-lime">Synopsis</p>
-          <FilmSynopsis title={title} />
-          <TitleFacts
-            items={[
-              { label: "Released", value: title.year },
-              { label: "Runtime", value: `${title.runtime} min` },
-              { label: "Directed by", value: directors.join(" & ") },
-              { label: "Genres", value: genres.join(" · ") || "Not listed" },
-              {
-                label: "Rights",
-                value: "Public domain in the US. Verify for your region.",
-              },
-              {
-                label: "Artwork",
-                value: "Wikimedia Commons, where available",
-              },
-            ]}
-          />
-          <p className="mono mt-4">
-            Production and release details beyond this aren’t in the prototype
-            data.
-          </p>
-        </section>
-
-        <section className="min-w-0 h-[770px]">
-          <DisplayText as="h2" className="text-[clamp(30px,5.2vw,90px)]">
-            Where next
-          </DisplayText>
-          {sameDirector.length > 0 && (
-            <FilmRelatedTitles
-              title={`More from ${directors[0]}`}
-              items={sameDirector}
-            />
-          )}
-          {sameCast.length > 0 && (
-            <FilmRelatedTitles
-              title="Also featuring familiar cast"
-              items={sameCast}
-            />
-          )}
-          <FilmRelatedTitles title="Similar films" items={similar} />
-        </section>
+        <RelatedTitles title={title} />
       </TitleDetailSections>
-
-      {selectedPerson && (
-        <FilmPersonPreview
-          person={selectedPerson}
-          titles={personTitles}
-          isDirector={isDirector}
-          isActor={isActor}
-          onClose={() => setSelectedPerson(null)}
-        />
-      )}
     </main>
   );
 }
