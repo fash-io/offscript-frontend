@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ShareAbout } from "@/components/publish/Publishing";
 import { Artwork } from "@/components/media/Artwork";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { ActionButton } from "@/components/shared/ActionButton";
@@ -93,6 +94,7 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
           {person.name}
         </DisplayText>
         <div className="absolute bottom-0 left-0 z-[3] grid max-w-[560px] gap-3 max-md:relative max-md:mt-3.5">
+          <ShareAbout name={person.name} />
           <div className="flex flex-wrap gap-2">
             {person.roles.map((role) => (
               <span

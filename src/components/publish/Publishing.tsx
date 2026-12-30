@@ -12,7 +12,7 @@ type Contribution = Post & { id: number };
 
 export type Reply = { id: number; post: string; parent: number | null; body: string; spoiler: boolean; liked: boolean };
 
-const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked">) => void; toggleLike: (id: number) => void; open: (subject?: string, kind?: Kind, at?: Post["at"]) => void } | null>(null);
+const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked">) => void; toggleLike: (id: number) => void; open: (subject?: string, kind?: Kind, at?: Post["at"], topic?: string) => void } | null>(null);
 const field = "w-full border border-white/20 bg-transparent p-3 text-offscript-text";
 
 export function PublishingProvider({ children }: PropsWithChildren) {
@@ -33,11 +33,13 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
 
-  const open = (next = "", nextKind: Kind = "thought", nextAt?: Post["at"]) => {
+  const open = (next = "", nextKind: Kind = "thought", nextAt?: Post["at"], topic = "") => {
     setAt(nextAt);
     setPublished(false);
     form.current?.reset();
     setFiles("");
+    const topicInput = form.current?.elements.namedItem("topic") as HTMLInputElement | null;
+    if (topicInput) topicInput.value = topic;
     setSubject(next);
     setKind(nextKind);
     setError("");
@@ -123,4 +125,14 @@ export function CreateButton() {
   const { open } = usePublishing();
   const { loggedIn } = usePrototypeState();
   return loggedIn ? <button type="button" onClick={() => open()} className="whitespace-nowrap text-[#D8FF3E]">+ Create</button> : null;
+}
+
+export function ShareAbout({ name }: { name: string }) {
+  const { open } = usePublishing();
+  const { requireAuth } = usePrototypeState();
+  return (
+    <button type="button" className="my-3 min-h-11 border border-white/20 px-4" onClick={() => requireAuth("share on Offscript", () => open("", "thought", undefined, name))}>
+      Share a thought about {name}
+    </button>
+  );
 }

@@ -17,6 +17,7 @@ type DiscussionScope =
   | { type: "episode"; season: number; episode: number };
 
 type SeriesConversationsProps = {
+  full?: boolean;
   details: SeriesDetails;
   title: string;
   scope: DiscussionScope;
@@ -27,6 +28,7 @@ export function SeriesConversations({
   details,
   title,
   scope,
+  full,
   heading = "What people are saying",
 }: SeriesConversationsProps) {
   const { watchedEpisodes } = useSeriesProgress();
@@ -150,6 +152,7 @@ export function SeriesConversations({
     <ConversationThreads
       about={title}
       subject={details.slug}
+      full={full}
       at={scope.type === "show" ? undefined : { season: scope.season, episode: scope.type === "episode" ? scope.episode : undefined }}
       controls={controls}
       heading={heading}

@@ -68,7 +68,7 @@ const sampleReplies = [
   ["maro.k", "This is the take I was looking for."],
 ] as const;
 
-export function FilmConversations({ title }: { title: Title }) {
+export function FilmConversations({ title, full }: { title: Title; full?: boolean }) {
   const { titles } = usePrototypeState();
   const slug = slugify(title.name);
   const context = "About the film";
@@ -95,6 +95,7 @@ export function FilmConversations({ title }: { title: Title }) {
       about={`${title.name} (${title.year})`}
       heading="What people are saying"
       subject={slug}
+      full={full}
       // Marking the film watched lifts its spoiler covers.
       isHidden={() => !titles.watched.has(slug)}
       sampleReplies={sampleReplies}

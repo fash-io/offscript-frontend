@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useCovered } from "@/components/publish/useCovered";
@@ -33,8 +34,10 @@ export function ConversationThreads({
   controls,
   subject,
   at,
+  full,
 }: {
   at?: { season: number; episode?: number };
+  full?: boolean;
   heading: string;
   about: string;
   threads: Thread[];
@@ -50,9 +53,9 @@ export function ConversationThreads({
   const { items, register, replies: shared, open: compose } = usePublishing();
   const { requireAuth } = usePrototypeState();
   const [sort, setSort] = useState<"Latest" | "Popular">("Latest");
-  const [limit, setLimit] = useState(subject ? 4 : 5);
+  const [limit, setLimit] = useState(full ? Infinity : subject ? 4 : 5);
   const [query, setQuery] = useState("");
-  const viewingAll = Boolean(subject) && limit === Infinity;
+  const viewingAll = full || (Boolean(at) && limit === Infinity);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -124,7 +127,7 @@ export function ConversationThreads({
         <input
           type="search"
           aria-label="Search discussions"
-          placeholder={`Search ${sorted.length} discussions`}
+          placeholder={`Search ${mine.length + threads.length} discussions`}
           className={`${field} mt-4 w-full`}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -187,7 +190,12 @@ export function ConversationThreads({
           );
         })}
       </div>
-      {sorted.length > limit && (
+      {!full && !at && subject && (
+        <Link className="mono inline-block min-h-11 underline" href={`/discussions/${subject}`}>
+          View all discussions ({mine.length + threads.length})
+        </Link>
+      )}
+      {sorted.length > limit && (at || !subject) && (
         <button
           className="mono min-h-11 underline"
           type="button"

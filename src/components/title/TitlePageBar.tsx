@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CreateButton } from "@/components/publish/Publishing";
 import { BackButton } from "@/components/navigation/BackButton";
 import { CopyLinkButton } from "@/components/shared/CopyLinkButton";
 import { Toast } from "@/components/overlays/Toast";
@@ -30,6 +31,7 @@ export function TitlePageBar({
         </span>
         {marker && <span className="mono text-offscript-lime">{marker}</span>}
         <span className="mono">{breadcrumb}</span>
+        <CreateButton />
         <CopyLinkButton onMessage={setToast} />
       </div>
       <Toast message={toast} />
