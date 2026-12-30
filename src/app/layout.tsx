@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PrototypeStateProvider } from "@/components/providers/PrototypeStateProvider";
 import { SeriesProgressProvider } from "@/components/providers/SeriesProgressProvider";
+import { PublishingProvider } from "@/components/publish/Publishing";
 import "./globals.css";
 import { QuickViewProvider } from "@/hooks/useQuickView";
 import { QuickView } from "@/components/title/QuickView";
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-scroll-behavior="smooth">
       <body className="min-h-screen bg-offscript-background font-sans text-offscript-text">
         <PrototypeStateProvider>
+        <PublishingProvider>
           <NavigationHistoryProvider>
             <QuickViewProvider>
               <QuickView />
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </SeriesProgressProvider>
             </QuickViewProvider>
           </NavigationHistoryProvider>
+        </PublishingProvider>
         </PrototypeStateProvider>
       </body>
     </html>

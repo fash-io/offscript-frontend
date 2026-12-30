@@ -1,6 +1,7 @@
 import { CastAndCrew } from "@/components/title/CastAndCrew";
 import { Disclosure } from "@/components/title/Disclosure";
 import { FilmConversations } from "@/components/title/FilmConversations";
+import { PublishedContributions } from "@/components/publish/Publishing";
 import { FilmReaction } from "@/components/title/FilmReaction";
 import { FilmSynopsis } from "@/components/title/FilmSynopsis";
 import { PeopleLinks } from "@/components/title/PersonLink";
@@ -101,6 +102,7 @@ export function FilmDetail({ title }: { title: Title }) {
           </p>
         </CastAndCrew>
 
+        <PublishedContributions subject={slugify(title.name)} />
         <FilmConversations title={title} />
 
         <RelatedTitles title={title} />

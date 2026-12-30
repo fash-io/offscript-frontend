@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { CreateButton } from "@/components/publish/Publishing";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { InitialAvatar } from "@/components/shared/InitialAvatar";
@@ -104,6 +105,7 @@ export function ApplicationNavigation() {
             >
               Search
             </button>
+            <CreateButton />
             {loggedIn ? (
               <>
                 <Link
@@ -161,6 +163,10 @@ export function ApplicationNavigation() {
       </header>
 
       {!isConversationDetail && (
+        <>
+        <div className="fixed bottom-20 right-4 z-40 border border-white/20 bg-[#242424] px-4 py-3 empty:hidden min-[901px]:hidden">
+          <CreateButton />
+        </div>
         <nav
           className="fixed inset-x-0 bottom-0 z-50 hidden min-h-mobile-nav items-center justify-around border-t border-[#333] bg-[rgba(23,23,23,.94)] px-1 pb-[env(safe-area-inset-bottom,0px)] pt-1.5 backdrop-blur-xl max-[900px]:flex"
           aria-label="Primary mobile navigation"
@@ -189,6 +195,7 @@ export function ApplicationNavigation() {
             ),
           )}
         </nav>
+        </>
       )}
 
       {searchOpen && (
