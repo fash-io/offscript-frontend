@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { usePublishing } from "@/components/publish/Publishing";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
@@ -46,7 +47,8 @@ export function ConversationThreads({
   /** Title slug. When set, shared Thoughts and Conversations join the stream. */
   subject?: string;
 }) {
-  const { items, open: compose } = usePublishing();
+  const router = useRouter();
+  const { items, replies: shared, open: compose } = usePublishing();
   const { titles, requireAuth } = usePrototypeState();
   const [sort, setSort] = useState<"Latest" | "Popular">("Latest");
   const [limit, setLimit] = useState(5);
@@ -76,7 +78,7 @@ export function ConversationThreads({
       headline: item.headline || item.body,
       body: item.headline ? item.body : undefined,
       username: "you",
-      replies: 0,
+      replies: shared.filter((reply) => reply.post === item.id).length,
       minutesAgo: 0,
       spoiler: item.spoiler,
       context: item.kind === "thought" ? "Thought" : "Conversation",
@@ -201,7 +203,9 @@ export function ConversationThreads({
                 <button
                   className={`block text-left font-semibold leading-[1.15] tracking-[-.02em] hover:text-offscript-lime ${index === 0 ? "text-[clamp(26px,3.6vw,44px)]" : "text-[clamp(20px,2.4vw,28px)]"}`}
                   type="button"
-                  onClick={() => setSelected(thread)}
+                  onClick={() =>
+                    isMine(thread) ? router.push(`/conversations/${thread.id}`) : setSelected(thread)
+                  }
                 >
                   {thread.headline}
                 </button>

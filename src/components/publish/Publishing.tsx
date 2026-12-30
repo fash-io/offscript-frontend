@@ -9,11 +9,18 @@ import { slugify } from "@/lib/utils/slug";
 type Kind = "thought" | "conversation";
 type Contribution = { id: number; kind: Kind; subject: string; headline: string; body: string; spoiler: boolean };
 
-const Context = createContext<{ items: Contribution[]; open: (subject?: string, kind?: Kind) => void } | null>(null);
+export type Reply = { id: number; post: number; parent: number | null; body: string; spoiler: boolean; liked: boolean };
+
+const Context = createContext<{ items: Contribution[]; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked">) => void; toggleLike: (id: number) => void; open: (subject?: string, kind?: Kind) => void } | null>(null);
 const field = "w-full border border-white/20 bg-transparent p-3 text-offscript-text";
 
 export function PublishingProvider({ children }: PropsWithChildren) {
   const [items, setItems] = useState<Contribution[]>([]);
+  const [replies, setReplies] = useState<Reply[]>([]);
+  const addReply = (reply: Omit<Reply, "id" | "liked">) =>
+    setReplies((current) => [...current, { ...reply, id: current.length + 1, liked: false }]);
+  const toggleLike = (id: number) =>
+    setReplies((current) => current.map((reply) => (reply.id === id ? { ...reply, liked: !reply.liked } : reply)));
   const [kind, setKind] = useState<Kind>("thought");
   const [subject, setSubject] = useState("");
   const [error, setError] = useState("");
@@ -43,7 +50,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   };
 
   return (
-    <Context.Provider value={{ items, open }}>
+    <Context.Provider value={{ items, replies, addReply, toggleLike, open }}>
       {children}
       <dialog ref={dialog} aria-label="Create" className="w-[min(36rem,calc(100%-2rem))] bg-[#242424] p-5 text-offscript-text backdrop:bg-black/70">
         <form ref={form} onSubmit={submit} className="grid gap-4">
