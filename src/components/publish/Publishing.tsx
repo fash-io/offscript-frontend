@@ -7,11 +7,12 @@ import { series } from "@/lib/data/series";
 import { slugify } from "@/lib/utils/slug";
 
 type Kind = "thought" | "conversation";
-type Contribution = { id: number; kind: Kind; subject: string; headline: string; body: string; spoiler: boolean };
+export type Post = { key: string; kind: Kind; subject: string; headline: string; body: string; spoiler: boolean; username: string; seeds?: readonly (readonly [string, string, ...unknown[]])[] };
+type Contribution = Post & { id: number };
 
-export type Reply = { id: number; post: number; parent: number | null; body: string; spoiler: boolean; liked: boolean };
+export type Reply = { id: number; post: string; parent: number | null; body: string; spoiler: boolean; liked: boolean };
 
-const Context = createContext<{ items: Contribution[]; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked">) => void; toggleLike: (id: number) => void; open: (subject?: string, kind?: Kind) => void } | null>(null);
+const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked">) => void; toggleLike: (id: number) => void; open: (subject?: string, kind?: Kind) => void } | null>(null);
 const field = "w-full border border-white/20 bg-transparent p-3 text-offscript-text";
 
 export function PublishingProvider({ children }: PropsWithChildren) {
@@ -22,6 +23,8 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   const toggleLike = (id: number) =>
     setReplies((current) => current.map((reply) => (reply.id === id ? { ...reply, liked: !reply.liked } : reply)));
   const [published, setPublished] = useState(false);
+  const [seen, setSeen] = useState<Record<string, Post>>({});
+  const register = (post: Post) => setSeen((current) => ({ ...current, [post.key]: post }));
   const [kind, setKind] = useState<Kind>("thought");
   const [subject, setSubject] = useState("");
   const [error, setError] = useState("");
@@ -44,7 +47,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     if (kind === "conversation" && !headline) return setError("Give your conversation a title.");
     if (!body) return setError(kind === "thought" ? "Write your thought first." : "Add an opening message.");
     setItems((current) => [
-      { id: current.length + 1, kind, subject, headline: kind === "conversation" ? headline : "", body, spoiler: data.has("spoiler") },
+      { id: current.length + 1, key: `mine-${current.length + 1}`, username: "you", kind, subject, headline: kind === "conversation" ? headline : "", body, spoiler: data.has("spoiler") },
       ...current,
     ]);
     setPublished(true);
@@ -53,7 +56,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   };
 
   return (
-    <Context.Provider value={{ items, replies, addReply, toggleLike, open }}>
+    <Context.Provider value={{ seen, register, items, replies, addReply, toggleLike, open }}>
       {children}
       {published && (
         <p role="status" className="fixed inset-x-4 top-4 z-[90] mx-auto flex max-w-sm justify-between gap-3 border border-[#D8FF3E] bg-[#242424] p-3 text-offscript-text">

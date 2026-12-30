@@ -6,14 +6,14 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { usePublishing, type Reply } from "@/components/publish/Publishing";
 
-export function ContributionDetail({ id }: { id: number }) {
-  const { items, replies, addReply, toggleLike } = usePublishing();
+export function ContributionDetail({ id }: { id: string }) {
+  const { items, seen, replies, addReply, toggleLike } = usePublishing();
   const { titles } = usePrototypeState();
   const [sort, setSort] = useState<"Latest" | "Popular">("Latest");
   const [target, setTarget] = useState<Reply | null>(null);
   const [revealed, setRevealed] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const item = items.find((entry) => entry.id === id);
+  const item = items.find((entry) => entry.key === id) ?? seen[id];
 
   if (!item)
     return (
@@ -23,7 +23,10 @@ export function ContributionDetail({ id }: { id: number }) {
       </PageShell>
     );
 
-  const thread = replies.filter((reply) => reply.post === id);
+  const thread = [
+    ...(item.seeds ?? []).map(([username, body], index) => ({ id: -index - 1, post: id, parent: null, body, username, spoiler: false, liked: false })),
+    ...replies.filter((reply) => reply.post === id).map((reply) => ({ ...reply, username: "you" })),
+  ];
   const childrenOf = (parent: number) => thread.filter((reply) => reply.parent === parent);
   const score = (reply: Reply) => Number(reply.liked) + childrenOf(reply.id).length;
   const top = thread
@@ -53,10 +56,10 @@ export function ContributionDetail({ id }: { id: number }) {
     const answered = thread.find((entry) => entry.id === reply.parent);
     return (
       <div className="border-t border-white/15 py-4">
-        <p className="font-mono text-xs text-offscript-muted">@you{answered && " · replying to @you"}</p>
+        <p className="font-mono text-xs text-offscript-muted">@{"username" in reply ? String(reply.username) : "you"}{answered && ` · replying to @${answered.username}`}</p>
         {guard(`r${reply.id}`, reply.spoiler, reply.body)}
         <div className="flex gap-5 text-sm">
-          <button type="button" className="min-h-11" aria-pressed={reply.liked} onClick={() => toggleLike(reply.id)}>{reply.liked ? "Liked · 1" : "Like"}</button>
+          {reply.id > 0 && <button type="button" className="min-h-11" aria-pressed={reply.liked} onClick={() => toggleLike(reply.id)}>{reply.liked ? "Liked · 1" : "Like"}</button>}
           <button type="button" className="min-h-11" onClick={() => setTarget(reply)}>Reply</button>
         </div>
       </div>
@@ -73,7 +76,7 @@ export function ContributionDetail({ id }: { id: number }) {
 
         <form onSubmit={submit} className="mt-8 grid gap-3">
           {target && (
-            <p className="text-sm">Replying to @you: “{target.spoiler ? "spoiler reply" : target.body.slice(0, 60)}” <button type="button" className="underline" onClick={() => setTarget(null)}>Cancel</button></p>
+            <p className="text-sm">Replying: “{target.spoiler ? "spoiler reply" : target.body.slice(0, 60)}” <button type="button" className="underline" onClick={() => setTarget(null)}>Cancel</button></p>
           )}
           <textarea name="reply" rows={3} aria-label="Your reply" className="w-full border border-white/20 bg-transparent p-3" />
           <label className="flex gap-2"><input type="checkbox" name="spoiler" /> Contains spoilers</label>

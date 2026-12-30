@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { titles } from "@/lib/data/titles";
 import { ContributionDetail } from "@/components/publish/ContributionDetail";
@@ -25,8 +24,7 @@ async function ConversationContent({
 }: Pick<PageProps<"/conversations/[id]">, "params">) {
   const { id } = await params;
   const conversation = allConversations.find((item) => item.id === id);
-  if (id.startsWith("mine-")) return <ContributionDetail id={Number(id.slice(5))} />;
-  if (!conversation) notFound();
+  if (!conversation) return <ContributionDetail id={id} />;
   const title = titles.find((item) => slugify(item.name) === conversation.titleSlug);
 
   return <ConversationDetailClient conversation={conversation} title={title} />;
