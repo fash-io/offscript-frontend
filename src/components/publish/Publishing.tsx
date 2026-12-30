@@ -7,7 +7,7 @@ import { series } from "@/lib/data/series";
 import { slugify } from "@/lib/utils/slug";
 
 type Kind = "thought" | "conversation";
-export type Post = { key: string; kind: Kind; subject: string; headline: string; body: string; spoiler: boolean; username: string; at?: { season: number; episode?: number }; seeds?: readonly (readonly [string, string, ...unknown[]])[] };
+export type Post = { key: string; kind: Kind; subject: string; headline: string; body: string; spoiler: boolean; username: string; topic?: string; images?: string[]; at?: { season: number; episode?: number }; seeds?: readonly (readonly [string, string, ...unknown[]])[] };
 type Contribution = Post & { id: number };
 
 export type Reply = { id: number; post: string; parent: number | null; body: string; spoiler: boolean; liked: boolean };
@@ -26,6 +26,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   const [seen, setSeen] = useState<Record<string, Post>>({});
   const register = (post: Post) => setSeen((current) => ({ ...current, [post.key]: post }));
   const [kind, setKind] = useState<Kind>("thought");
+  const [files, setFiles] = useState("");
   const [subject, setSubject] = useState("");
   const [at, setAt] = useState<Post["at"]>();
   const [error, setError] = useState("");
@@ -35,6 +36,8 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   const open = (next = "", nextKind: Kind = "thought", nextAt?: Post["at"]) => {
     setAt(nextAt);
     setPublished(false);
+    form.current?.reset();
+    setFiles("");
     setSubject(next);
     setKind(nextKind);
     setError("");
@@ -48,11 +51,17 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     const body = String(data.get("body")).trim();
     if (kind === "conversation" && !headline) return setError("Give your conversation a title.");
     if (!body) return setError(kind === "thought" ? "Write your thought first." : "Add an opening message.");
+    const images = data.getAll("images").filter((file): file is File => file instanceof File && file.size > 0);
+    if (images.some((file) => !file.type.startsWith("image/"))) return setError("Only image files can be attached.");
+    if (images.length > 4) return setError("Attach up to 4 images.");
+    const topic = String(data.get("topic") ?? "").trim();
+    const urls = images.map((file) => URL.createObjectURL(file));
     setItems((current) => [
-      { id: current.length + 1, key: `mine-${current.length + 1}`, username: "you", kind, subject, at, headline: kind === "conversation" ? headline : "", body, spoiler: data.has("spoiler") },
+      { id: current.length + 1, key: `mine-${current.length + 1}`, username: "you", kind, subject, at, topic, images: urls, headline: kind === "conversation" ? headline : "", body, spoiler: data.has("spoiler") },
       ...current,
     ]);
     setPublished(true);
+    setFiles("");
     form.current?.reset();
     dialog.current?.close();
   };
@@ -61,7 +70,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     <Context.Provider value={{ seen, register, items, replies, addReply, toggleLike, open }}>
       {children}
       {published && (
-        <p role="status" className="fixed inset-x-4 top-4 z-[90] mx-auto flex max-w-sm justify-between gap-3 border border-[#D8FF3E] bg-[#242424] p-3 text-offscript-text">
+        <p role="status" className="fixed inset-x-4 bottom-24 z-[90] mx-auto flex max-w-sm justify-between gap-3 border border-[#D8FF3E] bg-[#242424] p-3 text-offscript-text">
           Published.
           <button type="button" className="underline" onClick={() => setPublished(false)}>Dismiss</button>
         </p>
@@ -86,6 +95,12 @@ export function PublishingProvider({ children }: PropsWithChildren) {
               <option key={slug} value={slug}>{slug.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ")} (series)</option>
             ))}
           </select>
+          <input name="topic" aria-label="Person or topic" placeholder="Person or topic (optional)" className={field} />
+          <label className="grid gap-1 text-sm">
+            Images (optional, up to 4)
+            <input type="file" name="images" accept="image/*" multiple className="min-w-0 max-w-full" onChange={(event) => setFiles(Array.from(event.target.files ?? [], (file) => file.name).join(", "))} />
+          </label>
+          {files && <p className="text-sm [overflow-wrap:anywhere]">Attached: {files}</p>}
           <label className="flex gap-2"><input type="checkbox" name="spoiler" /> Contains spoilers</label>
           {error && <p role="alert">{error}</p>}
           <div className="flex justify-end gap-4">

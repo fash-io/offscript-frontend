@@ -26,7 +26,7 @@ export function MyPosts({ share = false }: { share?: boolean }) {
       {items.map((item) => (
         <Link key={item.id} href={`/conversations/mine-${item.id}`} className="block border-t border-white/15 py-4 no-underline">
           <span className="font-mono text-xs uppercase text-[#D8FF3E]">
-            {item.kind} · You{item.subject && ` · ${item.subject.replaceAll("-", " ")}`}
+            {item.kind} · You{item.topic && ` · ${item.topic}`}{item.subject && ` · ${item.subject.replaceAll("-", " ")}`}
           </span>
           <span className="mt-2 block text-lg">
             {covered(item) ? "Spoiler, open to reveal." : item.headline || item.body}

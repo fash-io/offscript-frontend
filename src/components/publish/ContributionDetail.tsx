@@ -70,9 +70,17 @@ export function ContributionDetail({ id }: { id: string }) {
     <PageShell>
       <article className="mx-auto w-full max-w-3xl [overflow-wrap:anywhere]">
         <BackButton />
-        <p className="mt-6 font-mono text-xs uppercase text-[#D8FF3E]">{item.kind}{item.subject && ` · ${item.subject.replaceAll("-", " ")}`}</p>
+        <p className="mt-6 font-mono text-xs uppercase text-[#D8FF3E]">{item.kind}{item.topic && ` · ${item.topic}`}{item.subject && ` · ${item.subject.replaceAll("-", " ")}`}</p>
         {item.headline && <h1 className="mt-3 text-3xl font-semibold">{item.headline}</h1>}
         {guard("post", item.spoiler, item.body)}
+        {!!item.images?.length && !covered(item) && (
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {item.images.map((src, index) => (
+              // eslint-disable-next-line @next/next/no-img-element -- local object URL
+              <img key={src} src={src} alt={`Attachment ${index + 1}`} className="max-h-80 w-full object-contain" />
+            ))}
+          </div>
+        )}
 
         <form onSubmit={submit} className="mt-8 grid gap-3">
           {target && (
