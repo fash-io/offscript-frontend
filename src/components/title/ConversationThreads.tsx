@@ -51,7 +51,9 @@ export function ConversationThreads({
   const { items, replies: shared, open: compose } = usePublishing();
   const { titles, requireAuth } = usePrototypeState();
   const [sort, setSort] = useState<"Latest" | "Popular">("Latest");
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(subject ? 4 : 5);
+  const [query, setQuery] = useState("");
+  const viewingAll = Boolean(subject) && limit === Infinity;
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -84,7 +86,11 @@ export function ConversationThreads({
       context: item.kind === "thought" ? "Thought" : "Conversation",
     }));
   const isMine = (thread: Thread) => thread.id.startsWith("mine-");
-  const sorted = [...mine, ...threads].sort((a, b) =>
+  const needle = query.trim().toLowerCase();
+  const matches = [...mine, ...threads].filter((thread) =>
+    `${thread.headline} ${thread.body ?? ""}`.toLowerCase().includes(needle),
+  );
+  const sorted = matches.sort((a, b) =>
     sort === "Latest" ? a.minutesAgo - b.minutesAgo : b.replies - a.replies,
   );
   const count = (thread: Thread) =>
@@ -163,9 +169,19 @@ export function ConversationThreads({
         ))}
       </div>
       {controls}
+      {viewingAll && (
+        <input
+          type="search"
+          aria-label="Search discussions"
+          placeholder={`Search ${sorted.length} discussions`}
+          className={`${field} mt-4 w-full`}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      )}
       <div className="mt-3">
         {sorted.length === 0 && (
-          <p className="mono py-6">Nothing here yet. Start it.</p>
+          <p className="mono py-6">{needle ? "No discussions found. Try another search." : "No thoughts yet. Be the first to share yours."}</p>
         )}
         {sorted.slice(0, limit).map((thread, index) => {
           const hidden =
@@ -222,9 +238,9 @@ export function ConversationThreads({
         <button
           className="mono min-h-11 underline"
           type="button"
-          onClick={() => setLimit((value) => value + 5)}
+          onClick={() => setLimit((value) => (subject ? Infinity : value + 5))}
         >
-          More conversations
+          {subject ? "View all discussions" : "More conversations"}
         </button>
       )}
 

@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageShell } from "@/components/app/PageShell";
+import { MyPosts } from "@/components/publish/MyPosts";
 import { DiscoverFeed } from "@/components/feed/DiscoverFeed";
 import { FollowingFeed } from "@/components/feed/FollowingFeed";
 import { ForYouFeed } from "@/components/feed/ForYouFeed";
 import { PreviewStateRegion } from "@/components/layout/PreviewStateBoundary";
-import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { TabList } from "@/components/shared/TabList";
 
 const tabs = ["For You", "Following", "Discover"] as const;
@@ -26,7 +26,6 @@ const emptyLink =
 
 export function AuthenticatedHome() {
   const [tab, setTab] = useState<HomeTab>(() => readStoredTab());
-  const { requireAuth } = usePrototypeState();
   const change = (next: HomeTab) => {
     window.sessionStorage.setItem(homeTabStorageKey, next);
     setTab(next);
@@ -69,20 +68,8 @@ export function AuthenticatedHome() {
         }
       >
         <div className="mx-auto max-w-[720px]">
-          {tab === "For You" ? (
-            <>
-              <button
-                className="mono mb-3 block w-full text-left"
-                type="button"
-                onClick={() => requireAuth("Share a thought")}
-              >
-                Share a thought (optional)
-              </button>
-              <ForYouFeed />
-            </>
-          ) : (
-            <FollowingFeed />
-          )}
+          <MyPosts share />
+          {tab === "For You" ? <ForYouFeed /> : <FollowingFeed />}
         </div>
       </PreviewStateRegion>
     </PageShell>

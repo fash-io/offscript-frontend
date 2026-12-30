@@ -21,6 +21,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     setReplies((current) => [...current, { ...reply, id: current.length + 1, liked: false }]);
   const toggleLike = (id: number) =>
     setReplies((current) => current.map((reply) => (reply.id === id ? { ...reply, liked: !reply.liked } : reply)));
+  const [published, setPublished] = useState(false);
   const [kind, setKind] = useState<Kind>("thought");
   const [subject, setSubject] = useState("");
   const [error, setError] = useState("");
@@ -28,6 +29,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   const form = useRef<HTMLFormElement>(null);
 
   const open = (next = "", nextKind: Kind = "thought") => {
+    setPublished(false);
     setSubject(next);
     setKind(nextKind);
     setError("");
@@ -45,6 +47,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
       { id: current.length + 1, kind, subject, headline: kind === "conversation" ? headline : "", body, spoiler: data.has("spoiler") },
       ...current,
     ]);
+    setPublished(true);
     form.current?.reset();
     dialog.current?.close();
   };
@@ -52,6 +55,12 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   return (
     <Context.Provider value={{ items, replies, addReply, toggleLike, open }}>
       {children}
+      {published && (
+        <p role="status" className="fixed inset-x-4 top-4 z-[90] mx-auto flex max-w-sm justify-between gap-3 border border-[#D8FF3E] bg-[#242424] p-3 text-offscript-text">
+          Published.
+          <button type="button" className="underline" onClick={() => setPublished(false)}>Dismiss</button>
+        </p>
+      )}
       <dialog ref={dialog} aria-label="Create" className="w-[min(36rem,calc(100%-2rem))] bg-[#242424] p-5 text-offscript-text backdrop:bg-black/70">
         <form ref={form} onSubmit={submit} className="grid gap-4">
           <div className="flex flex-wrap gap-2">
