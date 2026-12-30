@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { Avatar } from "@/components/shared/Avatar";
 import { DisplayText } from "@/components/shared/DisplayText";
+import { usePublishing } from "@/components/publish/Publishing";
+import { Replies } from "@/components/publish/Replies";
 import { PageShell } from "@/components/app/PageShell";
-import { EmptyState } from "@/components/app/EmptyState";
 import { FollowButton } from "@/components/app/FollowButton";
 import { SpoilerContent } from "@/components/app/SpoilerContent";
 import { PreviewStateRegion } from "@/components/layout/PreviewStateBoundary";
@@ -76,37 +77,26 @@ export function ConversationDetailClient({
   conversation: SocialConversation;
   title?: Title;
 }) {
-  const [sort, setSort] = useState<"Relevant" | "Newest">("Relevant");
   const [participantsOpen, setParticipantsOpen] = useState(false);
-  const [replyText, setReplyText] = useState("");
-  const [containsSpoilers, setContainsSpoilers] = useState(false);
-  const [replyTo, setReplyTo] = useState<Reply | null>(null);
-  const [newReplies, setNewReplies] = useState<Reply[]>([]);
   const [reportMessage, setReportMessage] = useState("");
   const {
     followedConversations,
-    requireAuth,
     toggleConversationFollow,
   } = usePrototypeState();
 
   const person = communityPeople.find(
     (candidate) => candidate.username === conversation.username,
   );
-  const replies = useMemo(() => {
-    const result = [...sampleReplies, ...newReplies];
-    if (sort === "Newest") {
-      return result.reverse();
-    }
-    return result;
-  }, [newReplies, sort]);
+  const { replies } = usePublishing();
   const participantUsernames = useMemo(() => {
     return Array.from(
       new Set([
         conversation.username,
-        ...replies.map((reply) => reply.username),
+        ...sampleReplies.map((reply) => reply.username),
+        ...(replies.some((reply) => reply.post === conversation.id) ? ["you"] : []),
       ]),
     );
-  }, [conversation.username, replies]);
+  }, [conversation.id, conversation.username, replies]);
   const related = allConversations
     .filter(
       (item) =>
@@ -116,33 +106,6 @@ export function ConversationDetailClient({
     )
     .slice(0, 3);
   const followingConversation = followedConversations.has(conversation.id);
-
-  const submitReply = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!replyText.trim()) return;
-    const text = replyText.trim();
-    const spoiler = containsSpoilers;
-    const quote = replyTo
-      ? { username: replyTo.username, text: replyTo.text.slice(0, 44) }
-      : undefined;
-    requireAuth("Reply to this conversation", () => {
-      setNewReplies((current) => [
-        ...current,
-        {
-          id: `local-${current.length + 1}`,
-          username: "you",
-          text,
-          age: "now",
-          spoiler,
-          reactionCount: 0,
-          quote,
-        },
-      ]);
-      setReplyText("");
-      setContainsSpoilers(false);
-      setReplyTo(null);
-    });
-  };
 
   const copyLink = async () => {
     try {
@@ -258,166 +221,13 @@ export function ConversationDetailClient({
             </div>
           </article>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#333] pt-[14px]">
-            <DisplayText as="h2" className="text-[32px]">
-              {conversation.replies + newReplies.length} replies
-            </DisplayText>
-            <div className="flex gap-2">
-              {(["Relevant", "Newest"] as const).map((item) => (
-                <button
-                  aria-pressed={sort === item}
-                  className={`rounded-[3px] border px-[13px] py-[6px] text-[13px] ${
-                    sort === item
-                      ? "border-offscript-text bg-offscript-text text-offscript-background"
-                      : "border-[#333] text-offscript-muted"
-                  }`}
-                  key={item}
-                  type="button"
-                  onClick={() => setSort(item)}
-                >
-                  {item === "Relevant" ? "Most relevant" : "Newest"}
-                </button>
-              ))}
-            </div>
-          </div>
-          <p className="mono mt-2">
-            {sort === "Relevant"
-              ? "Most relevant weighs recency and contribution, not just reactions."
-              : "Newest first."}
-          </p>
-
-          <PreviewStateRegion
-            region="replies"
-            emptyActions={
-              <button
-                className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
-                type="button"
-                onClick={() =>
-                  document.getElementById("reply-composer")?.focus()
-                }
-              >
-                Write a reply
-              </button>
-            }
-          >
-            {replies.length ? (
-              replies.map((reply) => {
-                const replyPerson = communityPeople.find(
-                  (candidate) => candidate.username === reply.username,
-                );
-                return (
-                  <article
-                    className="grid grid-cols-[44px_minmax(0,1fr)] gap-[14px] border-t border-[#333] py-[18px]"
-                    id={`reply-${reply.id}`}
-                    key={reply.id}
-                  >
-                    <Link
-                      aria-label={`Open @${reply.username}`}
-                      href={
-                        reply.username === "you"
-                          ? "/profile"
-                          : `/members/${reply.username}`
-                      }
-                    >
-                      <Avatar
-                        hue={replyPerson?.hue ?? 30}
-                        size="small"
-                        className="size-[44px]"
-                      />
-                    </Link>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <b>@{reply.username}</b>
-                        <span className="mono">{reply.age}</span>
-                        {reply.spoiler && (
-                          <span className="border border-offscript-lime px-1.5 font-mono text-[11px] text-offscript-lime">
-                            SPOILER
-                          </span>
-                        )}
-                      </div>
-                      {reply.quote && (
-                        <button
-                          className="my-1 block border-l-2 border-offscript-lime pl-2 text-left text-[13px] text-offscript-muted"
-                          type="button"
-                          onClick={() =>
-                            document
-                              .getElementById(`reply-${reply.quote?.text}`)
-                              ?.scrollIntoView({ behavior: "smooth" })
-                          }
-                        >
-                          Replying to @{reply.quote.username}: “{reply.quote.text}
-                          …”
-                        </button>
-                      )}
-                      {reply.spoiler ? (
-                        <SpoilerContent
-                          description={`Spoiler for ${title?.name ?? "this conversation"}`}
-                        >
-                          <p className="my-1">{reply.text}</p>
-                        </SpoilerContent>
-                      ) : (
-                        <p className="my-1">{reply.text}</p>
-                      )}
-                      <div className="mt-1 flex gap-5 text-xs text-offscript-muted">
-                        <span>♡ {reply.reactionCount}</span>
-                        <button type="button" onClick={() => setReplyTo(reply)}>
-                          Reply
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })
-            ) : (
-              <EmptyState eyebrow="Replies" title="Quiet in here.">
-                Be the first to reply. Use @ to bring someone in.
-              </EmptyState>
-            )}
-          </PreviewStateRegion>
-
-          <form
-            className="group sticky bottom-0 mt-2 border-t border-[#333] bg-offscript-background py-[14px] max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-[46] max-md:m-0 max-md:px-4 max-md:py-[10px] max-md:pb-[calc(10px+env(safe-area-inset-bottom,0px))]"
-            onSubmit={submitReply}
-          >
-            {replyTo && (
-              <div className="mb-1.5 flex items-center gap-2 font-mono text-xs">
-                Replying to @{replyTo.username}: “{replyTo.text.slice(0, 44)}…”
-                <button
-                  className="border-b border-offscript-muted"
-                  type="button"
-                  onClick={() => setReplyTo(null)}
-                >
-                  Remove
-                </button>
-              </div>
-            )}
-            <textarea
-              id="reply-composer"
-              aria-label="Reply"
-              className="min-h-[72px] w-full resize-y border border-[#333] bg-offscript-surface p-3 text-inherit outline-none focus:border-offscript-lime max-md:h-11 max-md:min-h-11 max-md:resize-none max-md:group-focus-within:h-24 max-md:group-focus-within:min-h-24"
-              placeholder="Reply. Type @ to mention someone in this conversation."
-              value={replyText}
-              onChange={(event) => setReplyText(event.target.value)}
+          <DisplayText as="h2" className="text-[32px]">Replies</DisplayText>
+          <PreviewStateRegion region="replies">
+            <Replies
+              key={conversation.id}
+              post={{ key: conversation.id, subject: conversation.titleSlug ?? "", seeds: sampleReplies.map((reply) => [reply.username, reply.text, reply.spoiler] as const) }}
             />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-3 max-md:hidden max-md:group-focus-within:flex">
-              <label className="flex items-center gap-1.5 text-[13px] text-offscript-muted">
-                <input
-                  checked={containsSpoilers}
-                  type="checkbox"
-                  onChange={(event) =>
-                    setContainsSpoilers(event.target.checked)
-                  }
-                />
-                This reply contains spoilers
-              </label>
-              <button
-                className="rounded-[3px] bg-offscript-lime px-4 py-2 font-semibold text-offscript-background"
-                type="submit"
-              >
-                Reply
-              </button>
-            </div>
-          </form>
+          </PreviewStateRegion>
         </div>
 
         <aside className="sticky top-[calc(92px+80px)] self-start max-md:static">
