@@ -27,7 +27,7 @@ export function SeriesConversations({
   details,
   title,
   scope,
-  heading = "Talk about it",
+  heading = "What people are saying",
 }: SeriesConversationsProps) {
   const { watchedEpisodes } = useSeriesProgress();
   const watched = watchedEpisodes(details.slug);
@@ -152,6 +152,7 @@ export function SeriesConversations({
   return (
     <ConversationThreads
       about={title}
+      subject={scope.type === "show" ? details.slug : undefined}
       controls={controls}
       heading={heading}
       isHidden={isHidden}

@@ -96,7 +96,8 @@ export function FilmConversations({ title }: { title: Title }) {
   return (
     <ConversationThreads
       about={`${title.name} (${title.year})`}
-      heading="Talk about it"
+      heading="What people are saying"
+      subject={slug}
       // Marking the film watched lifts its spoiler covers.
       isHidden={() => !titles.watched.has(slug)}
       sampleReplies={sampleReplies}

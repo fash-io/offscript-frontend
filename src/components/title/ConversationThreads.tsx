@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { usePublishing } from "@/components/publish/Publishing";
+import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { AccentButton } from "@/components/shared/AccentButton";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { allConversations } from "@/lib/data/conversation-directory";
@@ -31,6 +33,7 @@ export function ConversationThreads({
   onPost,
   sampleReplies,
   controls,
+  subject,
 }: {
   heading: string;
   about: string;
@@ -40,8 +43,12 @@ export function ConversationThreads({
   onPost: (post: { headline: string; body: string; spoiler: boolean }) => void;
   sampleReplies: readonly (readonly [string, string, ...unknown[]])[];
   controls?: ReactNode;
+  /** Title slug. When set, shared Thoughts and Conversations join the stream. */
+  subject?: string;
 }) {
-  const [sort, setSort] = useState<"Interesting" | "Recent">("Interesting");
+  const { items, open: compose } = usePublishing();
+  const { titles, requireAuth } = usePrototypeState();
+  const [sort, setSort] = useState<"Latest" | "Popular">("Latest");
   const [limit, setLimit] = useState(5);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(
     () => new Set(),
@@ -62,8 +69,21 @@ export function ConversationThreads({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const sorted = [...threads].sort((a, b) =>
-    sort === "Recent" ? a.minutesAgo - b.minutesAgo : b.replies - a.replies,
+  const mine: Thread[] = items
+    .filter((item) => subject && item.subject === subject)
+    .map((item) => ({
+      id: `mine-${item.id}`,
+      headline: item.headline || item.body,
+      body: item.headline ? item.body : undefined,
+      username: "you",
+      replies: 0,
+      minutesAgo: 0,
+      spoiler: item.spoiler,
+      context: item.kind === "thought" ? "Thought" : "Conversation",
+    }));
+  const isMine = (thread: Thread) => thread.id.startsWith("mine-");
+  const sorted = [...mine, ...threads].sort((a, b) =>
+    sort === "Latest" ? a.minutesAgo - b.minutesAgo : b.replies - a.replies,
   );
   const count = (thread: Thread) =>
     thread.replies + (replies[thread.id]?.length ?? 0);
@@ -78,7 +98,7 @@ export function ConversationThreads({
         body: text("body"),
         spoiler: data.get("spoilers") === "on",
       });
-      setSort("Recent");
+      setSort("Latest");
       setComposing(false);
     } else if (selected && text("reply")) {
       setReplies((current) => ({
@@ -95,6 +115,24 @@ export function ConversationThreads({
         <DisplayText as="h2" className="text-[clamp(34px,5.2vw,90px)]">
           {heading}
         </DisplayText>
+        {subject ? (
+          <div className="flex flex-wrap gap-3 max-md:w-full">
+            {(["thought", "conversation"] as const).map((kind) => (
+              <AccentButton
+                square
+                className="max-md:w-full"
+                key={kind}
+                type="button"
+                onClick={() => {
+                  const start = () => compose(subject, kind);
+                  requireAuth("share on Offscript", start);
+                }}
+              >
+                {kind === "thought" ? "Share a thought" : "Start a conversation"}
+              </AccentButton>
+            ))}
+          </div>
+        ) : (
         <AccentButton
           square
           className="max-md:w-full"
@@ -103,13 +141,14 @@ export function ConversationThreads({
         >
           Start a conversation
         </AccentButton>
+        )}
       </div>
       <div
         className="mt-5 flex flex-wrap items-center gap-5"
         role="group"
         aria-label="Sort conversations"
       >
-        {(["Interesting", "Recent"] as const).map((item) => (
+        {(["Latest", "Popular"] as const).map((item) => (
           <button
             aria-pressed={sort === item}
             className={`mono min-h-11 border-b-2 ${sort === item ? "border-offscript-lime text-offscript-text" : "border-transparent"}`}
@@ -128,20 +167,25 @@ export function ConversationThreads({
         )}
         {sorted.slice(0, limit).map((thread, index) => {
           const hidden =
-            thread.spoiler && !revealed.has(thread.id) && isHidden(thread);
+            thread.spoiler &&
+            !revealed.has(thread.id) &&
+            (isMine(thread)
+              ? !titles.watched.has(subject!)
+              : isHidden(thread));
           return (
             <article
               className={`border-t border-[#3a3a3a] py-6 ${index % 3 === 1 ? "md:pl-24" : ""}`}
               key={thread.id}
             >
               <p className="mono m-0 mb-2 text-offscript-lime">
+                {subject && !isMine(thread) && "Conversation · "}
                 {thread.context}
                 {thread.spoiler && " · Spoilers"}
               </p>
               {hidden ? (
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="text-lg text-offscript-muted">
-                    Spoiler conversation, hidden.
+                    Spoiler, hidden.
                   </span>
                   <button
                     className="min-h-11 border border-offscript-lime px-4 text-sm text-offscript-lime"

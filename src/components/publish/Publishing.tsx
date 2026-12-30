@@ -3,12 +3,13 @@
 import { createContext, useContext, useRef, useState, type FormEvent, type PropsWithChildren } from "react";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { titles } from "@/lib/data/titles";
+import { series } from "@/lib/data/series";
 import { slugify } from "@/lib/utils/slug";
 
 type Kind = "thought" | "conversation";
 type Contribution = { id: number; kind: Kind; subject: string; headline: string; body: string; spoiler: boolean };
 
-const Context = createContext<{ items: Contribution[]; open: (subject?: string) => void } | null>(null);
+const Context = createContext<{ items: Contribution[]; open: (subject?: string, kind?: Kind) => void } | null>(null);
 const field = "w-full border border-white/20 bg-transparent p-3 text-offscript-text";
 
 export function PublishingProvider({ children }: PropsWithChildren) {
@@ -19,8 +20,9 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
 
-  const open = (next = "") => {
+  const open = (next = "", nextKind: Kind = "thought") => {
     setSubject(next);
+    setKind(nextKind);
     setError("");
     dialog.current?.showModal();
   };
@@ -59,6 +61,9 @@ export function PublishingProvider({ children }: PropsWithChildren) {
             {titles.map((title) => (
               <option key={title.name} value={slugify(title.name)}>{title.name}</option>
             ))}
+            {series.map(({ slug }) => (
+              <option key={slug} value={slug}>{slug.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ")} (series)</option>
+            ))}
           </select>
           <label className="flex gap-2"><input type="checkbox" name="spoiler" /> Contains spoilers</label>
           {error && <p role="alert">{error}</p>}
@@ -72,7 +77,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   );
 }
 
-function usePublishing() {
+export function usePublishing() {
   const value = useContext(Context);
   if (!value) throw new Error("PublishingProvider is missing");
   return value;
@@ -82,31 +87,4 @@ export function CreateButton() {
   const { open } = usePublishing();
   const { loggedIn } = usePrototypeState();
   return loggedIn ? <button type="button" onClick={() => open()} className="whitespace-nowrap text-[#D8FF3E]">+ Create</button> : null;
-}
-
-export function PublishedContributions({ subject }: { subject: string }) {
-  const { items, open } = usePublishing();
-  const { loggedIn, titles: actions } = usePrototypeState();
-  const [revealed, setRevealed] = useState<number[]>([]);
-  if (!loggedIn) return null;
-  const mine = items.filter((item) => item.subject === subject);
-
-  return (
-    <section aria-label="Your contributions" className="mx-auto w-full max-w-3xl px-5 py-8">
-      <button type="button" onClick={() => open(subject)} className="border border-white/20 px-4 py-2">Share something</button>
-      {mine.map((item) => (
-        <article key={item.id} className="mt-6 border-t border-white/15 pt-4 [overflow-wrap:anywhere]">
-          <p className="font-mono text-xs uppercase text-[#D8FF3E]">{item.kind} · You · just now</p>
-          {item.spoiler && !actions.watched.has(subject) && !revealed.includes(item.id) ? (
-            <button type="button" onClick={() => setRevealed([...revealed, item.id])} className="mt-2 underline">Reveal spoiler</button>
-          ) : (
-            <>
-              {item.headline && <h3 className="mt-2 text-xl font-semibold">{item.headline}</h3>}
-              <p className="mt-2 whitespace-pre-wrap">{item.body}</p>
-            </>
-          )}
-        </article>
-      ))}
-    </section>
-  );
 }

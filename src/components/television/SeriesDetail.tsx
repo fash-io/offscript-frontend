@@ -220,7 +220,7 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
           details={details}
           title={title.name}
           scope={{ type: "show" }}
-          heading={`Talk about ${title.name}`}
+          heading="What people are saying"
         />
 
         <RelatedTitles title={title} />
