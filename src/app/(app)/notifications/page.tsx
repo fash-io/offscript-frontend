@@ -23,6 +23,36 @@ type NotificationItem = {
 
 const initialNotifications: NotificationItem[] = [
   {
+    id: 101,
+    group: "Today",
+    type: "conv",
+    username: "sade.s",
+    message: "Sample · @sade.s replied to your reply",
+    age: "5m",
+    unread: true,
+    href: "/conversations/phantom-tragic",
+  },
+  {
+    id: 102,
+    group: "Today",
+    type: "conv",
+    username: "maro.k",
+    message: "Sample · @maro.k replied in your conversation, answering another member",
+    age: "5m",
+    unread: true,
+    href: "/conversations/phantom-tragic",
+  },
+  {
+    id: 103,
+    group: "Today",
+    type: "conv",
+    username: "dami.d",
+    message: "Sample · @dami.d mentioned you in a reply",
+    age: "5m",
+    unread: true,
+    href: "/conversations/phantom-tragic",
+  },
+  {
     id: 1,
     group: "Today",
     type: "conv",
@@ -200,7 +230,7 @@ export default function NotificationsPage() {
     <PageShell>
       <div className="mx-auto max-w-[720px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)]">
+          <DisplayText as="h1" className="text-[clamp(44px,11vw,140px)]">
             Notifications<span className="text-offscript-lime">.</span>
           </DisplayText>
           <button
