@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import {
   ConversationThreads,
@@ -71,12 +70,10 @@ const sampleReplies = [
 
 export function FilmConversations({ title }: { title: Title }) {
   const { titles } = usePrototypeState();
-  const [posted, setPosted] = useState<Thread[]>([]);
   const slug = slugify(title.name);
   const context = "About the film";
 
   const threads: Thread[] = [
-    ...posted,
     ...socialConversations
       .filter((item) => item.titleSlug === slug)
       .map((item) => ({ ...item, spoiler: Boolean(item.spoiler), context })),
@@ -102,19 +99,6 @@ export function FilmConversations({ title }: { title: Title }) {
       isHidden={() => !titles.watched.has(slug)}
       sampleReplies={sampleReplies}
       threads={threads}
-      onPost={(post) =>
-        setPosted((current) => [
-          {
-            ...post,
-            id: `${slug}-local-${current.length}`,
-            username: "you",
-            replies: 0,
-            minutesAgo: 0,
-            context,
-          },
-          ...current,
-        ])
-      }
     />
   );
 }

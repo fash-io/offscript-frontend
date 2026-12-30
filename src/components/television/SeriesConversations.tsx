@@ -34,9 +34,6 @@ export function SeriesConversations({
   const progress = getSeriesProgress(details, watched);
   const [hideEpisodeSpoilers, setHideEpisodeSpoilers] = useState(true);
   const [hideUnfinishedSpoilers, setHideUnfinishedSpoilers] = useState(true);
-  const [userDiscussions, setUserDiscussions] = useState<
-    (SeriesDiscussion & { body?: string })[]
-  >([]);
   const [level, setLevel] = useState<SeriesDiscussion["level"] | "all">("show");
 
   const generated = useMemo(
@@ -44,7 +41,7 @@ export function SeriesConversations({
     [details, title],
   );
   // The show page can browse every level. Season and episode pages stay narrow.
-  const scoped = [...userDiscussions, ...generated.discussions].filter(
+  const scoped = generated.discussions.filter(
     (discussion) => {
       if (scope.type === "show")
         return level === "all" || discussion.level === level;
@@ -152,30 +149,13 @@ export function SeriesConversations({
   return (
     <ConversationThreads
       about={title}
-      subject={scope.type === "show" ? details.slug : undefined}
+      subject={details.slug}
+      at={scope.type === "show" ? undefined : { season: scope.season, episode: scope.type === "episode" ? scope.episode : undefined }}
       controls={controls}
       heading={heading}
       isHidden={isHidden}
       sampleReplies={generated.sampleReplies}
       threads={threads}
-      onPost={(post) =>
-        setUserDiscussions((current) => [
-          {
-            id: `${details.slug}-user-${current.length}`,
-            level: scope.type,
-            season: scope.type === "show" ? 0 : scope.season,
-            episode: scope.type === "episode" ? scope.episode : 0,
-            headline: post.headline,
-            body: post.body,
-            category: "rc",
-            containsSpoilers: post.spoiler,
-            user: "you",
-            replies: 0,
-            minutesAgo: 0,
-          },
-          ...current,
-        ])
-      }
     />
   );
 }

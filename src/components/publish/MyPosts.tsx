@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
+import { useCovered } from "@/components/publish/useCovered";
 import { usePublishing } from "@/components/publish/Publishing";
 
 /** The member's own Thoughts and Conversations, newest first. */
 export function MyPosts({ share = false }: { share?: boolean }) {
   const { items, open } = usePublishing();
-  const { titles, requireAuth } = usePrototypeState();
+  const covered = useCovered();
+  const { requireAuth } = usePrototypeState();
 
   return (
     <section aria-label="Your posts" className="[overflow-wrap:anywhere]">
@@ -27,7 +29,7 @@ export function MyPosts({ share = false }: { share?: boolean }) {
             {item.kind} · You{item.subject && ` · ${item.subject.replaceAll("-", " ")}`}
           </span>
           <span className="mt-2 block text-lg">
-            {item.spoiler && !titles.watched.has(item.subject) ? "Spoiler, open to reveal." : item.headline || item.body}
+            {covered(item) ? "Spoiler, open to reveal." : item.headline || item.body}
           </span>
         </Link>
       ))}

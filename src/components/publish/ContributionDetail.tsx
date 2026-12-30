@@ -3,12 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { PageShell } from "@/components/app/PageShell";
 import { BackButton } from "@/components/navigation/BackButton";
-import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
+import { useCovered } from "@/components/publish/useCovered";
 import { usePublishing, type Reply } from "@/components/publish/Publishing";
 
 export function ContributionDetail({ id }: { id: string }) {
   const { items, seen, replies, addReply, toggleLike } = usePublishing();
-  const { titles } = usePrototypeState();
+  const covered = useCovered();
   const [sort, setSort] = useState<"Latest" | "Popular">("Latest");
   const [target, setTarget] = useState<Reply | null>(null);
   const [revealed, setRevealed] = useState<string[]>([]);
@@ -34,7 +34,7 @@ export function ContributionDetail({ id }: { id: string }) {
     .sort((a, b) => (sort === "Popular" ? score(b) - score(a) || b.id - a.id : b.id - a.id));
 
   const guard = (key: string, spoiler: boolean, body: string) =>
-    spoiler && !titles.watched.has(item.subject) && !revealed.includes(key) ? (
+    covered({ ...item, spoiler }) && !revealed.includes(key) ? (
       <button type="button" className="min-h-11 underline" onClick={() => setRevealed([...revealed, key])}>Reveal spoiler</button>
     ) : (
       <p className="my-2 whitespace-pre-wrap leading-relaxed">{body}</p>
