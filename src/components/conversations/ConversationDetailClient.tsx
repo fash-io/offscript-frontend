@@ -6,6 +6,7 @@ import { Artwork } from "@/components/media/Artwork";
 import { Avatar } from "@/components/shared/Avatar";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { usePublishing } from "@/components/publish/Publishing";
+import { titleRef } from "@/lib/data/subjects";
 import { Replies } from "@/components/publish/Replies";
 import { PageShell } from "@/components/app/PageShell";
 import { FollowButton } from "@/components/app/FollowButton";
@@ -225,7 +226,7 @@ export function ConversationDetailClient({
           <PreviewStateRegion region="replies">
             <Replies
               key={conversation.id}
-              post={{ key: conversation.id, subject: conversation.titleSlug ?? "", seeds: sampleReplies.map((reply) => [reply.username, reply.text, reply.spoiler] as const) }}
+              post={{ key: conversation.id, primary: conversation.titleSlug ? titleRef(conversation.titleSlug) : undefined, seeds: sampleReplies.map((reply) => [reply.username, reply.text, reply.spoiler] as const) }}
             />
           </PreviewStateRegion>
         </div>

@@ -9,6 +9,8 @@ import { SocialPost } from "@/components/app/SocialPost";
 import { TabList } from "@/components/shared/TabList";
 import { PreviewStateRegion } from "@/components/layout/PreviewStateBoundary";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
+import { usePublishing } from "@/components/publish/Publishing";
+import { MyPosts } from "@/components/publish/MyPosts";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
@@ -26,6 +28,7 @@ export default function ConversationsPage() {
   const [tab, setTab] = useState<ConversationTab>("For You");
   const [filter, setFilter] = useState<ConversationFilter>("All");
   const { requireAuth } = usePrototypeState();
+  const { open } = usePublishing();
 
   const conversations = useMemo(() => {
     const visible = allConversations.filter((conversation) => {
@@ -56,7 +59,7 @@ export default function ConversationsPage() {
   }, [filter, tab]);
 
   const startConversation = () => {
-    requireAuth("Start a conversation");
+    requireAuth("start a conversation", () => open({ kind: "conversation" }));
   };
 
   return (
@@ -105,6 +108,10 @@ export default function ConversationsPage() {
           ),
         )}
       </div>
+
+      {filter === "All" && (tab === "For You" || tab === "Recent") && (
+        <MyPosts only="conversation" />
+      )}
 
       {tab === "Trending" && (
         <p className="mono mb-2">

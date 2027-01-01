@@ -1,19 +1,33 @@
 "use client";
 
-import { createContext, useContext, useRef, useState, type FormEvent, type PropsWithChildren } from "react";
+import Link from "next/link";
+import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
-import { titles } from "@/lib/data/titles";
-import { series } from "@/lib/data/series";
-import { slugify } from "@/lib/utils/slug";
+import { Composer } from "@/components/publish/Composer";
+import { clearDraft, emptyDraft, isWorthKeeping, loadDraft, saveFiles, saveText, type Draft, type Kind } from "@/components/publish/draft";
+import type { PickerMode } from "@/components/publish/SubjectPicker";
+import { contextFromLocation, type PublishContext, type SubjectRef } from "@/lib/data/subjects";
 
-type Kind = "thought" | "conversation";
-export type Post = { key: string; kind: Kind; subject: string; headline: string; body: string; spoiler: boolean; username: string; topic?: string; images?: string[]; at?: { season: number; episode?: number }; seeds?: readonly (readonly [string, string, ...unknown[]])[] };
+export type Post = {
+  key: string;
+  kind: Kind;
+  primary?: SubjectRef;
+  focus?: SubjectRef[];
+  headline: string;
+  body: string;
+  spoiler: boolean;
+  username: string;
+  images?: string[];
+  at?: PublishContext["at"];
+  seeds?: readonly (readonly [string, string, ...unknown[]])[];
+};
 type Contribution = Post & { id: number };
 
 export type Reply = { id: number; post: string; parent: number | null; body: string; spoiler: boolean; liked: boolean };
 
-const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked">) => void; toggleLike: (id: number) => void; open: (subject?: string, kind?: Kind, at?: Post["at"], topic?: string) => void } | null>(null);
-const field = "w-full border border-white/20 bg-transparent p-3 text-offscript-text";
+type OpenOptions = PublishContext & { kind?: Kind };
+
+const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked">) => void; toggleLike: (id: number) => void; open: (options?: OpenOptions) => void } | null>(null);
 
 export function PublishingProvider({ children }: PropsWithChildren) {
   const [items, setItems] = useState<Contribution[]>([]);
@@ -22,95 +36,155 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     setReplies((current) => [...current, { ...reply, id: current.length + 1, liked: false }]);
   const toggleLike = (id: number) =>
     setReplies((current) => current.map((reply) => (reply.id === id ? { ...reply, liked: !reply.liked } : reply)));
-  const [published, setPublished] = useState(false);
   const [seen, setSeen] = useState<Record<string, Post>>({});
   const register = (post: Post) => setSeen((current) => ({ ...current, [post.key]: post }));
-  const [kind, setKind] = useState<Kind>("thought");
-  const [files, setFiles] = useState("");
-  const [subject, setSubject] = useState("");
-  const [at, setAt] = useState<Post["at"]>();
+
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const latest = useRef(draft);
+  const [offer, setOffer] = useState<PublishContext>({});
+  const [recent, setRecent] = useState<SubjectRef[]>([]);
+  const [picking, setPicking] = useState<PickerMode | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(true);
+  const [published, setPublished] = useState("");
+  const [session, setSession] = useState(0);
+  const sending = useRef(false);
+  const loading = useRef<Promise<void>>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const form = useRef<HTMLFormElement>(null);
 
-  const open = (next = "", nextKind: Kind = "thought", nextAt?: Post["at"], topic = "") => {
-    setAt(nextAt);
-    setPublished(false);
-    form.current?.reset();
-    setFiles("");
-    const topicInput = form.current?.elements.namedItem("topic") as HTMLInputElement | null;
-    if (topicInput) topicInput.value = topic;
-    setSubject(next);
-    setKind(nextKind);
+  const restore = () =>
+    (loading.current ??= loadDraft()
+      .then((stored) => {
+        if (stored) setDraft((latest.current = stored));
+      })
+      .catch(() => setSaved(false)));
+
+  useEffect(() => {
+    void restore();
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem("offscript.recent-subjects") ?? "[]");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
+      if (Array.isArray(stored)) setRecent(stored);
+    } catch {}
+  }, []);
+
+  const change = (next: Partial<Draft>) => {
+    const value = { ...latest.current, ...next };
+    latest.current = value;
+    setDraft(value);
     setError("");
-    dialog.current?.showModal();
+    Promise.all([saveText(value), next.files ? saveFiles(value.files) : null])
+      .then(() => setSaved(true))
+      .catch(() => setSaved(false));
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const headline = String(data.get("headline") ?? "").trim();
-    const body = String(data.get("body")).trim();
-    if (kind === "conversation" && !headline) return setError("Give your conversation a title.");
-    if (!body) return setError(kind === "thought" ? "Write your thought first." : "Add an opening message.");
-    const images = data.getAll("images").filter((file): file is File => file instanceof File && file.size > 0);
-    if (images.some((file) => !file.type.startsWith("image/"))) return setError("Only image files can be attached.");
-    if (images.length > 4) return setError("Attach up to 4 images.");
-    const topic = String(data.get("topic") ?? "").trim();
-    const urls = images.map((file) => URL.createObjectURL(file));
-    setItems((current) => [
-      { id: current.length + 1, key: `mine-${current.length + 1}`, username: "you", kind, subject, at, topic, images: urls, headline: kind === "conversation" ? headline : "", body, spoiler: data.has("spoiler") },
-      ...current,
-    ]);
-    setPublished(true);
-    setFiles("");
-    form.current?.reset();
-    dialog.current?.close();
+  const reset = () => {
+    latest.current = emptyDraft;
+    setDraft(emptyDraft);
+    setOffer({});
+    clearDraft().catch(() => setSaved(false));
   };
+
+  const open = async ({ kind, primary, at }: OpenOptions = {}) => {
+    const context = primary ? { primary, at } : contextFromLocation(window.location);
+    await restore();
+    const keeping = isWorthKeeping(latest.current);
+    if (!keeping) change({ ...emptyDraft, kind: kind ?? "thought", ...context, files: [] });
+    else {
+      if (kind) change({ kind });
+      // Same subject, different episode: follow the page the member is on.
+      if (context.primary && context.primary === latest.current.primary) change({ at: context.at });
+    }
+    setOffer(keeping ? context : {});
+    setPicking(null);
+    setPublished("");
+    setError("");
+    setSession((current) => current + 1);
+  };
+
+  const close = () => {
+    dialog.current?.close();
+    if (!isWorthKeeping(latest.current)) reset();
+  };
+
+  const pick = (mode: PickerMode, ref: SubjectRef) => {
+    const { primary, focus } = latest.current;
+    if (mode === "focus") change({ focus: [...focus, ref], chosen: true });
+    else change({ primary: ref, at: ref === primary ? latest.current.at : undefined, focus: focus.filter((item) => item !== ref), chosen: true });
+    const next = [ref, ...recent.filter((item) => item !== ref)].slice(0, 5);
+    setRecent(next);
+    try {
+      localStorage.setItem("offscript.recent-subjects", JSON.stringify(next));
+    } catch {}
+    setPicking(null);
+  };
+
+  const publish = async () => {
+    if (sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      // Stands in for the request a backend would handle.
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      if (!navigator.onLine) throw new Error("offline");
+      const { kind, title, body, primary, focus, at, spoiler, files } = latest.current;
+      const id = items.length + 1;
+      const key = `mine-${id}`;
+      setItems((current) => [
+        { id, key, username: "you", kind, primary, focus, at, spoiler, headline: kind === "conversation" ? title.trim() : "", body: body.trim(), images: files.map((file) => URL.createObjectURL(file)) },
+        ...current,
+      ]);
+      reset();
+      dialog.current?.close();
+      setPublished(key);
+    } catch {
+      setError("That didn’t publish. Check your connection and try again; your writing is still here.");
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!published) return;
+    const timer = setTimeout(() => setPublished(""), 6000);
+    return () => clearTimeout(timer);
+  }, [published]);
 
   return (
     <Context.Provider value={{ seen, register, items, replies, addReply, toggleLike, open }}>
       {children}
       {published && (
-        <p role="status" className="fixed inset-x-4 bottom-24 z-[90] mx-auto flex max-w-sm justify-between gap-3 border border-[#D8FF3E] bg-[#242424] p-3 text-offscript-text">
+        <p role="status" className="fixed inset-x-4 bottom-36 z-[90] min-[901px]:bottom-24 mx-auto flex max-w-sm items-center justify-between gap-3 border-l-2 border-offscript-lime bg-offscript-surface px-4 py-2 text-offscript-text">
           Published.
-          <button type="button" className="underline" onClick={() => setPublished(false)}>Dismiss</button>
+          <Link href={`/conversations/${published}`} onClick={() => setPublished("")} className="inline-flex min-h-11 items-center underline">
+            View
+          </Link>
         </p>
       )}
-      <dialog ref={dialog} aria-label="Create" className="w-[min(36rem,calc(100%-2rem))] bg-[#242424] p-5 text-offscript-text backdrop:bg-black/70">
-        <form ref={form} onSubmit={submit} className="grid gap-4">
-          <div className="flex flex-wrap gap-2">
-            {(["thought", "conversation"] as const).map((option) => (
-              <button key={option} type="button" aria-pressed={kind === option} onClick={() => { setKind(option); setError(""); }} className="border border-white/20 px-3 py-2 aria-pressed:bg-[#D8FF3E] aria-pressed:text-[#171717]">
-                {option === "thought" ? "Share a thought" : "Start a conversation"}
-              </button>
-            ))}
-          </div>
-          {kind === "conversation" && <input name="headline" aria-label="Title" placeholder="Title" className={field} />}
-          <textarea name="body" rows={5} aria-label={kind === "thought" ? "Your thought" : "Opening message"} placeholder={kind === "thought" ? "What's on your mind?" : "Set the scene, or ask your question"} className={field} />
-          <select aria-label="Subject" value={subject} onChange={(event) => { setSubject(event.target.value); setAt(undefined); }} className={`${field} bg-[#242424]`}>
-            <option value="">No subject</option>
-            {titles.map((title) => (
-              <option key={title.name} value={slugify(title.name)}>{title.name}</option>
-            ))}
-            {series.map(({ slug }) => (
-              <option key={slug} value={slug}>{slug.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ")} (series)</option>
-            ))}
-          </select>
-          <input name="topic" aria-label="Person or topic" placeholder="Person or topic (optional)" className={field} />
-          <label className="grid gap-1 text-sm">
-            Images (optional, up to 4)
-            <input type="file" name="images" accept="image/*" multiple className="min-w-0 max-w-full" onChange={(event) => setFiles(Array.from(event.target.files ?? [], (file) => file.name).join(", "))} />
-          </label>
-          {files && <p className="text-sm [overflow-wrap:anywhere]">Attached: {files}</p>}
-          <label className="flex gap-2"><input type="checkbox" name="spoiler" /> Contains spoilers</label>
-          {error && <p role="alert">{error}</p>}
-          <div className="flex justify-end gap-4">
-            <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
-            <button type="submit" className="bg-[#D8FF3E] px-5 py-2 text-[#171717]">Publish</button>
-          </div>
-        </form>
-      </dialog>
+      <Composer
+        opened={session}
+        dialog={dialog}
+        draft={draft}
+        change={change}
+        offer={offer}
+        onOffer={() => change({ primary: offer.primary, at: offer.at, focus: draft.focus.filter((item) => item !== offer.primary), chosen: true })}
+        recent={recent}
+        onPick={pick}
+        picking={picking}
+        setPicking={setPicking}
+        busy={busy}
+        error={error}
+        saved={saved}
+        onClose={close}
+        onDiscard={() => {
+          reset();
+          dialog.current?.close();
+        }}
+        onPublish={publish}
+      />
     </Context.Provider>
   );
 }
@@ -124,15 +198,15 @@ export function usePublishing() {
 export function CreateButton() {
   const { open } = usePublishing();
   const { loggedIn } = usePrototypeState();
-  return loggedIn ? <button type="button" onClick={() => open()} className="whitespace-nowrap text-[#D8FF3E]">+ Create</button> : null;
+  return loggedIn ? <button type="button" onClick={() => open()} className="whitespace-nowrap text-offscript-lime">+ Write</button> : null;
 }
 
-export function ShareAbout({ name }: { name: string }) {
+export function ShareAbout({ primary, name }: { primary: SubjectRef; name: string }) {
   const { open } = usePublishing();
   const { requireAuth } = usePrototypeState();
   return (
-    <button type="button" className="my-3 min-h-11 border border-white/20 px-4" onClick={() => requireAuth("share on Offscript", () => open("", "thought", undefined, name))}>
-      Share a thought about {name}
+    <button type="button" className="my-3 min-h-11 justify-self-start border-b-2 border-offscript-lime font-semibold" onClick={() => requireAuth("share on Offscript", () => open({ primary }))}>
+      Write about {name}
     </button>
   );
 }

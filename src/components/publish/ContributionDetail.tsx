@@ -1,12 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { Replies } from "@/components/publish/Replies";
 import { Avatar } from "@/components/shared/Avatar";
 import { communityPeople } from "@/lib/data/community";
-import { titles } from "@/lib/data/titles";
-import { slugify } from "@/lib/utils/slug";
+import { getSubject } from "@/lib/data/subjects";
 import { PageShell } from "@/components/app/PageShell";
 import { BackButton } from "@/components/navigation/BackButton";
 import { useCovered } from "@/components/publish/useCovered";
@@ -27,11 +27,11 @@ export function ContributionDetail({ id }: { id: string }) {
       </PageShell>
     );
 
-  const artwork = titles.find((title) => slugify(title.name) === item.subject);
+  const artwork = getSubject(item.primary)?.title;
 
   const guard = (key: string, spoiler: boolean, body: string) =>
     covered({ ...item, spoiler }) && !revealed.includes(key) ? (
-      <button type="button" className="min-h-11 underline" onClick={() => setRevealed([...revealed, key])}>Reveal spoiler</button>
+      <button type="button" className="block min-h-11 underline" onClick={() => setRevealed([...revealed, key])}>Reveal spoiler</button>
     ) : (
       <p className="my-2 whitespace-pre-wrap leading-relaxed">{body}</p>
     );
@@ -40,7 +40,18 @@ export function ContributionDetail({ id }: { id: string }) {
     <PageShell>
       <article className="mx-auto w-full max-w-3xl [overflow-wrap:anywhere]">
         <BackButton />
-        <p className="mt-6 font-mono text-xs uppercase text-[#D8FF3E]">{item.kind}{item.topic && ` · ${item.topic}`}{item.subject && ` · ${item.subject.replaceAll("-", " ")}`}</p>
+        <p className="mt-6 font-mono text-xs uppercase text-[#D8FF3E]">{item.kind}
+          {[item.primary, ...(item.focus ?? [])].map((ref) => {
+            const subject = getSubject(ref);
+            if (!subject) return null;
+            return (
+              <span key={subject.ref}>
+                {" · "}
+                {subject.href ? <Link href={subject.href}>{subject.name}</Link> : subject.name}
+              </span>
+            );
+          })}
+        </p>
         <p className="mt-4 flex items-center gap-3"><Avatar hue={communityPeople.find((person) => person.username === item.username)?.hue ?? 30} size="small" /> @{item.username}</p>
         {artwork && (
           <span className="mt-4 block w-24"><Artwork title={artwork} variant={artwork.shape} /></span>

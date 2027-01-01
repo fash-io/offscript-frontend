@@ -9,6 +9,7 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { ActionButton } from "@/components/shared/ActionButton";
 import { PageShell } from "@/components/app/PageShell";
+import { MyPosts } from "@/components/publish/MyPosts";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 
 export default function CollectionDetailClient({
@@ -156,6 +157,7 @@ export default function CollectionDetailClient({
           </p>
         )}
       </section>
+      <MyPosts about={`collection:${slug}`} />
     </PageShell>
   );
 }

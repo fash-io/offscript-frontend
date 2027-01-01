@@ -9,6 +9,7 @@ import { usePrototypeState } from "@/components/providers/PrototypeStateProvider
 import { AccentButton } from "@/components/shared/AccentButton";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
+import { titleRef } from "@/lib/data/subjects";
 
 export type Thread = {
   id: string;
@@ -60,7 +61,7 @@ export function ConversationThreads({
     () => new Set(),
   );
   const mine: Thread[] = items
-    .filter((item) => subject && item.subject === subject && (!at || (item.at?.season === at.season && (!at.episode || item.at.episode === at.episode))))
+    .filter((item) => subject && [item.primary, ...(item.focus ?? [])].includes(titleRef(subject)) && (!at || (item.at?.season === at.season && (!at.episode || item.at.episode === at.episode))))
     .map((item) => ({
       id: `mine-${item.id}`,
       headline: item.headline || item.body,
@@ -96,7 +97,7 @@ export function ConversationThreads({
                 key={kind}
                 type="button"
                 onClick={() => {
-                  const start = () => compose(subject, kind, at);
+                  const start = () => compose({ primary: subject ? titleRef(subject) : undefined, kind, at });
                   requireAuth("share on Offscript", start);
                 }}
               >
@@ -175,7 +176,7 @@ export function ConversationThreads({
                   type="button"
                   onClick={() => {
                     if (!isMine(thread))
-                      register({ key: thread.id, kind: "conversation", subject: subject ?? "", at, headline: thread.headline, body: thread.body ?? "", spoiler: thread.spoiler, username: thread.username, seeds: sampleReplies });
+                      register({ key: thread.id, kind: "conversation", primary: subject ? titleRef(subject) : undefined, at, headline: thread.headline, body: thread.body ?? "", spoiler: thread.spoiler, username: thread.username, seeds: sampleReplies });
                     router.push(`/conversations/${thread.id}`);
                   }}
                 >

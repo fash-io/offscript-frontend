@@ -5,7 +5,7 @@ import { usePublishing, type Post, type Reply } from "@/components/publish/Publi
 import { useCovered } from "@/components/publish/useCovered";
 
 /** Replies to any post, nested one level at most. */
-export function Replies({ post }: { post: Pick<Post, "key" | "subject" | "at" | "seeds"> }) {
+export function Replies({ post }: { post: Pick<Post, "key" | "primary" | "focus" | "at" | "seeds"> }) {
   const id = post.key;
   const { replies, addReply, toggleLike } = usePublishing();
   const covered = useCovered();

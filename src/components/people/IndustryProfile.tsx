@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ShareAbout } from "@/components/publish/Publishing";
+import { ShareAbout, usePublishing } from "@/components/publish/Publishing";
+import { MyPosts } from "@/components/publish/MyPosts";
 import { Artwork } from "@/components/media/Artwork";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { ActionButton } from "@/components/shared/ActionButton";
@@ -27,6 +28,7 @@ type IndustryPerson = {
 export function IndustryProfile({ person }: { person: IndustryPerson }) {
   const [fullFilmography, setFullFilmography] = useState(false);
   const { following, toggleFollow, requireAuth } = usePrototypeState();
+  const { open } = usePublishing();
   const slug = slugify(person.name);
   const profile = industryProfiles[slug];
   const knownForSlugs =
@@ -94,7 +96,8 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
           {person.name}
         </DisplayText>
         <div className="absolute bottom-0 left-0 z-[3] grid max-w-[560px] gap-3 max-md:relative max-md:mt-3.5">
-          <ShareAbout name={person.name} />
+          <ShareAbout primary={`person:${slugify(person.name)}`} name={person.name} />
+          <MyPosts about={`person:${slugify(person.name)}`} />
           <div className="flex flex-wrap gap-2">
             {person.roles.map((role) => (
               <span
@@ -247,7 +250,7 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
             <button
               className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
               type="button"
-              onClick={() => requireAuth("Share a thought")}
+              onClick={() => requireAuth("share on Offscript", () => open({ primary: `person:${slugify(person.name)}` }))}
             >
               Share a thought
             </button>
@@ -272,7 +275,7 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
                 <button
                   className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
                   type="button"
-                  onClick={() => requireAuth("Share a thought")}
+                  onClick={() => requireAuth("share on Offscript", () => open({ primary: `person:${slugify(person.name)}` }))}
                 >
                   Share a thought
                 </button>

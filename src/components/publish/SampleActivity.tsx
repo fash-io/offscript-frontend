@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { usePublishing } from "@/components/publish/Publishing";
+import { titleRef } from "@/lib/data/subjects";
 import { allConversations } from "@/lib/data/conversation-directory";
 
 const followedReplies = [
@@ -36,7 +37,7 @@ export function SampleActivity({ tab }: { tab: "For You" | "Following" }) {
           meta: `Sample · Thought · @${thought.username} · ${thought.subject}`,
           body: thought.body,
           go: () => {
-            register({ ...thought, kind: "thought", headline: "", spoiler: false });
+            register({ ...thought, primary: titleRef(thought.subject), kind: "thought", headline: "", spoiler: false });
             router.push(`/conversations/${thought.key}`);
           },
         }));
