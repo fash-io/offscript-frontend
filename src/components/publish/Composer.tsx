@@ -236,17 +236,17 @@ export function Composer({
                 placeholder={conversation ? "Set the scene, or ask your question." : "What stayed with you?"}
                 className={`mt-4 shrink-0 ${draft.files.length ? "" : "min-h-32 grow"} resize-none overflow-hidden border-0 bg-transparent p-0 leading-relaxed focus-visible:!outline-none placeholder:text-offscript-muted/70 ${conversation ? "text-lg" : "text-[22px] md:text-2xl"}`}
               />
+              {draft.spoiler && (
+                <p className="m-0 shrink-0 pb-3 font-mono text-[11px] text-offscript-lime">
+                  {draft.files.length ? "Your text and images will be covered." : "Your text will be covered."}
+                </p>
+              )}
               {draft.files.length > 0 && (
                 <div className="flex shrink-0 gap-2 overflow-x-auto py-3">
                   {draft.files.map((file, index) => (
                     <Attachment key={`${file.name}-${index}`} file={file} label={`Remove image ${index + 1}`} onRemove={() => change({ files: draft.files.filter((_, item) => item !== index) })} />
                   ))}
                 </div>
-              )}
-              {draft.spoiler && (
-                <p className="m-0 shrink-0 pb-3 font-mono text-[11px] text-offscript-lime">
-                  {draft.files.length ? "Your text and images will be covered." : "Your text will be covered."}
-                </p>
               )}
             </div>
 
