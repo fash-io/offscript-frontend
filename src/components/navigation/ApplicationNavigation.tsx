@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CreateButton, usePublishing } from "@/components/publish/Publishing";
+import { CreateFab } from "@/components/navigation/CreateFab";
+import { BellIcon, SearchIcon } from "@/components/navigation/icons";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { InitialAvatar } from "@/components/shared/InitialAvatar";
@@ -22,8 +23,13 @@ export function ApplicationNavigation() {
   const [searchText, setSearchText] = useState("");
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const { openQuickView } = useQuickView();
-  // Home has its own publishing prompt, so navigation offers no second one there.
-  const onHome = pathname === routes.home || pathname === routes.appHome;
+  // A link chosen inside search or the menu should not leave it open.
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setSearchOpen(false);
+    setProfileMenuOpen(false);
+  }
   const homeHref = loggedIn ? routes.appHome : routes.home;
   const isConversationDetail = pathname.startsWith(`${routes.conversations}/`);
 
@@ -61,17 +67,49 @@ export function ApplicationNavigation() {
       ? pathname === "/" || pathname === routes.appHome
       : pathname === href || pathname.startsWith(`${href}/`);
 
-  if (
-    pathname.startsWith(routes.auth) ||
-    pathname.startsWith("/film") ||
-    pathname.startsWith("/onboarding") ||
-    pathname.startsWith("/series")
-  )
+  if (pathname.startsWith(routes.auth) || pathname.startsWith("/onboarding"))
     return null;
+  // Title pages have their own top bar instead of this navigation.
+  if (pathname.startsWith("/film") || pathname.startsWith("/series"))
+    return <CreateFab hasBottomNav={false} />;
+
+  const utility = (active: boolean) =>
+    `relative grid size-11 place-items-center rounded-full no-underline hover:text-offscript-text ${
+      active ? "text-offscript-lime" : "text-offscript-muted"
+    }`;
+  const searchButton = (
+    <button
+      aria-label="Search"
+      className={utility(false)}
+      type="button"
+      onClick={() => setSearchOpen(true)}
+    >
+      <SearchIcon />
+    </button>
+  );
+  const alerts = prototypeAlerts.length;
+  const notifications = (
+    <Link
+      aria-current={isActive(routes.notifications) ? "page" : undefined}
+      aria-label={alerts ? `Notifications, ${alerts} new` : "Notifications"}
+      className={utility(isActive(routes.notifications))}
+      href={routes.notifications}
+    >
+      <BellIcon />
+      {alerts > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute right-1 top-1 min-w-4 rounded-full bg-offscript-lime px-1 text-center font-mono text-[10px] leading-4 text-offscript-background"
+        >
+          {alerts}
+        </span>
+      )}
+    </Link>
+  );
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 h-header border-b border-[#333] bg-[rgba(23,23,23,.94)] px-page-gutter backdrop-blur-[14px]">
+      <header className="fixed inset-x-0 top-0 z-50 h-[calc(var(--header-height)+env(safe-area-inset-top,0px))] border-b border-[#333] bg-[rgba(23,23,23,.94)] px-page-gutter pt-[env(safe-area-inset-top,0px)] backdrop-blur-[14px]">
         <div className="flex h-full items-center gap-[clamp(14px,2.4vw,30px)]">
           <Link
             className="shrink-0 font-display text-xl font-black uppercase leading-none tracking-[.02em] text-inherit no-underline [font-stretch:80%]"
@@ -99,28 +137,11 @@ export function ApplicationNavigation() {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-4 max-[900px]:hidden">
-            <button
-              className="border-b-2 border-transparent py-1 text-sm text-offscript-muted hover:text-offscript-text"
-              type="button"
-              onClick={() => setSearchOpen(true)}
-            >
-              Search
-            </button>
-            {!onHome && <CreateButton />}
+          <div className="ml-auto flex items-center gap-2 max-[900px]:hidden">
+            {searchButton}
             {loggedIn ? (
               <>
-                <Link
-                  className={`border-b-2 py-1 text-sm no-underline ${
-                    isActive(routes.notifications)
-                      ? "border-offscript-lime text-offscript-text"
-                      : "border-transparent text-offscript-muted"
-                  }`}
-                  href={routes.notifications}
-                >
-                  Notifications
-                  {prototypeAlerts.length ? ` (${prototypeAlerts.length})` : ""}
-                </Link>
+                {notifications}
                 <ProfileMenu
                   open={profileMenuOpen}
                   setOpen={setProfileMenuOpen}
@@ -145,20 +166,23 @@ export function ApplicationNavigation() {
             )}
           </div>
 
-          <div className="ml-auto hidden items-center gap-3 max-[900px]:flex">
+          <div className="ml-auto hidden items-center gap-1 max-[900px]:flex">
+            {searchButton}
             {loggedIn ? (
-              <ProfileMenu
-                open={profileMenuOpen}
-                setOpen={setProfileMenuOpen}
-                onLogout={() => setLoggedIn(false)}
-                canWrite={!onHome}
-              />
+              <>
+                {notifications}
+                <ProfileMenu
+                  open={profileMenuOpen}
+                  setOpen={setProfileMenuOpen}
+                  onLogout={() => setLoggedIn(false)}
+                />
+              </>
             ) : (
               <Link
                 className="rounded-full bg-offscript-lime px-4 py-2 text-sm font-semibold text-offscript-background no-underline transition-colors hover:bg-offscript-text"
                 href={`${routes.auth}?mode=signup`}
               >
-                Join Offscript
+                Join<span className="max-[420px]:hidden"> Offscript</span>
               </Link>
             )}
           </div>
@@ -167,13 +191,13 @@ export function ApplicationNavigation() {
 
       {!isConversationDetail && (
         <nav
-          className="fixed inset-x-0 bottom-0 z-50 hidden min-h-mobile-nav items-center justify-around border-t border-[#333] bg-[rgba(23,23,23,.94)] px-1 pb-[env(safe-area-inset-bottom,0px)] pt-1.5 backdrop-blur-xl max-[900px]:flex"
+          className="fixed inset-x-0 bottom-0 z-50 hidden min-h-[calc(var(--mobile-nav-height)+env(safe-area-inset-bottom,0px))] items-center justify-around border-t border-[#333] bg-[rgba(23,23,23,.94)] px-1 pb-[env(safe-area-inset-bottom,0px)] pt-1.5 backdrop-blur-xl max-[900px]:flex"
           aria-label="Primary mobile navigation"
         >
           {mobileItems.map((item) =>
             item.label === "Join" ? (
               <Link
-                className="border-t-2 border-transparent px-2 py-2 font-mono text-[11px] text-offscript-lime no-underline"
+                className="grid min-h-11 min-w-11 place-items-center border-t-2 border-transparent px-2 font-mono text-[11px] text-offscript-lime no-underline"
                 href={item.href}
                 key={item.href}
               >
@@ -181,7 +205,8 @@ export function ApplicationNavigation() {
               </Link>
             ) : (
               <Link
-                className={`border-t-2 px-2 py-2 font-mono text-[11px] no-underline ${
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={`grid min-h-11 min-w-11 place-items-center border-t-2 px-2 font-mono text-[11px] no-underline ${
                   isActive(item.href)
                     ? "border-offscript-lime text-offscript-text"
                     : "border-transparent text-offscript-muted"
@@ -195,6 +220,8 @@ export function ApplicationNavigation() {
           )}
         </nav>
       )}
+
+      <CreateFab hasBottomNav={!isConversationDetail} />
 
       {searchOpen && (
         <SearchOverlay
@@ -225,19 +252,15 @@ function ProfileMenu({
   open,
   setOpen,
   onLogout,
-  canWrite = false,
 }: {
-  canWrite?: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
   onLogout: () => void;
 }) {
-  const { open: compose } = usePublishing();
-
   return (
     <div className="relative">
       <button
-        className="rounded-full p-0"
+        className="grid size-11 place-items-center rounded-full p-0"
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -251,19 +274,6 @@ function ProfileMenu({
           className="absolute right-0 top-[calc(100%+12px)] z-[60] flex min-w-[180px] flex-col border border-[#333] bg-offscript-surface py-1 shadow-[0_16px_40px_rgba(0,0,0,.4)]"
           role="menu"
         >
-          {canWrite && (
-            <button
-              className="px-3.5 py-2.5 text-left text-sm hover:bg-[#333]"
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                compose();
-              }}
-            >
-              Write
-            </button>
-          )}
           <Link
             className="px-3.5 py-2.5 text-sm text-offscript-muted no-underline hover:bg-[#333] hover:text-offscript-text"
             href={routes.profile}

@@ -45,7 +45,7 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
     <main className="min-h-screen">
       <SeriesPageBar
         backHref="/explore/shows"
-        breadcrumb={`${title.name} · TV series`}
+        breadcrumb={title.name}
       />
       <SeriesHero
         title={title}

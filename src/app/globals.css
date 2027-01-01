@@ -213,3 +213,10 @@ section {
     transition: none !important;
   }
 }
+
+/* Room to scroll the last item clear of the floating button. */
+@media (max-width: 900px) {
+  body:has([data-fab]) {
+    padding-bottom: 72px;
+  }
+}

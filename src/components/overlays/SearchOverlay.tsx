@@ -75,19 +75,19 @@ export function SearchOverlay({ titles, value, onValueChange, onClose, onSelect,
   const suggestions = ["Nosferatu", "Sherlock", "Thriller", "Buster Keaton", "Silent horror"];
 
   return (
-    <div className="fixed inset-0 z-[80] overflow-auto bg-offscript-background px-[clamp(16px,5vw,72px)] pb-[60px] pt-[calc(24px+env(safe-area-inset-top,0px))]" role="dialog" aria-modal="true" aria-label="Search">
+    <div className="fixed inset-0 z-[80] overflow-auto bg-offscript-background px-[clamp(16px,5vw,72px)] pb-[60px] pt-[calc(24px+env(safe-area-inset-top,0px))]" role="dialog" aria-modal="true" aria-label="Search" onKeyDown={(event) => event.key === "Escape" && onClose()}>
       <div className="mb-8 flex items-center gap-4 border-b-2 border-offscript-lime">
         <input
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
-          className="flex-1 border-0 bg-transparent font-display text-[clamp(32px,6vw,72px)] font-black uppercase leading-[1.2] text-offscript-text outline-none [font-stretch:62%]"
-          placeholder="Search titles, genres and people"
+          className="min-w-0 flex-1 text-ellipsis border-0 bg-transparent font-display text-[clamp(32px,6vw,72px)] max-md:text-[28px] font-black uppercase leading-[1.2] text-offscript-text outline-none [font-stretch:62%]"
+          placeholder="Search titles, people"
           onKeyDown={(event) => {
             if (event.key === "Enter") onFullSearch?.();
           }}
           autoFocus
         />
-        <button className="mono" onClick={onClose}>Close</button>
+        <button className="mono min-h-11 shrink-0 px-1" type="button" onClick={onClose}>Close</button>
       </div>
       {!query ? (
         <div className="grid gap-8">

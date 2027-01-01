@@ -167,7 +167,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     <Context.Provider value={{ seen, register, items, replies, addReply, toggleLike, open, published, dismissPublished: () => setPublished(""), claimNotice }}>
       {children}
       {published && !claimed && (
-        <p role="status" className="fixed inset-x-4 bottom-20 z-[90] min-[901px]:bottom-6 mx-auto flex max-w-sm items-center justify-between gap-3 border-l-2 border-offscript-lime bg-offscript-surface px-4 py-2 text-offscript-text">
+        <p role="status" className="fixed inset-x-4 bottom-[calc(144px+env(safe-area-inset-bottom,0px))] z-[90] min-[901px]:bottom-6 mx-auto flex max-w-sm items-center justify-between gap-3 border-l-2 border-offscript-lime bg-offscript-surface px-4 py-2 text-offscript-text">
           Published.
           <Link href={`/conversations/${published}`} onClick={() => setPublished("")} className="inline-flex min-h-11 items-center underline">
             View
@@ -203,12 +203,6 @@ export function usePublishing() {
   const value = useContext(Context);
   if (!value) throw new Error("PublishingProvider is missing");
   return value;
-}
-
-export function CreateButton() {
-  const { open } = usePublishing();
-  const { loggedIn } = usePrototypeState();
-  return loggedIn ? <button type="button" onClick={() => open()} className="whitespace-nowrap text-offscript-lime">+ Write</button> : null;
 }
 
 export function ShareAbout({ primary, name }: { primary: SubjectRef; name: string }) {

@@ -29,7 +29,7 @@ export function FilmDetail({ title }: { title: Title }) {
     <main className="min-h-screen">
       <TitlePageBar
         backHref={routes.home}
-        breadcrumb={`Film · ${title.year}`}
+        breadcrumb={title.name}
       />
       <TitleHero
         title={title}

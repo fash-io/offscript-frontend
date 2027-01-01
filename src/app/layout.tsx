@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import type { Metadata } from "next";
 import { PrototypeStateProvider } from "@/components/providers/PrototypeStateProvider";
 import { SeriesProgressProvider } from "@/components/providers/SeriesProgressProvider";
@@ -17,6 +18,9 @@ export const metadata: Metadata = {
     icon: "/icon.svg",
   },
 };
+
+// Lets env(safe-area-inset-*) report real values on notched phones.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
