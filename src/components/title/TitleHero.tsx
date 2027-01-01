@@ -101,7 +101,7 @@ export function TitleHero({
       <DisplayText
         as="h1"
         id={headingId}
-        className={`col-span-full row-start-1 z-[2] mb-[-.04em] min-w-0 break-words self-end text-[length:calc(var(--desktop-heading-size)*var(--heading-fit-scale,1))] [text-shadow:0_4px_40px_rgba(10,10,10,.6)] max-md:row-start-2 max-md:mt-[-.10em] max-md:text-[length:calc(var(--mobile-heading-size)*var(--heading-fit-scale,1))] ${headingClassName}`}
+        className={`col-start-1 ${imageVariant === "l" ? "col-end-7" : "col-end-8 max-lg:col-end-7"} max-md:col-span-full row-start-1 z-[2] mb-[-.04em] min-w-0 break-words self-end text-[length:calc(var(--desktop-heading-size)*var(--heading-fit-scale,1))] [text-shadow:0_4px_40px_rgba(10,10,10,.6)] max-md:row-start-2 max-md:mt-[-.10em] max-md:text-[length:calc(var(--mobile-heading-size)*var(--heading-fit-scale,1))] ${headingClassName}`}
         style={
           {
             "--desktop-heading-size": headingSize,

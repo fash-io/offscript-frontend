@@ -50,5 +50,5 @@ async function FilmContent({ params }: Pick<FilmPageProps, "params">) {
     if (sample) return <SampleEntity entity={sample} />;
     notFound();
   }
-  return <FilmDetail title={title} />;
+  return <FilmDetail key={slug} title={title} />;
 }

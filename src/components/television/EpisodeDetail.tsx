@@ -172,30 +172,19 @@ export function EpisodeDetail({
           }}
           heading="This episode"
         />
-        <nav
-          className="flex flex-wrap justify-between gap-5 border-t border-[#333] pt-5 max-md:flex-col"
-          aria-label="Episode navigation"
-        >
+        <nav className="grid grid-cols-2 gap-4 border-t border-[#333] pt-3" aria-label="Episode navigation">
           {previous ? (
-            <Link
-              className="border-b-2 border-offscript-lime pb-[3px] text-[15px] font-semibold no-underline max-md:py-2 max-md:text-left"
-              href={routes.episode(
-                details.slug,
-                previous.season,
-                previous.episode,
-              )}
-            >
-              ← {previous.title}
+            <Link className="min-w-0 py-2 no-underline hover:text-offscript-lime " href={routes.episode(details.slug, previous.season, previous.episode)}>
+              <span className="meta block">← S{previous.season} · E{previous.episode}</span>
+              <span className="block truncate text-sm font-semibold">{previous.title}</span>
             </Link>
           ) : (
             <span />
           )}
           {next ? (
-            <Link
-              className="border-b-2 border-offscript-lime pb-[3px] text-[15px] font-semibold no-underline max-md:py-2 max-md:text-left"
-              href={routes.episode(details.slug, next.season, next.episode)}
-            >
-              {next.title} →
+            <Link className="min-w-0 py-2 no-underline hover:text-offscript-lime text-right" href={routes.episode(details.slug, next.season, next.episode)}>
+              <span className="meta block">S{next.season} · E{next.episode} →</span>
+              <span className="block truncate text-sm font-semibold">{next.title}</span>
             </Link>
           ) : (
             <span />

@@ -56,14 +56,6 @@ export function FilmDetail({ title }: { title: Title }) {
             <span className="mono block">Directed by</span>
             <PeopleLinks names={directors} />
           </p>
-          {credits.length > 0 && (
-            <p>
-              <span className="mono block">Starring</span>
-              <PeopleLinks
-                names={credits.slice(0, 3).map((credit) => credit.name)}
-              />
-            </p>
-          )}
           <Disclosure label="More details">
             <TitleFacts
               items={[

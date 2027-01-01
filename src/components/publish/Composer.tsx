@@ -1,14 +1,37 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type RefObject,
+} from "react";
 import { missing, type Draft, type Kind } from "@/components/publish/draft";
 import { SubjectMark } from "@/components/publish/SubjectMark";
-import { SubjectPicker, type PickerMode } from "@/components/publish/SubjectPicker";
-import { getSubject, type PublishContext, type SubjectRef } from "@/lib/data/subjects";
+import {
+  SubjectPicker,
+  type PickerMode,
+} from "@/components/publish/SubjectPicker";
+import {
+  getSubject,
+  type PublishContext,
+  type SubjectRef,
+} from "@/lib/data/subjects";
 
-const quiet = "min-h-11 text-sm text-offscript-muted hover:text-offscript-text disabled:opacity-40";
+const quiet =
+  "min-h-11 text-sm text-offscript-muted hover:text-offscript-text disabled:opacity-40";
 
-function Attachment({ file, label, onRemove }: { file: File; label: string; onRemove: () => void }) {
+function Attachment({
+  file,
+  label,
+  onRemove,
+}: {
+  file: File;
+  label: string;
+  onRemove: () => void;
+}) {
   const image = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -19,7 +42,12 @@ function Attachment({ file, label, onRemove }: { file: File; label: string; onRe
     <span className="relative block size-20 shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
       <img ref={image} alt={file.name} className="size-full object-cover" />
-      <button type="button" onClick={onRemove} aria-label={label} className="absolute right-0 top-0 grid size-8 place-items-center bg-black/75 text-lg text-white">
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={label}
+        className="absolute right-0 top-0 grid size-8 place-items-center bg-black/75 text-lg text-white"
+      >
         ×
       </button>
     </span>
@@ -71,7 +99,9 @@ export function Composer({
   const needs = missing(draft);
   const ready = needs.length === 0;
   const [attempted, setAttempted] = useState(false);
-  const started = Boolean(draft.title || draft.body || draft.files.length || draft.primary);
+  const started = Boolean(
+    draft.title || draft.body || draft.files.length || draft.primary,
+  );
 
   useLayoutEffect(() => {
     if (!opened) return;
@@ -85,7 +115,15 @@ export function Composer({
     if (!element) return;
     element.style.height = "auto";
     element.style.height = `${element.scrollHeight}px`;
-  }, [draft.body, draft.kind, draft.files.length, error, picking, opened, attempted]);
+  }, [
+    draft.body,
+    draft.kind,
+    draft.files.length,
+    error,
+    picking,
+    opened,
+    attempted,
+  ]);
 
   // Keep the full-screen mobile composer above the on-screen keyboard.
   useEffect(() => {
@@ -117,7 +155,8 @@ export function Composer({
     if (ready) onPublish();
   };
 
-  const remove = "grid size-8 place-items-center text-offscript-muted hover:text-offscript-text";
+  const remove =
+    "grid size-8 place-items-center text-offscript-muted hover:text-offscript-text";
 
   return (
     <dialog
@@ -144,12 +183,24 @@ export function Composer({
           onBack={() => setPicking(null)}
         />
       ) : (
-        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top,0px)]">
+        <form
+          onSubmit={submit}
+          className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top,0px)]"
+        >
           <header className="grid grid-cols-[1fr_auto] items-center gap-x-4 px-5 py-3 md:grid-cols-[1fr_auto_1fr] md:px-10">
-            <button type="button" onClick={close} disabled={busy} className={`${quiet} justify-self-start`}>
+            <button
+              type="button"
+              onClick={close}
+              disabled={busy}
+              className={`${quiet} justify-self-start`}
+            >
               Close
             </button>
-            <div role="group" aria-label="Type" className="order-last col-span-2 flex gap-6 md:order-none md:col-span-1">
+            <div
+              role="group"
+              aria-label="Type"
+              className="order-last col-span-2 flex gap-6 md:order-none md:col-span-1"
+            >
               {(["thought", "conversation"] as Kind[]).map((kind) => (
                 <button
                   key={kind}
@@ -163,51 +214,110 @@ export function Composer({
                 </button>
               ))}
             </div>
-            <button type="submit" disabled={busy} className={`min-h-11 justify-self-end rounded-full px-5 text-sm font-semibold disabled:opacity-60 ${ready ? "bg-[#d8ff3e] text-[#171717]" : "text-offscript-muted ring-1 ring-[var(--color-border)]"}`}>
+            <button
+              type="submit"
+              disabled={busy}
+              className={`min-h-11 justify-self-end rounded-full px-5 text-sm font-semibold disabled:opacity-60 ${ready ? "bg-[#d8ff3e] text-[#171717]" : "text-offscript-muted ring-1 ring-[var(--color-border)]"}`}
+            >
               {busy ? "Publishing…" : "Publish"}
             </button>
           </header>
 
-          <fieldset disabled={busy} className="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
+          <fieldset
+            disabled={busy}
+            className="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0"
+          >
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 md:px-10">
               <div className="flex flex-wrap items-center gap-x-4 border-t border-[var(--color-border)] py-2 text-sm">
                 {primary ? (
                   <span className="flex items-center gap-2">
                     <SubjectMark subject={primary} />
                     <span className="min-w-0">
-                    <span className="block font-mono text-[11px] text-offscript-muted">About</span>
-                    <button type="button" onClick={() => setPicking("primary")} className="min-h-8 text-left text-lg font-semibold underline decoration-offscript-lime decoration-2 underline-offset-4" aria-label={`Subject: ${primary.name}. Change`}>
-                      {primary.name}
-                      {draft.at && ` · S${draft.at.season}${draft.at.episode ? ` E${draft.at.episode}` : ""}`}
-                    </button>
+                      <span className="block font-mono text-[11px] text-offscript-muted">
+                        About
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPicking("primary")}
+                        className="min-h-8 text-left text-lg font-semibold underline decoration-offscript-lime decoration-2 underline-offset-4"
+                        aria-label={`Subject: ${primary.name}. Change`}
+                      >
+                        {primary.name}
+                        {draft.at &&
+                          ` · S${draft.at.season}${draft.at.episode ? ` E${draft.at.episode}` : ""}`}
+                      </button>
                     </span>
-                    <button type="button" onClick={() => change({ primary: undefined, at: undefined, chosen: true })} aria-label={`Remove ${primary.name}`} className={remove}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        change({
+                          primary: undefined,
+                          at: undefined,
+                          chosen: true,
+                        })
+                      }
+                      aria-label={`Remove ${primary.name}`}
+                      className={remove}
+                    >
                       ×
                     </button>
                   </span>
                 ) : (
-                  <button type="button" onClick={() => setPicking("primary")} className="min-h-11 border border-dashed border-offscript-lime px-4 font-semibold">
-                    {conversation ? "+ Add a subject (optional)" : "+ What’s it about?"}
+                  <button
+                    type="button"
+                    onClick={() => setPicking("primary")}
+                    className="min-h-11 border border-dashed border-offscript-lime px-4 font-semibold"
+                  >
+                    {conversation
+                      ? "+ Add a subject (optional)"
+                      : "+ What’s it about?"}
                   </button>
                 )}
-                {draft.focus.length > 0 && <span className="basis-full font-mono text-[11px] text-offscript-muted">Also about</span>}
+                {draft.focus.length > 0 && (
+                  <span className="basis-full font-mono text-[11px] text-offscript-muted">
+                    Also about
+                  </span>
+                )}
                 {draft.focus.map((ref) => (
-                  <span key={ref} className="flex items-center border border-[var(--color-border)] pl-2 text-offscript-muted">
+                  <span
+                    key={ref}
+                    className="flex items-center border border-[var(--color-border)] pl-2 text-offscript-muted"
+                  >
                     {getSubject(ref)?.name}
-                    <button type="button" onClick={() => change({ focus: draft.focus.filter((item) => item !== ref) })} aria-label={`Remove ${getSubject(ref)?.name}`} className={remove}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        change({
+                          focus: draft.focus.filter((item) => item !== ref),
+                        })
+                      }
+                      aria-label={`Remove ${getSubject(ref)?.name}`}
+                      className={remove}
+                    >
                       ×
                     </button>
                   </span>
                 ))}
                 {primary && (
-                  <button type="button" onClick={() => setPicking("focus")} className={quiet}>
+                  <button
+                    type="button"
+                    onClick={() => setPicking("focus")}
+                    className={quiet}
+                  >
                     + Also about
                   </button>
                 )}
               </div>
               {offered && offer.primary !== draft.primary && (
-                <button type="button" onClick={onOffer} className={`${quiet} self-start text-left`}>
-                  Your draft was waiting. <span className="text-offscript-text underline">Make it about {offered.name}</span>
+                <button
+                  type="button"
+                  onClick={onOffer}
+                  className={`${quiet} self-start text-left`}
+                >
+                  Your draft was waiting.{" "}
+                  <span className="text-offscript-text underline">
+                    Make it about {offered.name}
+                  </span>
                 </button>
               )}
 
@@ -215,7 +325,9 @@ export function Composer({
                 <textarea
                   value={draft.title}
                   rows={1}
-                  onChange={(event) => change({ title: event.target.value.replace(/\n/g, " ") })}
+                  onChange={(event) =>
+                    change({ title: event.target.value.replace(/\n/g, " ") })
+                  }
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();
@@ -224,7 +336,7 @@ export function Composer({
                   }}
                   aria-label="Title"
                   placeholder="Give it a title"
-                  className="mt-4 shrink-0 resize-none border-0 bg-transparent p-0 font-display text-[34px] font-extrabold leading-[1.05] focus-visible:!outline-none [field-sizing:content] [font-stretch:75%] placeholder:text-offscript-muted/60 md:text-[42px]"
+                  className="mt-4 shrink-0 resize-none border-0 bg-transparent p-0 font-display text-[34px] font-extrabold leading-[1.05] focus-visible:!outline-none [field-sizing:content] [font-stretch:75%] placeholder:text-offscript-muted/60 md:text-[42px] overflow-hidden"
                 />
               )}
               <textarea
@@ -233,18 +345,35 @@ export function Composer({
                 rows={draft.files.length ? 1 : 4}
                 onChange={(event) => change({ body: event.target.value })}
                 aria-label={conversation ? "Opening message" : "Your thought"}
-                placeholder={conversation ? "Set the scene, or ask your question." : "What stayed with you?"}
+                placeholder={
+                  conversation
+                    ? "Set the scene, or ask your question."
+                    : "What stayed with you?"
+                }
                 className={`mt-4 shrink-0 ${draft.files.length ? "" : "min-h-32 grow"} resize-none overflow-hidden border-0 bg-transparent p-0 leading-relaxed focus-visible:!outline-none placeholder:text-offscript-muted/70 ${conversation ? "text-lg" : "text-[22px] md:text-2xl"}`}
               />
               {draft.spoiler && (
                 <p className="m-0 shrink-0 pb-3 font-mono text-[11px] text-offscript-lime">
-                  {draft.files.length ? "Your text and images will be covered." : "Your text will be covered."}
+                  {draft.files.length
+                    ? "Your text and images will be covered."
+                    : "Your text will be covered."}
                 </p>
               )}
               {draft.files.length > 0 && (
-                <div className="flex shrink-0 gap-2 overflow-x-auto py-3">
+                <div className="mt-auto flex shrink-0 gap-2 overflow-x-auto py-3">
                   {draft.files.map((file, index) => (
-                    <Attachment key={`${file.name}-${index}`} file={file} label={`Remove image ${index + 1}`} onRemove={() => change({ files: draft.files.filter((_, item) => item !== index) })} />
+                    <Attachment
+                      key={`${file.name}-${index}`}
+                      file={file}
+                      label={`Remove image ${index + 1}`}
+                      onRemove={() =>
+                        change({
+                          files: draft.files.filter(
+                            (_, item) => item !== index,
+                          ),
+                        })
+                      }
+                    />
                   ))}
                 </div>
               )}
@@ -260,11 +389,17 @@ export function Composer({
                 {error}
               </p>
             )}
+
             <footer className="flex flex-wrap items-center gap-x-5 border-t border-[var(--color-border)] px-5 pb-[env(safe-area-inset-bottom,0px)] md:px-10">
               {confirming ? (
                 <>
                   <span className="mr-auto text-sm">Discard this draft?</span>
-                  <button type="button" autoFocus onClick={() => setConfirming(false)} className={quiet}>
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => setConfirming(false)}
+                    className={quiet}
+                  >
                     Keep it
                   </button>
                   <button
@@ -280,7 +415,9 @@ export function Composer({
                 </>
               ) : (
                 <>
-                  <label className={`flex cursor-pointer items-center focus-within:outline focus-within:outline-2 focus-within:outline-offscript-lime ${quiet} ${draft.files.length >= 4 ? "opacity-40" : ""}`}>
+                  <label
+                    className={`flex cursor-pointer items-center focus-within:outline focus-within:outline-2 focus-within:outline-offscript-lime ${quiet} ${draft.files.length >= 4 ? "opacity-40" : ""}`}
+                  >
                     + Image
                     <input
                       type="file"
@@ -289,21 +426,41 @@ export function Composer({
                       disabled={draft.files.length >= 4}
                       className="sr-only"
                       onChange={(event) => {
-                        const added = Array.from(event.target.files ?? []).filter((file) => file.type.startsWith("image/"));
-                        change({ files: [...draft.files, ...added].slice(0, 4) });
+                        const added = Array.from(
+                          event.target.files ?? [],
+                        ).filter((file) => file.type.startsWith("image/"));
+                        change({
+                          files: [...draft.files, ...added].slice(0, 4),
+                        });
                         event.target.value = "";
                       }}
                     />
                   </label>
-                  <button type="button" aria-pressed={draft.spoiler} onClick={() => change({ spoiler: !draft.spoiler })} className={`${quiet} aria-pressed:text-offscript-lime`}>
+                  <button
+                    type="button"
+                    aria-pressed={draft.spoiler}
+                    onClick={() => change({ spoiler: !draft.spoiler })}
+                    className={`${quiet} aria-pressed:text-offscript-lime`}
+                  >
                     {draft.spoiler ? "✓ Spoilers" : "Spoilers"}
                   </button>
                   {started && (
                     <>
-                      <span aria-live="polite" className="ml-auto font-mono text-[11px] text-offscript-muted">
-                        {saved === "saved" ? "Draft saved" : saved === "saving" ? "Saving…" : "Not saved on this device"}
+                      <span
+                        aria-live="polite"
+                        className="ml-auto font-mono text-[11px] text-offscript-muted"
+                      >
+                        {saved === "saved"
+                          ? "Draft saved"
+                          : saved === "saving"
+                            ? "Saving…"
+                            : "Not saved on this device"}
                       </span>
-                      <button type="button" onClick={() => setConfirming(true)} className={quiet}>
+                      <button
+                        type="button"
+                        onClick={() => setConfirming(true)}
+                        className={quiet}
+                      >
                         Discard
                       </button>
                     </>

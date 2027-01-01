@@ -37,5 +37,5 @@ async function SeriesPageContent({ params }: Pick<SeriesPageProps, "params">) {
     if (sample) return <SampleEntity entity={sample} />;
     notFound();
   }
-  return <SeriesDetail title={entry.title} details={entry.details} />;
+  return <SeriesDetail key={slug} title={entry.title} details={entry.details} />;
 }

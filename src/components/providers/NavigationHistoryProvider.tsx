@@ -19,39 +19,36 @@ export function NavigationHistoryProvider({
 }: PropsWithChildren) {
   const pathname = usePathname();
   const router = useRouter();
-  const history = useRef<{ current: string | null; previous: string | null }>({
-    current: null,
-    previous: null,
-  });
+  // How many in-app entries sit behind the current one. It is also stamped on
+  // each history entry, so it stays right after Back, Forward and reload.
+  const depth = useRef<number | null>(null);
 
   useEffect(() => {
-    const currentHref = `${pathname}${window.location.search}`;
-    if (history.current.current === currentHref) return;
-
-    if (history.current.current) {
-      history.current.previous = history.current.current;
-    } else if (document.referrer) {
-      const referrer = new URL(document.referrer);
-      if (referrer.origin === window.location.origin) {
-        history.current.previous = `${referrer.pathname}${referrer.search}`;
-      }
-    }
-
-    history.current.current = currentHref;
+    const stamped = window.history.state?.offscriptDepth;
+    const next =
+      typeof stamped === "number"
+        ? stamped
+        : depth.current !== null
+          ? depth.current + 1
+          : document.referrer.startsWith(`${window.location.origin}/`) &&
+              window.history.length > 1
+            ? 1
+            : 0;
+    depth.current = next;
+    window.history.replaceState(
+      { ...window.history.state, offscriptDepth: next },
+      "",
+    );
   }, [pathname]);
 
   const goBack = useCallback<SafeBack>(
     (fallbackHref = routes.home) => {
-      const currentHref = `${window.location.pathname}${window.location.search}`;
-      const previousHref = history.current.previous;
-      const fallback = isInternalHref(fallbackHref) ? fallbackHref : routes.home;
-      const destination =
-        previousHref &&
-        previousHref !== currentHref &&
-        isInternalHref(previousHref)
-          ? previousHref
-          : fallback;
-      router.push(destination);
+      // A real Back restores the page as it was left, scroll included.
+      if ((window.history.state?.offscriptDepth ?? depth.current) > 0) {
+        router.back();
+        return;
+      }
+      router.replace(isInternalHref(fallbackHref) ? fallbackHref : routes.home);
     },
     [router],
   );
