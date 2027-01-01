@@ -2,39 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+
 import { AccentButton } from "@/components/shared/AccentButton";
 import { ActionButton } from "@/components/shared/ActionButton";
 import { Artwork } from "@/components/media/Artwork";
-import { Avatar } from "@/components/shared/Avatar";
 import { DisplayText } from "@/components/shared/DisplayText";
-import { communityPeople } from "@/lib/data/community";
+import { useOnboardingAnswers } from "@/components/app/OnboardingAnswers";
+import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
 
-const genres = [
-  ["Drama", 20],
-  ["Comedy", 48],
-  ["Thriller", 215],
-  ["Horror", 350],
-  ["Sci-Fi", 200],
-  ["Romance", 330],
-  ["Animation", 150],
-  ["Documentary", 90],
-  ["Action", 10],
-  ["Fantasy", 280],
-  ["Crime", 300],
-  ["Mystery", 170],
-] as const;
-const formats = ["Movies", "TV Shows", "Anime", "Documentaries"];
-const suggestions = [
-  ["maro.k", "Also into silent horror"],
-  ["sade.s", "Mystery and romance, first episode last"],
-  ["dami.d", "Crime films and long drives"],
-  ["tola_3am", "Comfort rewatches, cold takes"],
-  ["yinka.reels", "Documentaries at parties"],
-  ["ife_watches", "Slow TV and animation"],
-];
+const genreNames = ["Drama", "Comedy", "Thriller", "Horror", "Sci-Fi", "Romance", "Animation", "Action", "Fantasy", "Crime", "Mystery"];
+const watchOptions = ["Movies", "TV Shows", "Anime", "Documentaries"];
 const bannerPositions = [
   { desktop: ["17%", "6%", "140px", "-3deg"], mobile: ["8%", "4%", "42%"] },
   { desktop: ["32%", "44%", "108px", "2deg"], mobile: ["52%", "12%", "32%"] },
@@ -69,15 +48,17 @@ export default function OnboardingClient({
   step: string;
 }) {
   const router = useRouter();
-  const step = stepParam === "done" ? 5 : Number(stepParam);
-  const [displayName, setDisplayName] = useState("");
-  const [username, setUsername] = useState("");
-  const [avatarHue, setAvatarHue] = useState(30);
-  const [genreSelection, setGenreSelection] = useState<string[]>([]);
-  const [formatSelection, setFormatSelection] = useState<string[]>([]);
-  const [followed, setFollowed] = useState<string[]>([]);
+  const step = stepParam === "done" ? 4 : Number(stepParam);
+  const { username, setUsername, photo, setPhoto, genres, setGenres, watching, setWatching } =
+    useOnboardingAnswers();
+  const { setLoggedIn, myBest } = usePrototypeState();
+  // Both ways out are member pages.
+  const enter = (href: string) => {
+    setLoggedIn(true);
+    router.push(href);
+  };
 
-  if (step === 5) {
+  if (step === 4) {
     return (
       <main className="min-h-screen">
         <div className="mx-auto max-w-[640px] px-5 pb-20 pt-[clamp(24px,5vw,56px)]">
@@ -86,7 +67,7 @@ export default function OnboardingClient({
             You&apos;re in.
           </DisplayText>
           <p className="mt-4 max-w-[50ch] text-offscript-muted">
-            {displayName || username || genreSelection.length
+            {username || photo || genres.length || watching.length || myBest.length
               ? "Your choices are saved."
               : "No setup needed."}{" "}
             Anything you skipped can be finished later from your profile.
@@ -94,11 +75,11 @@ export default function OnboardingClient({
           <div className="mt-5 flex flex-wrap gap-3">
             <AccentButton
               className="rounded-[3px]"
-              onClick={() => router.push("/home")}
+              onClick={() => enter("/home")}
             >
               Go to Home
             </AccentButton>
-            <ActionButton onClick={() => router.push("/profile")}>
+            <ActionButton onClick={() => enter("/profile")}>
               Finish my profile
             </ActionButton>
           </div>
@@ -119,12 +100,12 @@ export default function OnboardingClient({
     );
   };
   const next = () =>
-    router.push(step === 4 ? "/onboarding/done" : `/onboarding/${step + 1}`);
+    router.push(step === 3 ? "/onboarding/done" : `/onboarding/${step + 1}`);
   const skipAll = () => router.push("/onboarding/done");
 
   return (
     <main className="min-h-screen">
-      <div className="mx-auto max-w-[640px] px-5 pb-20 pt-[clamp(24px,5vw,56px)]">
+      <div className="mx-auto max-w-[640px] px-5 pb-36 scroll-pb-36 pt-[clamp(24px,5vw,56px)]">
         <header className="mb-7 flex items-center gap-4">
           <Link
             className="shrink-0 font-display text-xl font-black uppercase no-underline [font-stretch:80%]"
@@ -132,8 +113,8 @@ export default function OnboardingClient({
           >
             OFFSCRIPT<i className="text-offscript-lime">.</i>
           </Link>
-          <div className="flex flex-1 gap-1.5" aria-label={`Step ${step} of 4`}>
-            {[1, 2, 3, 4].map((item) => (
+          <div className="flex flex-1 gap-1.5" aria-label={`Step ${step} of 3`}>
+            {[1, 2, 3].map((item) => (
               <span
                 className="h-[3px] flex-1 bg-[#333] data-[active=true]:bg-offscript-lime"
                 key={item}
@@ -141,7 +122,7 @@ export default function OnboardingClient({
               />
             ))}
           </div>
-          <span className="mono">0{step} / 04</span>
+          <span className="mono">0{step} / 03</span>
           <button
             className="text-sm text-offscript-muted underline underline-offset-4"
             type="button"
@@ -157,84 +138,67 @@ export default function OnboardingClient({
               Make yourself at home.
             </DisplayText>
             <p className="mt-3 text-sm text-offscript-muted">
-              Your display name can be anything. Your username is unique to you.
+              Pick a username. A profile picture is optional.
             </p>
-            <div className="my-[18px] flex items-center gap-4">
-              <button
-                className="grid size-24 shrink-0 place-items-center rounded-full text-[30px] font-semibold text-[#171717]"
-                style={{
-                  background: `linear-gradient(135deg,hsl(${avatarHue} 80% 62%),hsl(${avatarHue + 50} 60% 45%))`,
-                }}
-                aria-label="Change profile photo"
-                type="button"
-                onClick={() => setAvatarHue((current) => (current + 80) % 360)}
+            <div className="my-6 flex items-center gap-4">
+              <span
+                aria-hidden="true"
+                className="grid size-24 shrink-0 place-items-center rounded-full border border-[#3a3a3a] bg-offscript-surface bg-cover bg-center text-[30px] font-semibold text-offscript-muted"
+                style={photo ? { backgroundImage: `url(${photo})` } : undefined}
               >
-                {(displayName || "+")[0].toUpperCase()}
-              </button>
-              <div>
-                <button
-                  className="rounded-[3px] border border-offscript-text px-4 py-2 text-[13px]"
-                  type="button"
-                  onClick={() =>
-                    setAvatarHue((current) => (current + 80) % 360)
-                  }
-                >
-                  Change photo
-                </button>
-                <p className="mono mt-1.5">Optional. You can add one later.</p>
-              </div>
-            </div>
-            <div className="grid gap-4">
-              <div>
-                <label
-                  className="mb-1.5 block text-[13px] font-medium"
-                  htmlFor="display-name"
-                >
-                  Display name
-                </label>
-                <input
-                  id="display-name"
-                  className="w-full rounded-[2px] border border-[#333] bg-offscript-surface p-3"
-                  value={displayName}
-                  onChange={(event) => setDisplayName(event.target.value)}
-                  placeholder="What should we call you?"
-                  maxLength={40}
-                />
-              </div>
-              <div>
-                <label
-                  className="mb-1.5 block text-[13px] font-medium"
-                  htmlFor="username"
-                >
-                  Username
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-offscript-muted">
-                    @
-                  </span>
+                {!photo && (username[0]?.toUpperCase() ?? "+")}
+              </span>
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="inline-flex min-h-11 cursor-pointer items-center rounded-[3px] border border-offscript-text px-4 text-[13px] focus-within:outline focus-within:outline-2 focus-within:outline-offscript-lime">
+                  {photo ? "Change picture" : "Add picture"}
                   <input
-                    id="username"
-                    className="w-full rounded-[2px] border border-[#333] bg-offscript-surface p-3 pl-7"
-                    value={username}
-                    onChange={(event) =>
-                      setUsername(
-                        event.target.value
-                          .toLowerCase()
-                          .replace(/[^a-z0-9_]/g, ""),
-                      )
-                    }
-                    placeholder={
-                      displayName.toLowerCase().replace(/[^a-z0-9]+/g, "_") ||
-                      "username"
-                    }
-                    maxLength={20}
+                    className="sr-only"
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file?.type.startsWith("image/")) return;
+                      if (photo) URL.revokeObjectURL(photo);
+                      setPhoto(URL.createObjectURL(file));
+                      event.target.value = "";
+                    }}
                   />
-                </div>
-                <p className="mono mt-1.5">
-                  3–20 characters: letters, numbers and underscores.
-                </p>
+                </label>
+                {photo && (
+                  <button
+                    className="min-h-11 text-sm text-offscript-muted underline underline-offset-4"
+                    type="button"
+                    onClick={() => {
+                      URL.revokeObjectURL(photo);
+                      setPhoto("");
+                    }}
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
             </div>
+            <label className="mb-1.5 block text-[13px] font-medium" htmlFor="username">
+              Username
+            </label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-offscript-muted">
+                @
+              </span>
+              <input
+                id="username"
+                className="w-full rounded-[2px] border border-[#333] bg-offscript-surface p-3 pl-7"
+                value={username}
+                onChange={(event) =>
+                  setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))
+                }
+                placeholder="username"
+                maxLength={20}
+              />
+            </div>
+            <p className="mono mt-1.5">
+              3–20 characters: letters, numbers and underscores.
+            </p>
           </>
         )}
 
@@ -247,98 +211,52 @@ export default function OnboardingClient({
               Help OFFSCRIPT understand the kind of entertainment you enjoy.
               Pick as many as you like.
             </p>
-            <div className="mt-6 grid grid-cols-3 gap-2.5 max-[900px]:grid-cols-2">
-              {genres.map(([genre, hue]) => (
-                <button
-                  className="flex aspect-[3/2] min-w-0 items-end overflow-wrap-anywhere bg-[hsl(var(--genre-hue)_35%_16%)] p-3.5 text-left font-display text-[clamp(22px,3.4vw,30px)] font-black uppercase leading-none [font-stretch:62%] [overflow-wrap:anywhere] aria-pressed:bg-offscript-lime aria-pressed:text-offscript-background max-[900px]:text-[clamp(18px,5.2vw,26px)]"
-                  style={{ "--genre-hue": hue } as React.CSSProperties}
-                  key={genre}
-                  type="button"
-                  aria-pressed={genreSelection.includes(genre)}
-                  onClick={() =>
-                    toggle(genre, genreSelection, setGenreSelection)
-                  }
-                >
-                  {genre}
-                </button>
-              ))}
-            </div>
-            <p className="mono mt-6 text-offscript-lime">Formats</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {formats.map((format) => (
-                <button
-                  className={`rounded-[3px] border px-[13px] py-[6px] text-[13px] ${formatSelection.includes(format) ? "border-offscript-text bg-offscript-text text-offscript-background" : "border-[#333] text-offscript-muted"}`}
-                  key={format}
-                  type="button"
-                  aria-pressed={formatSelection.includes(format)}
-                  onClick={() =>
-                    toggle(format, formatSelection, setFormatSelection)
-                  }
-                >
-                  {format}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <DisplayText
-              as="h1"
-              className="max-w-[14ch] text-[clamp(40px,5vw,60px)]"
-            >
-              Good taste finds good company.
-            </DisplayText>
-            <p className="mt-3 text-sm text-offscript-muted">
-              A few members worth knowing. Follow none, some or all.
-            </p>
-            <div className="mt-5 grid grid-cols-2 gap-x-7 gap-y-0 max-[900px]:grid-cols-1">
-              {suggestions.map(([personUsername, reason]) => {
-                const person = communityPeople.find(
-                  (item) => item.username === personUsername,
-                );
-                if (!person) return null;
-                const isFollowing = followed.includes(personUsername);
+            <div className="mt-6 grid grid-cols-3 gap-x-4 max-[600px]:grid-cols-2" role="group" aria-label="Genres">
+              {genreNames.map((genre) => {
+                const on = genres.includes(genre);
                 return (
-                  <article
-                    className="grid content-start gap-1.5 border-t border-[#333] py-3.5"
-                    key={personUsername}
+                  <button
+                    className={`flex min-h-16 min-w-0 items-center justify-between gap-2 border-t px-3 text-left font-display text-[24px] font-black uppercase leading-none [font-stretch:62%] ${on ? "border-offscript-lime bg-offscript-surface text-offscript-lime shadow-[inset_0_2px_0_#D8FF3E]" : "border-[#3a3a3a] text-offscript-muted hover:text-offscript-text"}`}
+                    key={genre}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggle(genre, genres, setGenres)}
                   >
-                    <Link
-                      className="flex items-center gap-3 no-underline"
-                      href={`/members/${personUsername}`}
-                    >
-                      <Avatar hue={person.hue} size="small" />
-                      <span>
-                        <strong className="block">{person.name}</strong>
-                        <span className="mono">@{person.username}</span>
-                      </span>
-                    </Link>
-                    <p className="why m-0">{reason}</p>
-                    <ActionButton
-                      active={isFollowing}
-                      onClick={() =>
-                        toggle(personUsername, followed, setFollowed)
-                      }
-                    >
-                      {isFollowing ? "Following" : "Follow"}
-                    </ActionButton>
-                  </article>
+                    {genre}
+                    <span aria-hidden="true" className={`font-sans text-sm ${on ? "" : "invisible"}`}>✓</span>
+                  </button>
+                );
+              })}
+            </div>
+            <h2 className="mt-10 text-[17px] font-semibold">What you watch</h2>
+            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="What you watch">
+              {watchOptions.map((option) => {
+                const on = watching.includes(option);
+                return (
+                  <button
+                    className={`min-h-11 rounded-full border px-4 text-sm font-medium ${on ? "border-offscript-lime bg-offscript-lime text-[#171717]" : "border-[#4a4a4a] text-offscript-muted hover:text-offscript-text"}`}
+                    key={option}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggle(option, watching, setWatching)}
+                  >
+                    {on && <span aria-hidden="true">✓ </span>}
+                    {option}
+                  </button>
                 );
               })}
             </div>
           </>
         )}
 
-        {step === 4 && (
+        {step === 3 && (
           <>
             <DisplayText as="h1" className="text-[clamp(40px,5vw,60px)]">
               Your taste. Your picks.
             </DisplayText>
             <p className="mt-3 max-w-[56ch] text-sm text-offscript-muted">
-              My Best is the five films or shows that best represent your taste.
-              It sits on your profile and helps people understand you.
+              My Best is up to five films or shows that represent your taste. Add
+              one now and fill the other places whenever you like.
             </p>
             <div
               className="app-mybest-preview relative mt-5 h-[300px] overflow-hidden"
@@ -375,7 +293,7 @@ export default function OnboardingClient({
               Example arrangement. Yours will use the titles you choose.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <ActionButton onClick={() => router.push("/profile/edit-mybest")}>
+              <ActionButton onClick={() => enter("/profile/edit-mybest?from=onboarding")}>
                 Build My Best
               </ActionButton>
               <button
@@ -398,7 +316,7 @@ export default function OnboardingClient({
           >
             Back
           </button>
-          {step < 4 ? (
+          {step < 3 ? (
             <div className="flex items-center gap-4">
               <button
                 className="text-sm text-offscript-muted underline underline-offset-4"

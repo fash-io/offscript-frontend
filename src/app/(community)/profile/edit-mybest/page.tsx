@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Artwork } from "@/components/media/Artwork";
 import { BackButton } from "@/components/navigation/BackButton";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
@@ -25,11 +25,21 @@ const posterSlots = [
 ] as const;
 
 export default function EditMyBestPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen" />}>
+      <EditMyBest />
+    </Suspense>
+  );
+}
+
+function EditMyBest() {
   const router = useRouter();
+  // From onboarding, start empty and return to finish it.
+  const onboarding = useSearchParams().get("from") === "onboarding";
   const { loggedIn, myBest, setMyBest } = usePrototypeState();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>(() =>
-    myBest.length ? [...myBest] : [...initialMyBest],
+    myBest.length ? [...myBest] : onboarding ? [] : [...initialMyBest],
   );
   if (!loggedIn) return <MembersOnly pageName="Profile" />;
 
@@ -47,23 +57,23 @@ export default function EditMyBestPage() {
   };
   const save = () => {
     setMyBest(selected);
-    router.push("/profile");
+    router.push(onboarding ? "/onboarding/done" : "/profile");
   };
 
   return (
     <main className="mx-auto min-h-screen max-w-content px-page-gutter pb-24 pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:pb-28">
       <BackButton
         className="mono border-b border-offscript-lime bg-transparent p-0 pb-1 text-offscript-text"
-        fallbackHref="/profile"
+        fallbackHref={onboarding ? "/onboarding/3" : "/profile"}
       >
-        ← Profile
+        {onboarding ? "← Back" : "← Profile"}
       </BackButton>
       <DisplayText as="h1" className="mt-4 text-[clamp(48px,9vw,100px)]">
         Edit my best<span className="text-offscript-lime">.</span>
       </DisplayText>
       <p className="why mt-2 max-w-[56ch]">
-        Five titles that represent your taste. Search to add, use the arrows to
-        reorder.
+        Up to five titles that represent your taste. One is enough to save.
+        Search to add, use the arrows to reorder.
       </p>
 
       <div className="mt-6 grid min-w-0 gap-8 min-[901px]:grid-cols-[minmax(0,1fr)_340px] min-[901px]:gap-[clamp(24px,5vw,64px)]">
@@ -219,7 +229,7 @@ export default function EditMyBestPage() {
             <button
               className="min-h-10 rounded-[3px] border border-[#4a4a4a] bg-transparent px-4 text-offscript-text hover:border-offscript-text"
               type="button"
-              onClick={() => router.push("/profile")}
+              onClick={() => router.push(onboarding ? "/onboarding/3" : "/profile")}
             >
               Cancel
             </button>
