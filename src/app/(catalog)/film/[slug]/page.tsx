@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SampleEntity } from "@/components/feed/SampleEntity";
+import { sampleEntity } from "@/lib/data/feed";
 import { FilmDetail } from "@/components/title/FilmDetail";
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
@@ -21,7 +23,7 @@ export async function generateMetadata({
   const title = getTitleBySlug(slug);
   return title?.kind === "Film"
     ? { title: `${title.name} (${title.year}) — OFFSCRIPT.` }
-    : { title: "Film not found — OFFSCRIPT." };
+    : { title: `${sampleEntity(slug, "film")?.name ?? "Film not found"} — OFFSCRIPT.` };
 }
 
 export default function FilmPage({ params }: FilmPageProps) {
@@ -43,6 +45,10 @@ export default function FilmPage({ params }: FilmPageProps) {
 async function FilmContent({ params }: Pick<FilmPageProps, "params">) {
   const { slug } = await params;
   const title = getTitleBySlug(slug);
-  if (!title || title.kind !== "Film") notFound();
+  if (!title || title.kind !== "Film") {
+    const sample = sampleEntity(slug, "film");
+    if (sample) return <SampleEntity entity={sample} />;
+    notFound();
+  }
   return <FilmDetail title={title} />;
 }

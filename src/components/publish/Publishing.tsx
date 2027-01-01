@@ -19,21 +19,25 @@ export type Post = {
   username: string;
   images?: string[];
   at?: PublishContext["at"];
+  /** Set on the member’s own posts. */
+  created?: number;
   seeds?: readonly (readonly [string, string, ...unknown[]])[];
 };
 type Contribution = Post & { id: number };
 
-export type Reply = { id: number; post: string; parent: number | null; body: string; spoiler: boolean; liked: boolean };
+export type Reply = { id: number; post: string; parent: number | null; body: string; spoiler: boolean; liked: boolean; created: number };
 
 type OpenOptions = PublishContext & { kind?: Kind };
 
-const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked">) => void; toggleLike: (id: number) => void; open: (options?: OpenOptions) => void } | null>(null);
+const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked" | "created">) => void; toggleLike: (id: number) => void; open: (options?: OpenOptions) => void } | null>(null);
 
 export function PublishingProvider({ children }: PropsWithChildren) {
   const [items, setItems] = useState<Contribution[]>([]);
   const [replies, setReplies] = useState<Reply[]>([]);
-  const addReply = (reply: Omit<Reply, "id" | "liked">) =>
-    setReplies((current) => [...current, { ...reply, id: current.length + 1, liked: false }]);
+  const addReply = (reply: Omit<Reply, "id" | "liked" | "created">) => {
+    const created = Date.now();
+    setReplies((current) => [...current, { ...reply, id: current.length + 1, liked: false, created }]);
+  };
   const toggleLike = (id: number) =>
     setReplies((current) => current.map((reply) => (reply.id === id ? { ...reply, liked: !reply.liked } : reply)));
   const [seen, setSeen] = useState<Record<string, Post>>({});
@@ -132,8 +136,9 @@ export function PublishingProvider({ children }: PropsWithChildren) {
       const { kind, title, body, primary, focus, at, spoiler, files } = latest.current;
       const id = items.length + 1;
       const key = `mine-${id}`;
+      const created = Date.now();
       setItems((current) => [
-        { id, key, username: "you", kind, primary, focus, at, spoiler, headline: kind === "conversation" ? title.trim() : "", body: body.trim(), images: files.map((file) => URL.createObjectURL(file)) },
+        { id, key, created, username: "you", kind, primary, focus, at, spoiler, headline: kind === "conversation" ? title.trim() : "", body: body.trim(), images: files.map((file) => URL.createObjectURL(file)) },
         ...current,
       ]);
       reset();

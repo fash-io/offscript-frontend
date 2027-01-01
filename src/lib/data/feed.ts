@@ -44,6 +44,14 @@ export const stories: Story[] = [
   { id: "okoro-interview", kind: "industry", weight: "minor", certainty: "Confirmed", source: "Interview", headline: "Dayo Okoro on why he turns down most scripts", detail: "He says he waits for parts where the silence does some of the work.", entities: [okoro], hue: 300, minutesAgo: 5800 },
 ];
 
+/** Where a person, film or series named in a story lives. */
+export const entityHref = ({ id, type }: Entity) =>
+  `/${type === "film" || type === "series" ? type : "people"}/${id}`;
+
+/** Invented entities, which have no catalogue entry of their own. */
+export const sampleEntity = (id: string, ...types: Entity["type"][]) =>
+  (Object.values(entities) as Entity[]).find((entity) => entity.id === id && types.includes(entity.type));
+
 // Sample contributions by members inside other people's conversations.
 export type Reply = { id: string; conversationId: string; username: string; text: string; responses: number; minutesAgo: number };
 
@@ -52,6 +60,8 @@ export const replies: Reply[] = [
   { id: "r2", conversationId: "metropolis-current", username: "sade.s", text: "Watch the shift change again and tell me it isn’t about a Monday commute.", responses: 11, minutesAgo: 240 },
   { id: "r3", conversationId: "phantom-tragic", username: "yinka.reels", text: "Tragic until the unmasking. After that the film picks horror and never looks back.", responses: 18, minutesAgo: 40 },
   { id: "r4", conversationId: "safety-clock", username: "maro.k", text: "Camera placement does half the work: the street below is real, the drop is not what it looks like.", responses: 32, minutesAgo: 1600 },
+  { id: "r5", conversationId: "kid-ending", username: "maro.k", text: "I came round on this after a second watch.", responses: 0, minutesAgo: 6 },
+  { id: "r6", conversationId: "phantom-tragic", username: "sade.s", text: "The quiet stretch is what makes it work for me.", responses: 0, minutesAgo: 52 },
 ];
 
 // Optional context, only where it adds something to the headline.

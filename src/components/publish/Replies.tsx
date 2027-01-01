@@ -14,7 +14,7 @@ export function Replies({ post }: { post: Pick<Post, "key" | "primary" | "focus"
   const [revealed, setRevealed] = useState<string[]>([]);
   const [error, setError] = useState("");
   const thread = [
-    ...(post.seeds ?? []).map(([username, body, spoiler], index) => ({ id: -index - 1, post: id, parent: null, body: String(body), username: String(username), spoiler: spoiler === true, liked: false })),
+    ...(post.seeds ?? []).map(([username, body, spoiler], index) => ({ id: -index - 1, post: id, parent: null, body: String(body), username: String(username), spoiler: spoiler === true, liked: false, created: 0 })),
     ...replies.filter((reply) => reply.post === id).map((reply) => ({ ...reply, username: "you" })),
   ];
   const childrenOf = (parent: number) => thread.filter((reply) => reply.parent === parent);

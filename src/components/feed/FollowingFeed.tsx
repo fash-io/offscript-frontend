@@ -5,21 +5,24 @@ import { useState, type ReactNode } from "react";
 import { EmptyState } from "@/components/app/EmptyState";
 import { SocialPost } from "@/components/app/SocialPost";
 import { StoryCard } from "@/components/feed/StoryCard";
-import { findTitle } from "@/components/feed/titles";
+import { findTitle, titleHref } from "@/components/feed/titles";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
+import { useCovered } from "@/components/publish/useCovered";
+import { usePublishing } from "@/components/publish/Publishing";
 import { communityPeople } from "@/lib/data/community";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { replies, stories } from "@/lib/data/feed";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
+import { subjectNames } from "@/lib/data/subjects";
+import type { SocialConversation } from "@/lib/types/social";
 
-// Following: only what you chose to follow, newest first.
+// Following: only what you chose to follow, ordered by latest meaningful activity.
+// Likes and other minor interactions never move an entry.
 type Item = {
   id: string;
   minutesAgo: number;
-  key: string;
-  reason: string;
   member?: string;
-  node: (quiet: boolean) => ReactNode;
+  node: ReactNode;
 };
 
 const dayOf = (minutes: number) =>
@@ -30,37 +33,71 @@ const nameOf = (username: string) =>
   communityPeople.find((person) => person.username === username)?.name ??
   `@${username}`;
 
-function Label({ reason, quiet }: { reason: string; quiet: boolean }) {
+const meta = "m-0 text-[13px] leading-snug text-offscript-muted";
+const link = "no-underline hover:text-offscript-lime";
+
+function MemberLink({ username }: { username: string }) {
   return (
-    <p className={`mono ${quiet ? "" : "text-offscript-lime"}`}>{reason}</p>
+    <Link className={`${link} font-semibold text-offscript-text`} href={`/members/${username}`}>
+      {nameOf(username)}
+    </Link>
   );
 }
+
+function TitleLink({ slug }: { slug: string }) {
+  const title = findTitle(slug);
+  return title ? (
+    <Link className="inline-block py-1 underline underline-offset-4 hover:text-offscript-lime" href={titleHref(title)}>
+      {title.name}
+    </Link>
+  ) : null;
+}
+
+const headlineOf = (conversation: SocialConversation) =>
+  conversation.spoiler ? "Spoiler discussion" : conversation.headline;
 
 export function FollowingFeed() {
   const { following, followedEntities, followedConversations } =
     usePrototypeState();
+  const { items: posts, replies: ownReplies } = usePublishing();
+  const covered = useCovered();
+  const [now] = useState(() => Date.now());
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
+  const ageOf = (created = now) => Math.max(0, Math.floor((now - created) / 60000));
   const items: Item[] = [];
 
+  for (const post of posts) {
+    const minutesAgo = ageOf(post.created);
+    items.push({
+      id: post.key,
+      minutesAgo,
+      node: (
+        <article className="border-t border-[#333] py-5">
+          <p className={meta}>
+            Your {post.kind} · {formatDiscussionAge(minutesAgo)}
+            {post.primary && ` · ${subjectNames(post.primary, post.focus)}`}
+          </p>
+          <Link className={`${link} mt-2 line-clamp-3 block text-[18px] leading-snug`} href={`/conversations/${post.key}`}>
+            {covered(post) ? "Spoiler, open to reveal." : post.headline || post.body}
+          </Link>
+        </article>
+      ),
+    });
+  }
+
   for (const story of stories) {
-    const entity = story.entities.find((item) => followedEntities.has(item.id));
-    if (!entity) continue;
-    const reason =
-      entity.type === "film"
-        ? `From a film you follow: ${entity.name}`
-        : entity.type === "series"
-          ? `From a show you follow: ${entity.name}`
-          : `Because you follow ${entity.name}`;
+    const followed = story.entities.filter((item) => followedEntities.has(item.id));
+    if (!followed.length) continue;
+    // Only explain the connection when the headline doesn't already make it.
+    const reason = followed.some((item) => story.headline.includes(item.name))
+      ? ""
+      : `You follow ${followed[0].name}`;
     items.push({
       id: story.id,
       minutesAgo: story.minutesAgo,
-      key: entity.id,
-      reason,
-      node: (quiet) => (
-        <StoryCard story={story} reason={reason} quiet={quiet} />
-      ),
+      node: <StoryCard story={story} reason={reason} quiet linked />,
     });
   }
 
@@ -68,116 +105,111 @@ export function FollowingFeed() {
     const conversation = allConversations.find(
       (item) => item.id === reply.conversationId,
     );
+    // Followed conversations carry their replies in their own entry.
     if (
       !conversation ||
       !following.has(reply.username) ||
       followedConversations.has(conversation.id)
     )
       continue;
-    const reason = `Because you follow @${reply.username}`;
     items.push({
       id: reply.id,
       minutesAgo: reply.minutesAgo,
-      key: reply.username,
-      reason,
       member: reply.username,
-      node: (quiet) => (
+      node: (
         <article className="border-t border-[#333] py-5">
-          <Label reason={reason} quiet={quiet} />
-          <p className="mono mt-2">
-            {nameOf(reply.username)} replied ·{" "}
-            {formatDiscussionAge(reply.minutesAgo)}
+          <p className={meta}>
+            <MemberLink username={reply.username} /> replied{" "}
+            {conversation.username === reply.username ? (
+              "in their conversation"
+            ) : (
+              <>
+                to <MemberLink username={conversation.username} />
+              </>
+            )}{" "}
+            · {formatDiscussionAge(reply.minutesAgo)}
           </p>
           <blockquote className="m-0 mt-2 border-l border-offscript-muted pl-3 text-[17px] leading-snug">
             {conversation.spoiler
               ? "Reply hidden: spoiler discussion"
               : reply.text}
           </blockquote>
-          <Link
-            className="mt-3 block text-sm text-offscript-muted no-underline hover:text-offscript-lime"
-            href={`/conversations/${conversation.id}`}
-          >
-            On {nameOf(conversation.username)}’s conversation:{" "}
-            <span className="text-offscript-text">
-              {conversation.spoiler
-                ? "Spoiler discussion"
-                : conversation.headline}
-            </span>
+          <Link className={`${link} mt-3 block text-[15px] font-medium`} href={`/conversations/${conversation.id}`}>
+            {headlineOf(conversation)}
           </Link>
-          <p className="mono mt-2">{reply.responses} responses to this reply</p>
+          <p className={`${meta} mt-1`}>
+            <TitleLink slug={conversation.titleSlug} />
+            {reply.responses > 0 && ` · ${reply.responses} responses`}
+          </p>
         </article>
       ),
     });
   }
 
   for (const conversation of allConversations) {
+    const href = `/conversations/${conversation.id}`;
     if (followedConversations.has(conversation.id)) {
-      const fresh = replies
-        .filter((reply) => reply.conversationId === conversation.id)
-        .sort((a, b) => a.minutesAgo - b.minutesAgo)[0];
+      const mine = ownReplies.filter((reply) => reply.post === conversation.id);
+      const fresh = [
+        ...replies.filter((reply) => reply.conversationId === conversation.id),
+        ...mine.map((reply) => ({
+          username: "",
+          text: reply.spoiler ? "" : reply.body,
+          minutesAgo: ageOf(reply.created),
+        })),
+      ].sort((a, b) => a.minutesAgo - b.minutesAgo)[0];
       const minutesAgo = fresh?.minutesAgo ?? conversation.minutesAgo;
       items.push({
         id: `followed-${conversation.id}`,
         minutesAgo,
-        key: conversation.id,
-        reason: "A conversation you follow",
-        node: (quiet) => (
+        node: (
           <article className="my-3 bg-offscript-surface p-4">
-            <Label reason="A conversation you follow" quiet={quiet} />
-            <Link
-              className="mt-2 block text-[18px] font-medium leading-snug no-underline hover:text-offscript-lime"
-              href={`/conversations/${conversation.id}`}
-            >
-              {conversation.spoiler
-                ? "Spoiler discussion"
-                : conversation.headline}
+            <p className={meta}>Following this conversation</p>
+            <Link className={`${link} mt-2 block text-[18px] font-medium leading-snug`} href={href}>
+              {headlineOf(conversation)}
             </Link>
-            {fresh && !conversation.spoiler && (
+            {fresh?.text && !conversation.spoiler && (
               <p className="m-0 mt-2 line-clamp-2 text-sm text-offscript-muted">
-                {nameOf(fresh.username)}: {fresh.text}
+                {fresh.username ? <MemberLink username={fresh.username} /> : "You"}
+                : {fresh.text}
               </p>
             )}
-            <p className="mono mt-2">
-              {fresh ? "Latest contribution" : "Last activity"} ·{" "}
-              {formatDiscussionAge(minutesAgo)} · {conversation.replies} replies
+            <p className={`${meta} mt-2`}>
+              <TitleLink slug={conversation.titleSlug} /> ·{" "}
+              {conversation.replies + mine.length} replies ·{" "}
+              {fresh ? "updated " : ""}
+              {formatDiscussionAge(minutesAgo)}
             </p>
           </article>
         ),
       });
     } else if (following.has(conversation.username)) {
-      const reason = `Because you follow @${conversation.username}`;
       items.push({
         id: conversation.id,
         minutesAgo: conversation.minutesAgo,
-        key: conversation.username,
-        reason,
         member: conversation.username,
-        node: (quiet) => (
-          <div className="border-t border-[#333] pt-4">
-            <Label reason={reason} quiet={quiet} />
-            {conversation.spoiler ? (
-              <Link
-                className="block py-2 pb-4 text-[15px] no-underline hover:text-offscript-lime"
-                href={`/conversations/${conversation.id}`}
-              >
-                Started a spoiler discussion on{" "}
-                {findTitle(conversation.titleSlug)?.name}
-                <span className="mono mt-1 block">
-                  {conversation.scope ?? "Whole series"} ·{" "}
-                  {conversation.replies} replies ·{" "}
-                  {formatDiscussionAge(conversation.minutesAgo)}
-                </span>
-              </Link>
-            ) : (
-              <>
-                <p className="mono mt-2">Started a conversation</p>
-                <SocialPost
-                  compact
-                  conversation={conversation}
-                  title={findTitle(conversation.titleSlug)}
-                />
-              </>
-            )}
+        node: conversation.spoiler ? (
+          <article className="border-t border-[#333] py-5">
+            <p className={meta}>
+              <MemberLink username={conversation.username} /> ·{" "}
+              {formatDiscussionAge(conversation.minutesAgo)}
+            </p>
+            <Link className={`${link} mt-2 block text-[15px]`} href={href}>
+              Started a spoiler discussion
+            </Link>
+            <p className={`${meta} mt-1`}>
+              <TitleLink slug={conversation.titleSlug} /> ·{" "}
+              {conversation.scope ?? "Whole series"} · {conversation.replies}{" "}
+              replies
+            </p>
+          </article>
+        ) : (
+          <div className="border-t border-[#333] pt-1">
+            <SocialPost
+              compact
+              conversation={conversation}
+              title={findTitle(conversation.titleSlug)}
+            />
           </div>
         ),
       });
@@ -228,7 +260,7 @@ export function FollowingFeed() {
             {day}
           </h2>
         )}
-        {item.node(!newDay && shown[index - 1].key === item.key)}
+        {item.node}
         {lastOfDay &&
           [...hidden]
             .filter(([slot]) => slot.startsWith(`${day}|`))
@@ -238,7 +270,7 @@ export function FollowingFeed() {
               return (
                 <button
                   aria-expanded={open}
-                  className="mono block w-full py-3 text-left underline"
+                  className="block min-h-11 w-full py-3 text-left text-sm text-offscript-muted underline"
                   key={slot}
                   type="button"
                   onClick={() =>
@@ -251,8 +283,8 @@ export function FollowingFeed() {
                   }
                 >
                   {open
-                    ? `Show less from @${username}`
-                    : `Show ${count} more from @${username}`}
+                    ? `Show less from ${nameOf(username)}`
+                    : `Show ${count} more from ${nameOf(username)}`}
                 </button>
               );
             })}

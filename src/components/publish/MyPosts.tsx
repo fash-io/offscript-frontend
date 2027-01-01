@@ -8,7 +8,7 @@ import { usePublishing } from "@/components/publish/Publishing";
 import { subjectNames, type SubjectRef } from "@/lib/data/subjects";
 
 /** The member's own Thoughts and Conversations, newest first. */
-export function MyPosts({ share = false, about, only }: { share?: boolean; about?: SubjectRef; only?: "thought" | "conversation" }) {
+export function MyPosts({ share = false, about, only, promptOnly = false }: { share?: boolean; promptOnly?: boolean; about?: SubjectRef; only?: "thought" | "conversation" }) {
   const { items, replies, open } = usePublishing();
   const covered = useCovered();
   const { requireAuth } = usePrototypeState();
@@ -46,7 +46,7 @@ export function MyPosts({ share = false, about, only }: { share?: boolean; about
             {reply.spoiler ? "Spoiler reply, open to view." : reply.body}
           </Link>
         ))}
-      {shown.map((item) => (
+      {!promptOnly && shown.map((item) => (
         <Link key={item.id} href={`/conversations/mine-${item.id}`} className="block border-t border-white/15 py-4 no-underline">
           <span className="font-mono text-xs uppercase text-[#D8FF3E]">
             {item.kind} · You{item.primary && ` · ${subjectNames(item.primary, item.focus)}`}

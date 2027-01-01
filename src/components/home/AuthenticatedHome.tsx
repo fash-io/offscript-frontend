@@ -69,8 +69,8 @@ export function AuthenticatedHome() {
         }
       >
         <div className="mx-auto max-w-[720px]">
-          <MyPosts share />
-          <SampleActivity tab={tab === "Following" ? "Following" : "For You"} />
+          <MyPosts share promptOnly={tab === "Following"} />
+          {tab === "For You" && <SampleActivity />}
           {tab === "For You" ? <ForYouFeed /> : <FollowingFeed />}
         </div>
       </PreviewStateRegion>

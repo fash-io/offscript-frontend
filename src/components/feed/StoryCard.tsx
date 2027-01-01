@@ -7,7 +7,7 @@ import { findTitle } from "@/components/feed/titles";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { ActionButton } from "@/components/shared/ActionButton";
-import type { Story } from "@/lib/data/feed";
+import { entityHref, type Story } from "@/lib/data/feed";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
 
 const kindLabel = {
@@ -57,11 +57,14 @@ export function StoryCard({
   reason,
   quiet = false,
   decorativeArt = false,
+  linked = false,
 }: {
   story: Story;
   reason: string;
   quiet?: boolean;
   decorativeArt?: boolean;
+  /** Headline and artwork open the story page, and the people and titles in it are links. */
+  linked?: boolean;
 }) {
   const { followedEntities, toggleEntityFollow } = usePrototypeState();
   const [open, setOpen] = useState(false);
@@ -72,6 +75,41 @@ export function StoryCard({
   const toggle = () => setOpen((value) => !value);
   // Invented stories have no imagery, so their lead layout is text-first.
   const leadArt = major && !recognition && Boolean(story.titleSlug);
+  const href = `/news/${story.id}`;
+  const headlineClass = "text-left hover:text-offscript-lime";
+  const headline = (className: string) =>
+    linked ? (
+      <Link className={`${className} no-underline`} href={href}>
+        {story.headline}
+      </Link>
+    ) : (
+      <button
+        aria-controls={open ? panel : undefined}
+        aria-expanded={open}
+        className={className}
+        type="button"
+        onClick={toggle}
+      >
+        {story.headline}
+      </button>
+    );
+  const art = (className: string) => {
+    const image = <Art story={story} className={className} />;
+    if (linked)
+      return (
+        <Link aria-hidden="true" className="block no-underline" href={href} tabIndex={-1}>
+          {image}
+        </Link>
+      );
+    return (
+      <div
+        className={decorativeArt ? "" : "cursor-pointer"}
+        onClick={decorativeArt ? undefined : toggle}
+      >
+        {image}
+      </div>
+    );
+  };
 
   return (
     <article className={`border-t border-[#333] ${major ? "py-7" : "py-5"}`}>
@@ -89,61 +127,46 @@ export function StoryCard({
               : ""
         }
       >
-        {leadArt && (
-          <div
-            className={decorativeArt ? "" : "cursor-pointer"}
-            onClick={decorativeArt ? undefined : toggle}
-          >
-            <Art
-              story={story}
-              className="aspect-[16/9] w-full [container-type:inline-size]"
-            />
-          </div>
-        )}
+        {leadArt && art("aspect-[16/9] w-full [container-type:inline-size]")}
         <div
           className={
             recognition ? "border-l-[3px] border-offscript-lime pl-4" : ""
           }
         >
-          <p className="mono mb-1">
-            {kindLabel[story.kind]} · {feedDate(story.minutesAgo)} ·{" "}
-            {formatDiscussionAge(story.minutesAgo)} ·{" "}
-            <span
-              className={
-                unconfirmed
-                  ? "border border-dashed border-current px-1.5 text-offscript-text"
-                  : ""
-              }
-            >
-              {story.certainty}
-            </span>
-          </p>
+          {linked ? (
+            <p className="m-0 mb-1.5 text-[13px] text-offscript-muted">
+              {kindLabel[story.kind]} · {formatDiscussionAge(story.minutesAgo)}
+              {unconfirmed && (
+                <span className="ml-2 border border-dashed border-current px-1.5 text-offscript-text">
+                  {story.certainty}
+                </span>
+              )}
+            </p>
+          ) : (
+            <p className="mono mb-1">
+              {kindLabel[story.kind]} · {feedDate(story.minutesAgo)} ·{" "}
+              {formatDiscussionAge(story.minutesAgo)} ·{" "}
+              <span
+                className={
+                  unconfirmed
+                    ? "border border-dashed border-current px-1.5 text-offscript-text"
+                    : ""
+                }
+              >
+                {story.certainty}
+              </span>
+            </p>
+          )}
           {story.weight === "minor" ? (
             <h3 className="m-0 text-[18px] font-medium leading-snug">
-              <button
-                aria-controls={open ? panel : undefined}
-                aria-expanded={open}
-                className="text-left hover:text-offscript-lime"
-                type="button"
-                onClick={toggle}
-              >
-                {story.headline}
-              </button>
+              {headline(headlineClass)}
             </h3>
           ) : (
             <DisplayText
               as="h3"
               className={`!leading-[.92] ${major ? "text-[clamp(34px,5vw,52px)]" : "text-[clamp(24px,3.2vw,32px)]"}`}
             >
-              <button
-                aria-controls={open ? panel : undefined}
-                aria-expanded={open}
-                className="text-left uppercase [font:inherit] [letter-spacing:inherit] hover:text-offscript-lime"
-                type="button"
-                onClick={toggle}
-              >
-                {story.headline}
-              </button>
+              {headline(`${headlineClass} uppercase [font:inherit] [letter-spacing:inherit]`)}
             </DisplayText>
           )}
           {open && (
@@ -180,27 +203,35 @@ export function StoryCard({
               </div>
             </div>
           )}
-          <button
-            aria-controls={open ? panel : undefined}
-            aria-expanded={open}
-            className="mt-3 border-b border-offscript-muted text-sm"
-            type="button"
-            onClick={toggle}
-          >
-            {open ? "Show less" : "Read more"}
-          </button>
+          {linked ? (
+            <p className="m-0 mt-2 flex flex-wrap items-center gap-x-4 text-sm">
+              {story.entities.map((entity) => (
+                <Link
+                  key={entity.id}
+                  className="py-1.5 text-offscript-muted underline underline-offset-4 hover:text-offscript-lime"
+                  href={entityHref(entity)}
+                >
+                  {entity.name}
+                </Link>
+              ))}
+              <Link className="ml-auto py-1.5" href={href}>
+                Read story
+              </Link>
+            </p>
+          ) : (
+            <button
+              aria-controls={open ? panel : undefined}
+              aria-expanded={open}
+              className="mt-3 border-b border-offscript-muted text-sm"
+              type="button"
+              onClick={toggle}
+            >
+              {open ? "Show less" : "Read more"}
+            </button>
+          )}
         </div>
-        {story.weight === "standard" && (
-          <div
-            className={decorativeArt ? "" : "cursor-pointer"}
-            onClick={decorativeArt ? undefined : toggle}
-          >
-            <Art
-              story={story}
-              className="aspect-[2/3] w-full [container-type:inline-size]"
-            />
-          </div>
-        )}
+        {story.weight === "standard" &&
+          art("aspect-[2/3] w-full [container-type:inline-size]")}
       </div>
     </article>
   );

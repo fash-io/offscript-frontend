@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { SampleEntity } from "@/components/feed/SampleEntity";
+import { sampleEntity } from "@/lib/data/feed";
 import { industryPeople } from "@/lib/data/people";
 import { slugify } from "@/lib/utils/slug";
 import { IndustryProfile } from "@/components/people/IndustryProfile";
@@ -23,6 +25,10 @@ async function IndustryPersonContent({
 }: Pick<PageProps<"/people/[slug]">, "params">) {
   const { slug } = await params;
   const person = industryPeople.find((candidate) => slugify(candidate.name) === slug);
-  if (!person) notFound();
+  if (!person) {
+    const sample = sampleEntity(slug, "actor", "director");
+    if (sample) return <SampleEntity entity={sample} />;
+    notFound();
+  }
   return <IndustryProfile person={person} />;
 }
