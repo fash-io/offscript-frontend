@@ -33,8 +33,7 @@ export function SampleThought({ thought }: { thought: (typeof sampleThoughts)[nu
       <p className="meta m-0 mt-1">
         <Link className="inline-block py-1 underline underline-offset-4" href={`/film/${thought.subject}`}>
           {thought.title}
-        </Link>{" "}
-        · Sample thought
+        </Link>
       </p>
     </ActivityRow>
   );
