@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageShell } from "@/components/app/PageShell";
-import { SampleActivity } from "@/components/publish/SampleActivity";
 import { HomePrompt } from "@/components/home/HomePrompt";
 import { DiscoverFeed } from "@/components/feed/DiscoverFeed";
 import { FollowingFeed } from "@/components/feed/FollowingFeed";
@@ -73,7 +72,6 @@ export function AuthenticatedHome() {
         }
       >
         <div className="mx-auto max-w-[720px]">
-          {tab === "For You" && <SampleActivity />}
           {tab === "For You" ? <ForYouFeed /> : <FollowingFeed />}
         </div>
       </PreviewStateRegion>

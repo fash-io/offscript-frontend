@@ -51,12 +51,15 @@ export function StoryCard({
   reason,
   decorativeArt = false,
   linked = false,
+  ranked = false,
 }: {
   story: Story;
   reason: string;
   decorativeArt?: boolean;
   /** Headline and artwork open the story page, and the people and titles in it are links. */
   linked?: boolean;
+  /** Sizes the card by the story’s weight, and leaves dividers to the feed. */
+  ranked?: boolean;
 }) {
   const { followedEntities, toggleEntityFollow } = usePrototypeState();
   const [open, setOpen] = useState(false);
@@ -68,6 +71,8 @@ export function StoryCard({
   // Invented stories have no imagery, so their lead layout is text-first.
   const leadArt = major && !recognition && Boolean(story.titleSlug);
   const href = `/news/${story.id}`;
+  // Smaller updates read as editorial lines rather than feature cards.
+  const brief = ranked && !major;
   const headlineClass = "text-left hover:text-offscript-lime";
   const headline = (className: string) =>
     linked ? (
@@ -104,7 +109,7 @@ export function StoryCard({
   };
 
   return (
-    <article className={`border-t border-[#333] ${major ? "py-7" : "py-5"}`}>
+    <article className={ranked ? (major ? "py-7" : "py-4") : `border-t border-[#333] ${major ? "py-7" : "py-5"}`}>
       {reason && (
         <p className="meta m-0 mb-2">
           {reason}
@@ -115,7 +120,7 @@ export function StoryCard({
           major
             ? "grid gap-4"
             : story.weight === "standard"
-              ? "grid grid-cols-[minmax(0,1fr)_96px] items-start gap-4 max-md:grid-cols-[minmax(0,1fr)_72px]"
+              ? `grid items-start gap-4 ${brief ? "grid-cols-[minmax(0,1fr)_64px]" : "grid-cols-[minmax(0,1fr)_96px] max-md:grid-cols-[minmax(0,1fr)_72px]"}`
               : ""
         }
       >
@@ -133,14 +138,14 @@ export function StoryCard({
               </span>
             )}
           </p>
-          {story.weight === "minor" ? (
-            <h3 className="m-0 text-[18px] font-medium leading-snug">
+          {story.weight === "minor" || brief ? (
+            <h3 className={`m-0 font-semibold leading-snug ${story.weight === "minor" ? "text-[16px]" : "text-[19px]"}`}>
               {headline(headlineClass)}
             </h3>
           ) : (
             <DisplayText
               as="h3"
-              className={`!leading-[.92] ${major ? "text-[clamp(34px,5vw,52px)]" : "text-[clamp(24px,3.2vw,32px)]"}`}
+              className={`!leading-[.92] ${major ? (ranked && !recognition && !leadArt ? "text-[clamp(30px,4vw,40px)]" : "text-[clamp(34px,5vw,52px)]") : "text-[clamp(24px,3.2vw,32px)]"}`}
             >
               {headline(`${headlineClass} uppercase [font:inherit] [letter-spacing:inherit]`)}
             </DisplayText>
@@ -180,6 +185,7 @@ export function StoryCard({
             </div>
           )}
           {linked ? (
+            ranked && story.weight === "minor" ? null : (
             <p className="m-0 mt-2 flex flex-wrap items-center gap-x-4 text-sm">
               {story.entities.map((entity) => (
                 <Link
@@ -190,10 +196,13 @@ export function StoryCard({
                   {entity.name}
                 </Link>
               ))}
-              <Link className="ml-auto py-1.5" href={href}>
-                Read story
-              </Link>
+              {!brief && (
+                <Link className="ml-auto py-1.5" href={href}>
+                  Read story
+                </Link>
+              )}
             </p>
+            )
           ) : (
             <button
               aria-controls={open ? panel : undefined}

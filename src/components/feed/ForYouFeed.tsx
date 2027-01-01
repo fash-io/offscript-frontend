@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTasteTwin } from "@/hooks/useTasteTwin";
 import { Artwork } from "@/components/media/Artwork";
 import { Avatar } from "@/components/shared/Avatar";
@@ -10,24 +10,31 @@ import { FollowButton } from "@/components/app/FollowButton";
 import { SocialPost } from "@/components/app/SocialPost";
 import { StoryCard } from "@/components/feed/StoryCard";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
-import { YOUR_WATCHED_TITLES } from "@/lib/data/community";
-import { allConversations } from "@/lib/data/conversation-directory";
+import { socialConversations, YOUR_WATCHED_TITLES } from "@/lib/data/community";
 import { excerpts, stories } from "@/lib/data/feed";
 import { findTitle, titleHref } from "@/components/feed/titles";
+import { sampleThoughts, SampleThought } from "@/components/publish/SampleActivity";
+import { titleGenres } from "@/lib/data/genres";
 
-// For You: each candidate gets a score, then the list is composed so neighbours differ.
+// For You: candidates are scored on relevance, then ordered so neighbours sit well together.
 type Candidate = {
   id: string;
   score: number;
   subject: string;
   member?: string;
   talk?: boolean;
+  /** A lead story: two never want to sit together. */
+  large?: boolean;
+  /** Editorial modules are set apart by space instead of a rule. */
+  open?: boolean;
   node: ReactNode;
 };
 
 const weightScore = { major: 5.5, standard: 2.5, minor: 1 };
 // Popularity is logarithmic and capped below the relevance bonuses.
 const buzz = (replyCount: number) => Math.min(2, Math.log10(replyCount + 1));
+// Only the strongest conversations compete, so the feed is not a directory.
+const CONVERSATION_POOL = 4;
 
 function compose(candidates: Candidate[]) {
   const pool = [...candidates];
@@ -39,6 +46,8 @@ function compose(candidates: Candidate[]) {
     const value = (item: Candidate) =>
       item.score -
       (recent.some((other) => other.subject === item.subject) ? 6 : 0) -
+      (item.talk && recent.at(-1)?.talk ? 1.5 : 0) -
+      (item.large && recent.at(-1)?.large ? 3 : 0) -
       (item.member && recent.some((other) => other.member === item.member)
         ? 4
         : 0) -
@@ -62,10 +71,26 @@ function compose(candidates: Candidate[]) {
 }
 
 export function ForYouFeed() {
-  const { followedEntities, following } = usePrototypeState();
+  const {
+    followedEntities,
+    following,
+    followedConversations,
+    titles: actions,
+  } = usePrototypeState();
   const twin = useTasteTwin(following);
   const watched = (slug?: string) =>
     Boolean(slug && YOUR_WATCHED_TITLES.includes(slug));
+  // Interests come from the genres of what the member has watched or kept.
+  const kept = [...actions.liked, ...actions.watchlist, ...actions.watched];
+  const interests = new Set(
+    [...YOUR_WATCHED_TITLES, ...kept].flatMap((slug) => titleGenres[slug] ?? []),
+  );
+  const affinity = (slug?: string) => {
+    if (!slug) return 0;
+    if (actions.disliked.has(slug)) return -4;
+    const genre = titleGenres[slug]?.some((item) => interests.has(item));
+    return (kept.includes(slug) ? 2 : 0) + (genre ? 0.5 : 0);
+  };
   const candidates: Candidate[] = [];
 
   for (const story of stories) {
@@ -82,40 +107,82 @@ export function ForYouFeed() {
       id: story.id,
       score:
         weightScore[story.weight] +
-        (entity || watched(story.titleSlug) ? 3 : 0) -
+        (entity || watched(story.titleSlug) ? 3 : 0) +
+        affinity(story.titleSlug) -
         story.minutesAgo / 2000,
       subject: story.entities[0].id,
-      node: <StoryCard story={story} reason={reason} />,
+      large: story.weight === "major",
+      node: <StoryCard story={story} reason={reason} linked ranked />,
     });
   }
 
-  for (const conversation of allConversations
-    .filter((item) => !item.spoiler && item.category !== "episode")
-    .slice(0, 7)) {
-    const follows = following.has(conversation.username);
-    const seen = watched(conversation.titleSlug);
+  // Hand-written conversations only: generated series threads read as filler.
+  // Followed conversations live in Following.
+  const talk = socialConversations
+    .filter(
+      (item) =>
+        !item.spoiler &&
+        item.category !== "episode" &&
+        !followedConversations.has(item.id),
+    )
+    .map((conversation) => {
+      const follows = following.has(conversation.username);
+      const seen = watched(conversation.titleSlug);
+      return {
+        conversation,
+        seen,
+        score:
+          (follows ? 1.5 : 0) +
+          (seen ? 2 : 0) +
+          // Room for people and titles the member doesn't know yet.
+          (!follows && !seen ? 2.5 : 0) +
+          affinity(conversation.titleSlug) +
+          buzz(conversation.replies) -
+          conversation.minutesAgo / 2000,
+      };
+    })
+    .sort((a, b) => b.score - a.score)
+    // One per author, so the pool introduces more people.
+    .filter(
+      (item, index, all) =>
+        all.findIndex((other) => other.conversation.username === item.conversation.username) === index,
+    )
+    .slice(0, CONVERSATION_POOL);
+
+  for (const { conversation, seen, score } of talk) {
     const title = findTitle(conversation.titleSlug);
     candidates.push({
       id: conversation.id,
-      score:
-        (follows ? 3 : 0) +
-        (seen ? 2.5 : 0) +
-        buzz(conversation.replies) -
-        conversation.minutesAgo / 2000,
+      score,
       subject: conversation.titleSlug,
       member: conversation.username,
       talk: true,
       node: (
-        <div className="border-t border-[#333]">
-          <SocialPost
-            compact
-            conversation={conversation}
-            title={title}
-            excerpt={excerpts[conversation.id]}
-            context={seen && title ? `You’ve watched ${title.name}` : undefined}
-          />
-        </div>
+        <SocialPost
+          compact
+          conversation={conversation}
+          title={title}
+          excerpt={excerpts[conversation.id]}
+          context={seen && title ? `You’ve watched ${title.name}` : undefined}
+        />
       ),
+    });
+  }
+
+  for (const thought of sampleThoughts) {
+    candidates.push({
+      id: thought.key,
+      score:
+        (following.has(thought.username) ? 2.5 : 0) +
+        (watched(thought.subject) ? 2 : 0) +
+        affinity(thought.subject) +
+        // Stands in for the reply-count signal a conversation gets.
+        2 -
+        thought.minutesAgo / 2000,
+      subject: thought.subject,
+      member: thought.username,
+      talk: true,
+      node: <SampleThought thought={thought} />,
     });
   }
 
@@ -123,12 +190,12 @@ export function ForYouFeed() {
   if (pick) {
     candidates.push({
       id: "feature-pick",
+      open: true,
       score: 5,
       subject: "his-girl-friday",
       node: (
-        <section className="grid grid-cols-[minmax(0,1fr)_150px] items-end gap-4 border-t border-[#333] py-7 max-md:grid-cols-[minmax(0,1fr)_96px]">
+        <section className="grid grid-cols-[minmax(0,1fr)_150px] items-end gap-4 py-9 max-md:grid-cols-[minmax(0,1fr)_96px]">
           <div>
-            <p className="meta m-0 mb-2">Worth discovering</p>
             <DisplayText as="h3" className="mb-3 text-[clamp(30px,4.4vw,46px)]">
               Fast talk, faster plot.
             </DisplayText>
@@ -157,9 +224,10 @@ export function ForYouFeed() {
       id,
       score,
       subject: id,
+      open: true,
       node: (
-        <section className="border-t border-[#333] py-5">
-          <p className="meta m-0 mb-3">{label}</p>
+        <section className="py-8">
+          <h3 className="m-0 mb-3 text-[15px] font-semibold">{label}</h3>
           <div className="grid grid-cols-3 gap-3">
             {list.map((title) => (
               <Link
@@ -176,7 +244,7 @@ export function ForYouFeed() {
       ),
     });
   };
-  strip("feature-overlooked", 3.5, "Overlooked: short, tense, worth a night", [
+  strip("feature-overlooked", 3.5, "Overlooked, short and tense", [
     "d-o-a",
     "detour",
     "carnival-of-souls",
@@ -185,10 +253,11 @@ export function ForYouFeed() {
   if (twin) {
     candidates.push({
       id: "feature-twin",
+      open: true,
       score: 3.5,
       subject: "twin",
       node: (
-        <section className="border-t border-[#333] py-5">
+        <section className="py-8">
           <p className="meta m-0 mb-2">Your taste twin</p>
           <div className="flex items-center gap-3">
             <Avatar hue={twin.person.hue} size="small" />
@@ -219,7 +288,16 @@ export function ForYouFeed() {
     });
   }
 
-  return compose(candidates).map((item) => (
-    <Fragment key={item.id}>{item.node}</Fragment>
+  return compose(candidates).map((item, index, list) => (
+    <div
+      key={item.id}
+      className={
+        index && !item.open && !list[index - 1].open
+          ? "border-t border-white/10"
+          : ""
+      }
+    >
+      {item.node}
+    </div>
   ));
 }
