@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { EmptyState } from "@/components/app/EmptyState";
 import { SocialPost } from "@/components/app/SocialPost";
+import { ActivityRow, nameOf } from "@/components/feed/ActivityRow";
+import { sampleThoughts, SampleThought } from "@/components/publish/SampleActivity";
 import { StoryCard } from "@/components/feed/StoryCard";
 import { findTitle, titleHref } from "@/components/feed/titles";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { usePublishing } from "@/components/publish/Publishing";
-import { communityPeople } from "@/lib/data/community";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { replies, stories } from "@/lib/data/feed";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
@@ -27,10 +28,6 @@ const dayOf = (minutes: number) =>
   minutes < 1440 ? "Today" : minutes < 2880 ? "Yesterday" : "Earlier";
 // Per member, per day section, so one busy day cannot bury the rest.
 const MEMBER_LIMIT = 3;
-const nameOf = (username: string) =>
-  communityPeople.find((person) => person.username === username)?.name ??
-  `@${username}`;
-
 const meta = "meta m-0";
 const link = "no-underline hover:text-offscript-lime";
 
@@ -95,31 +92,49 @@ export function FollowingFeed() {
       minutesAgo: reply.minutesAgo,
       member: reply.username,
       node: (
-        <article className="border-t border-[#333] py-5">
-          <p className={meta}>
-            <MemberLink username={reply.username} /> replied{" "}
-            {conversation.username === reply.username ? (
-              "in their conversation"
-            ) : (
-              <>
-                to <MemberLink username={conversation.username} />
-              </>
-            )}{" "}
-            · {formatDiscussionAge(reply.minutesAgo)}
-          </p>
-          <blockquote className="m-0 mt-2 border-l border-offscript-muted pl-3 text-[17px] leading-snug">
-            {conversation.spoiler
-              ? "Reply hidden: spoiler discussion"
-              : reply.text}
-          </blockquote>
-          <Link className={`${link} mt-3 block text-[15px] font-medium`} href={`/conversations/${conversation.id}`}>
-            {headlineOf(conversation)}
-          </Link>
-          <p className={`${meta} mt-1`}>
-            <TitleLink slug={conversation.titleSlug} />
-            {reply.responses > 0 && ` · ${reply.responses} responses`}
-          </p>
-        </article>
+        <div className="border-t border-[#333]">
+          <ActivityRow
+            light
+            username={reply.username}
+            minutesAgo={reply.minutesAgo}
+            action={
+              conversation.username === reply.username ? (
+                "added to their conversation"
+              ) : (
+                <>
+                  replied to <MemberLink username={conversation.username} />
+                </>
+              )
+            }
+          >
+            <blockquote className="m-0 mt-2 border-l border-offscript-muted pl-3 text-[16px] leading-snug">
+              {conversation.spoiler
+                ? "Reply hidden: spoiler discussion"
+                : reply.text}
+            </blockquote>
+            <Link className={`${link} meta mt-2 block`} href={`/conversations/${conversation.id}`}>
+              In: {headlineOf(conversation)}
+            </Link>
+            <p className={`${meta} mt-1`}>
+              <TitleLink slug={conversation.titleSlug} />
+              {reply.responses > 0 && ` · ${reply.responses} responses`}
+            </p>
+          </ActivityRow>
+        </div>
+      ),
+    });
+  }
+
+  for (const thought of sampleThoughts) {
+    if (!following.has(thought.username)) continue;
+    items.push({
+      id: thought.key,
+      minutesAgo: thought.minutesAgo,
+      member: thought.username,
+      node: (
+        <div className="border-t border-[#333]">
+          <SampleThought thought={thought} />
+        </div>
       ),
     });
   }
@@ -167,24 +182,27 @@ export function FollowingFeed() {
         minutesAgo: conversation.minutesAgo,
         member: conversation.username,
         node: conversation.spoiler ? (
-          <article className="border-t border-[#333] py-5">
-            <p className={meta}>
-              <MemberLink username={conversation.username} /> ·{" "}
-              {formatDiscussionAge(conversation.minutesAgo)}
-            </p>
-            <Link className={`${link} mt-2 block text-[15px]`} href={href}>
-              Started a spoiler discussion
-            </Link>
-            <p className={`${meta} mt-1`}>
-              <TitleLink slug={conversation.titleSlug} /> ·{" "}
-              {conversation.scope ?? "Whole series"} · {conversation.replies}{" "}
-              replies
-            </p>
-          </article>
+          <div className="border-t border-[#333]">
+            <ActivityRow
+              username={conversation.username}
+              minutesAgo={conversation.minutesAgo}
+              action="started a conversation"
+            >
+              <Link className={`${link} mt-2 block text-[18px] font-medium`} href={href}>
+                Spoiler discussion
+              </Link>
+              <p className={`${meta} mt-1`}>
+                <TitleLink slug={conversation.titleSlug} /> ·{" "}
+                {conversation.scope ?? "Whole series"} · {conversation.replies}{" "}
+                replies
+              </p>
+            </ActivityRow>
+          </div>
         ) : (
           <div className="border-t border-[#333] pt-1">
             <SocialPost
               compact
+              action="started a conversation"
               conversation={conversation}
               title={findTitle(conversation.titleSlug)}
             />
@@ -226,46 +244,51 @@ export function FollowingFeed() {
     );
   }
 
+  // Each control stays after the member’s last always-visible entry, so the
+  // extra activity opens right where it was asked for, in time order.
+  const anchors = new Map<string, string>();
+  const seenPerSlot = new Map<string, number>();
+  for (const item of items) {
+    if (!item.member) continue;
+    const slot = `${dayOf(item.minutesAgo)}|${item.member}`;
+    const count = (seenPerSlot.get(slot) ?? 0) + 1;
+    seenPerSlot.set(slot, count);
+    if (count === MEMBER_LIMIT && hidden.has(slot)) anchors.set(item.id, slot);
+  }
+
   return shown.map((item, index) => {
     const day = dayOf(item.minutesAgo);
     const newDay = index === 0 || dayOf(shown[index - 1].minutesAgo) !== day;
-    const lastOfDay =
-      index === shown.length - 1 || dayOf(shown[index + 1].minutesAgo) !== day;
+    const slot = anchors.get(item.id);
+    const username = slot?.split("|")[1] ?? "";
+    const open = slot ? expanded.has(slot) : false;
     return (
-      <div key={item.id}>
+      <div key={item.id} data-entry={item.minutesAgo}>
         {newDay && (
           <h2 className="mt-6 font-display text-[28px] font-black uppercase [font-stretch:62%] first:mt-0">
             {day}
           </h2>
         )}
         {item.node}
-        {lastOfDay &&
-          [...hidden]
-            .filter(([slot]) => slot.startsWith(`${day}|`))
-            .map(([slot, count]) => {
-              const username = slot.split("|")[1];
-              const open = expanded.has(slot);
-              return (
-                <button
-                  aria-expanded={open}
-                  className="block min-h-11 w-full py-3 text-left text-sm text-offscript-muted underline"
-                  key={slot}
-                  type="button"
-                  onClick={() =>
-                    setExpanded((current) => {
-                      const next = new Set(current);
-                      if (next.has(slot)) next.delete(slot);
-                      else next.add(slot);
-                      return next;
-                    })
-                  }
-                >
-                  {open
-                    ? `Show less from ${nameOf(username)}`
-                    : `Show ${count} more from ${nameOf(username)}`}
-                </button>
-              );
-            })}
+        {slot && (
+          <button
+            aria-expanded={open}
+            className="block min-h-11 w-full py-2 pl-[66px] text-left text-sm text-offscript-muted underline"
+            type="button"
+            onClick={() =>
+              setExpanded((current) => {
+                const next = new Set(current);
+                if (next.has(slot)) next.delete(slot);
+                else next.add(slot);
+                return next;
+              })
+            }
+          >
+            {open
+              ? `Show less from ${nameOf(username)}`
+              : `Show ${hidden.get(slot)} more from ${nameOf(username)}`}
+          </button>
+        )}
       </div>
     );
   });

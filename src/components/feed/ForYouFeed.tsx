@@ -11,7 +11,8 @@ import { SocialPost } from "@/components/app/SocialPost";
 import { StoryCard } from "@/components/feed/StoryCard";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { socialConversations, YOUR_WATCHED_TITLES } from "@/lib/data/community";
-import { excerpts, stories } from "@/lib/data/feed";
+import { excerpts, replies, stories } from "@/lib/data/feed";
+import { nameOf } from "@/components/feed/ActivityRow";
 import { findTitle, titleHref } from "@/components/feed/titles";
 import { sampleThoughts, SampleThought } from "@/components/publish/SampleActivity";
 import { titleGenres } from "@/lib/data/genres";
@@ -30,11 +31,12 @@ type Candidate = {
   node: ReactNode;
 };
 
-const weightScore = { major: 5.5, standard: 2.5, minor: 1 };
+// News is part of discovery, but community activity comes first.
+const weightScore = { major: 4, standard: 2, minor: 0.5 };
 // Popularity is logarithmic and capped below the relevance bonuses.
 const buzz = (replyCount: number) => Math.min(2, Math.log10(replyCount + 1));
 // Only the strongest conversations compete, so the feed is not a directory.
-const CONVERSATION_POOL = 4;
+const CONVERSATION_POOL = 6;
 
 function compose(candidates: Candidate[]) {
   const pool = [...candidates];
@@ -44,7 +46,9 @@ function compose(candidates: Candidate[]) {
     const recent = result.slice(-2);
     const inRun = recent.length === 2 && recent.every((item) => item.talk);
     const value = (item: Candidate) =>
-      item.score -
+      item.score +
+      // The feed opens on someone from the community.
+      (!result.length && item.talk ? 10 : 0) -
       (recent.some((other) => other.subject === item.subject) ? 6 : 0) -
       (item.talk && recent.at(-1)?.talk ? 1.5 : 0) -
       (item.large && recent.at(-1)?.large ? 3 : 0) -
@@ -68,6 +72,14 @@ function compose(candidates: Candidate[]) {
     result.push(next);
   }
   return result;
+}
+
+// A line from the conversation itself, where there is one.
+function latestReply(id: string) {
+  const reply = replies
+    .filter((item) => item.conversationId === id)
+    .sort((a, b) => a.minutesAgo - b.minutesAgo)[0];
+  return reply && `${nameOf(reply.username)}: ${reply.text}`;
 }
 
 export function ForYouFeed() {
@@ -107,7 +119,7 @@ export function ForYouFeed() {
       id: story.id,
       score:
         weightScore[story.weight] +
-        (entity || watched(story.titleSlug) ? 3 : 0) +
+        (entity || watched(story.titleSlug) ? 2 : 0) +
         affinity(story.titleSlug) -
         story.minutesAgo / 2000,
       subject: story.entities[0].id,
@@ -159,10 +171,10 @@ export function ForYouFeed() {
       talk: true,
       node: (
         <SocialPost
-          compact
+          action="started a conversation"
           conversation={conversation}
           title={title}
-          excerpt={excerpts[conversation.id]}
+          excerpt={excerpts[conversation.id] ?? latestReply(conversation.id)}
           context={seen && title ? `You’ve watched ${title.name}` : undefined}
         />
       ),

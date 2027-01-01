@@ -19,6 +19,7 @@ export function SocialPost({
   compact = false,
   excerpt,
   context,
+  action,
   replyCount = conversation.replies,
   onConversationOpen,
   onTitleSelect,
@@ -29,6 +30,8 @@ export function SocialPost({
   compact?: boolean;
   excerpt?: string;
   context?: string;
+  /** What the author did, for feeds that mix kinds of activity. */
+  action?: string;
   replyCount?: number;
   onConversationOpen?: () => void;
   onTitleSelect?: () => void;
@@ -135,6 +138,7 @@ export function SocialPost({
               {person?.name ?? `@${conversation.username}`}
             </Link>
             <span className="meta">
+              {action && `${action} · `}
               {formatDiscussionAge(conversation.minutesAgo)}
             </span>
           </div>

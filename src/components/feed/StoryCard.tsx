@@ -70,9 +70,9 @@ export function StoryCard({
   const toggle = () => setOpen((value) => !value);
   // Invented stories have no imagery, so their lead layout is text-first.
   const leadArt = major && !recognition && Boolean(story.titleSlug);
-  const href = `/news/${story.id}`;
   // Smaller updates read as editorial lines rather than feature cards.
-  const brief = ranked && !major;
+  const brief = ranked && !leadArt && !recognition;
+  const href = `/news/${story.id}`;
   const headlineClass = "text-left hover:text-offscript-lime";
   const headline = (className: string) =>
     linked ? (
@@ -145,7 +145,7 @@ export function StoryCard({
           ) : (
             <DisplayText
               as="h3"
-              className={`!leading-[.92] ${major ? (ranked && !recognition && !leadArt ? "text-[clamp(30px,4vw,40px)]" : "text-[clamp(34px,5vw,52px)]") : "text-[clamp(24px,3.2vw,32px)]"}`}
+              className={`!leading-[.92] ${ranked ? "text-[clamp(28px,3.6vw,38px)]" : major ? "text-[clamp(34px,5vw,52px)]" : "text-[clamp(24px,3.2vw,32px)]"}`}
             >
               {headline(`${headlineClass} uppercase [font:inherit] [letter-spacing:inherit]`)}
             </DisplayText>
