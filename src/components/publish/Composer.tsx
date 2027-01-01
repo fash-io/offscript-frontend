@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import { type Draft, type Kind } from "@/components/publish/draft";
+import { missing, type Draft, type Kind } from "@/components/publish/draft";
 import { SubjectMark } from "@/components/publish/SubjectMark";
 import { SubjectPicker, type PickerMode } from "@/components/publish/SubjectPicker";
 import { getSubject, type PublishContext, type SubjectRef } from "@/lib/data/subjects";
@@ -58,7 +58,7 @@ export function Composer({
   setPicking: (mode: PickerMode | null) => void;
   busy: boolean;
   error: string;
-  saved: boolean;
+  saved: "saving" | "saved" | "failed";
   onClose: () => void;
   onDiscard: () => void;
   onPublish: () => void;
@@ -68,7 +68,9 @@ export function Composer({
   const primary = getSubject(draft.primary);
   const offered = getSubject(offer.primary);
   const conversation = draft.kind === "conversation";
-  const ready = Boolean(draft.body.trim() && (!conversation || draft.title.trim()));
+  const needs = missing(draft);
+  const ready = needs.length === 0;
+  const [attempted, setAttempted] = useState(false);
   const started = Boolean(draft.title || draft.body || draft.files.length || draft.primary);
 
   useLayoutEffect(() => {
@@ -83,7 +85,7 @@ export function Composer({
     if (!element) return;
     element.style.height = "auto";
     element.style.height = `${element.scrollHeight}px`;
-  }, [draft.body, draft.kind, draft.files.length, error, picking, opened]);
+  }, [draft.body, draft.kind, draft.files.length, error, picking, opened, attempted]);
 
   // Keep the full-screen mobile composer above the on-screen keyboard.
   useEffect(() => {
@@ -104,12 +106,14 @@ export function Composer({
   }, [dialog]);
 
   const close = () => {
+    setAttempted(false);
     setConfirming(false);
     onClose();
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    setAttempted(!ready);
     if (ready) onPublish();
   };
 
@@ -132,6 +136,7 @@ export function Composer({
       {picking ? (
         <SubjectPicker
           mode={picking}
+          kind={draft.kind}
           primary={draft.primary}
           taken={[draft.primary, ...(picking === "focus" ? draft.focus : [])]}
           recent={recent}
@@ -158,7 +163,7 @@ export function Composer({
                 </button>
               ))}
             </div>
-            <button type="submit" disabled={!ready || busy} className="min-h-11 justify-self-end rounded-full bg-[#d8ff3e] px-5 text-sm font-semibold text-[#171717] disabled:bg-transparent disabled:text-offscript-muted disabled:ring-1 disabled:ring-[var(--color-border)]">
+            <button type="submit" disabled={busy} className={`min-h-11 justify-self-end rounded-full px-5 text-sm font-semibold disabled:opacity-60 ${ready ? "bg-[#d8ff3e] text-[#171717]" : "text-offscript-muted ring-1 ring-[var(--color-border)]"}`}>
               {busy ? "Publishing…" : "Publish"}
             </button>
           </header>
@@ -168,22 +173,26 @@ export function Composer({
               <div className="flex flex-wrap items-center gap-x-4 border-t border-[var(--color-border)] py-2 text-sm">
                 {primary ? (
                   <span className="flex items-center gap-2">
-                    <SubjectMark subject={primary} small />
-                    <button type="button" onClick={() => setPicking("primary")} className="min-h-11 text-left font-semibold underline decoration-offscript-lime decoration-2 underline-offset-4" aria-label={`Subject: ${primary.name}. Change`}>
+                    <SubjectMark subject={primary} />
+                    <span className="min-w-0">
+                    <span className="block font-mono text-[11px] text-offscript-muted">About</span>
+                    <button type="button" onClick={() => setPicking("primary")} className="min-h-8 text-left text-lg font-semibold underline decoration-offscript-lime decoration-2 underline-offset-4" aria-label={`Subject: ${primary.name}. Change`}>
                       {primary.name}
                       {draft.at && ` · S${draft.at.season}${draft.at.episode ? ` E${draft.at.episode}` : ""}`}
                     </button>
+                    </span>
                     <button type="button" onClick={() => change({ primary: undefined, at: undefined, chosen: true })} aria-label={`Remove ${primary.name}`} className={remove}>
                       ×
                     </button>
                   </span>
                 ) : (
-                  <button type="button" onClick={() => setPicking("primary")} className={quiet}>
-                    + Add a subject
+                  <button type="button" onClick={() => setPicking("primary")} className="min-h-11 border border-dashed border-offscript-lime px-4 font-semibold">
+                    {conversation ? "+ Add a subject (optional)" : "+ What’s it about?"}
                   </button>
                 )}
+                {draft.focus.length > 0 && <span className="basis-full font-mono text-[11px] text-offscript-muted">Also about</span>}
                 {draft.focus.map((ref) => (
-                  <span key={ref} className="flex items-center text-offscript-muted">
+                  <span key={ref} className="flex items-center border border-[var(--color-border)] pl-2 text-offscript-muted">
                     {getSubject(ref)?.name}
                     <button type="button" onClick={() => change({ focus: draft.focus.filter((item) => item !== ref) })} aria-label={`Remove ${getSubject(ref)?.name}`} className={remove}>
                       ×
@@ -221,11 +230,11 @@ export function Composer({
               <textarea
                 ref={body}
                 value={draft.body}
-                rows={4}
+                rows={draft.files.length ? 1 : 4}
                 onChange={(event) => change({ body: event.target.value })}
                 aria-label={conversation ? "Opening message" : "Your thought"}
                 placeholder={conversation ? "Set the scene, or ask your question." : "What stayed with you?"}
-                className={`mt-4 min-h-32 shrink-0 grow resize-none overflow-hidden border-0 bg-transparent p-0 leading-relaxed focus-visible:!outline-none placeholder:text-offscript-muted/70 ${conversation ? "text-lg" : "text-[22px] md:text-2xl"}`}
+                className={`mt-4 shrink-0 ${draft.files.length ? "" : "min-h-32 grow"} resize-none overflow-hidden border-0 bg-transparent p-0 leading-relaxed focus-visible:!outline-none placeholder:text-offscript-muted/70 ${conversation ? "text-lg" : "text-[22px] md:text-2xl"}`}
               />
               {draft.files.length > 0 && (
                 <div className="flex shrink-0 gap-2 overflow-x-auto py-3">
@@ -234,8 +243,18 @@ export function Composer({
                   ))}
                 </div>
               )}
+              {draft.spoiler && (
+                <p className="m-0 shrink-0 pb-3 font-mono text-[11px] text-offscript-lime">
+                  {draft.files.length ? "Your text and images will be covered." : "Your text will be covered."}
+                </p>
+              )}
             </div>
 
+            {attempted && !ready && (
+              <p role="alert" className="m-0 px-5 py-2 text-sm md:px-10">
+                To publish: {needs.join(", ")}.
+              </p>
+            )}
             {error && (
               <p role="alert" className="m-0 px-5 py-2 text-sm md:px-10">
                 {error}
@@ -282,7 +301,7 @@ export function Composer({
                   {started && (
                     <>
                       <span aria-live="polite" className="ml-auto font-mono text-[11px] text-offscript-muted">
-                        {saved ? "Draft saved" : "Not saved on this device"}
+                        {saved === "saved" ? "Draft saved" : saved === "saving" ? "Saving…" : "Not saved on this device"}
                       </span>
                       <button type="button" onClick={() => setConfirming(true)} className={quiet}>
                         Discard

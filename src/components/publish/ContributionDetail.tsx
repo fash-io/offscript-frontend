@@ -29,13 +29,6 @@ export function ContributionDetail({ id }: { id: string }) {
 
   const artwork = getSubject(item.primary)?.title;
 
-  const guard = (key: string, spoiler: boolean, body: string) =>
-    covered({ ...item, spoiler }) && !revealed.includes(key) ? (
-      <button type="button" className="block min-h-11 underline" onClick={() => setRevealed([...revealed, key])}>Reveal spoiler</button>
-    ) : (
-      <p className="my-2 whitespace-pre-wrap leading-relaxed">{body}</p>
-    );
-
   return (
     <PageShell>
       <article className="mx-auto w-full max-w-3xl [overflow-wrap:anywhere]">
@@ -56,15 +49,24 @@ export function ContributionDetail({ id }: { id: string }) {
         {artwork && (
           <span className="mt-4 block w-24"><Artwork title={artwork} variant={artwork.shape} /></span>
         )}
-        {item.headline && <h1 className="mt-3 text-3xl font-semibold">{item.headline}</h1>}
-        {guard("post", item.spoiler, item.body)}
-        {!!item.images?.length && !covered(item) && (
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {item.images.map((src, index) => (
-              // eslint-disable-next-line @next/next/no-img-element -- local object URL
-              <img key={src} src={src} alt={`Attachment ${index + 1}`} className="max-h-80 w-full object-contain" />
-            ))}
-          </div>
+        {/* One cover for the title, text and images together. */}
+        {covered(item) && !revealed.includes("post") ? (
+          <button type="button" className="mt-4 block min-h-11 underline" onClick={() => setRevealed([...revealed, "post"])}>
+            Reveal spoiler
+          </button>
+        ) : (
+          <>
+            {item.headline && <h1 className="mt-3 text-3xl font-semibold">{item.headline}</h1>}
+            <p className="my-2 whitespace-pre-wrap leading-relaxed">{item.body}</p>
+            {!!item.images?.length && (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {item.images.map((src, index) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- local object URL
+                  <img key={src} src={src} alt={`Attachment ${index + 1}`} className="max-h-80 w-full object-contain" />
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         <button type="button" aria-pressed={liked} onClick={() => setLiked(!liked)} className="mt-4 min-h-11 border border-white/20 px-4 aria-pressed:border-[#D8FF3E]">{liked ? "Liked" : "Like"}</button>

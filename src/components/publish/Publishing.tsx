@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from "react";
+import { useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { Composer } from "@/components/publish/Composer";
-import { clearDraft, emptyDraft, isWorthKeeping, loadDraft, saveFiles, saveText, type Draft, type Kind } from "@/components/publish/draft";
+import { clearDraft, emptyDraft, isWorthKeeping, loadDraft, missing, saveFiles, saveText, type Draft, type Kind } from "@/components/publish/draft";
 import type { PickerMode } from "@/components/publish/SubjectPicker";
 import { contextFromLocation, type PublishContext, type SubjectRef } from "@/lib/data/subjects";
 
@@ -29,7 +29,7 @@ export type Reply = { id: number; post: string; parent: number | null; body: str
 
 type OpenOptions = PublishContext & { kind?: Kind };
 
-const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked" | "created">) => void; toggleLike: (id: number) => void; open: (options?: OpenOptions) => void; /** Key of the post just published, while its confirmation shows. */ published: string; dismissPublished: () => void; /** Lets a page show that confirmation itself; returns the release. */ claimNotice: () => () => void } | null>(null);
+const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked" | "created">) => void; toggleLike: (id: number) => void; open: (options?: OpenOptions) => void } | null>(null);
 
 export function PublishingProvider({ children }: PropsWithChildren) {
   const [items, setItems] = useState<Contribution[]>([]);
@@ -50,14 +50,11 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   const [picking, setPicking] = useState<PickerMode | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState(true);
-  const [published, setPublished] = useState("");
+  const [saved, setSaved] = useState<"saving" | "saved" | "failed">("saved");
+  // Only the newest write may report the draft as saved.
+  const writes = useRef(0);
+  const router = useRouter();
   const [session, setSession] = useState(0);
-  const [claimed, setClaimed] = useState(false);
-  const claimNotice = useCallback(() => {
-    setClaimed(true);
-    return () => setClaimed(false);
-  }, []);
   const sending = useRef(false);
   const loading = useRef<Promise<void>>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -67,7 +64,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
       .then((stored) => {
         if (stored) setDraft((latest.current = stored));
       })
-      .catch(() => setSaved(false)));
+      .catch(() => setSaved("failed")));
 
   useEffect(() => {
     void restore();
@@ -83,16 +80,20 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     latest.current = value;
     setDraft(value);
     setError("");
+    const write = ++writes.current;
+    setSaved("saving");
     Promise.all([saveText(value), next.files ? saveFiles(value.files) : null])
-      .then(() => setSaved(true))
-      .catch(() => setSaved(false));
+      .then(() => write === writes.current && setSaved("saved"))
+      .catch(() => write === writes.current && setSaved("failed"));
   };
 
   const reset = () => {
     latest.current = emptyDraft;
     setDraft(emptyDraft);
     setOffer({});
-    clearDraft().catch(() => setSaved(false));
+    writes.current++;
+    setSaved("saved");
+    clearDraft().catch(() => setSaved("failed"));
   };
 
   const open = async ({ kind, primary, at }: OpenOptions = {}) => {
@@ -107,7 +108,6 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     }
     setOffer(keeping ? context : {});
     setPicking(null);
-    setPublished("");
     setError("");
     setSession((current) => current + 1);
   };
@@ -130,7 +130,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   };
 
   const publish = async () => {
-    if (sending.current) return;
+    if (sending.current || missing(latest.current).length) return;
     sending.current = true;
     setBusy(true);
     setError("");
@@ -148,7 +148,7 @@ export function PublishingProvider({ children }: PropsWithChildren) {
       ]);
       reset();
       dialog.current?.close();
-      setPublished(key);
+      router.push(`/conversations/${key}`);
     } catch {
       setError("That didn’t publish. Check your connection and try again; your writing is still here.");
     } finally {
@@ -157,23 +157,9 @@ export function PublishingProvider({ children }: PropsWithChildren) {
     }
   };
 
-  useEffect(() => {
-    if (!published) return;
-    const timer = setTimeout(() => setPublished(""), 6000);
-    return () => clearTimeout(timer);
-  }, [published]);
-
   return (
-    <Context.Provider value={{ seen, register, items, replies, addReply, toggleLike, open, published, dismissPublished: () => setPublished(""), claimNotice }}>
+    <Context.Provider value={{ seen, register, items, replies, addReply, toggleLike, open }}>
       {children}
-      {published && !claimed && (
-        <p role="status" className="fixed inset-x-4 bottom-[calc(144px+env(safe-area-inset-bottom,0px))] z-[90] min-[901px]:bottom-6 mx-auto flex max-w-sm items-center justify-between gap-3 border-l-2 border-offscript-lime bg-offscript-surface px-4 py-2 text-offscript-text">
-          Published.
-          <Link href={`/conversations/${published}`} onClick={() => setPublished("")} className="inline-flex min-h-11 items-center underline">
-            View
-          </Link>
-        </p>
-      )}
       <Composer
         opened={session}
         dialog={dialog}

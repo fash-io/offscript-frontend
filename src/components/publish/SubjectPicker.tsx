@@ -11,6 +11,7 @@ const focusTypes = ["film", "series", "person"];
 
 export function SubjectPicker({
   mode,
+  kind,
   primary,
   taken,
   recent,
@@ -18,6 +19,7 @@ export function SubjectPicker({
   onBack,
 }: {
   mode: PickerMode;
+  kind: "thought" | "conversation";
   primary?: SubjectRef;
   taken: (SubjectRef | undefined)[];
   recent: SubjectRef[];
@@ -87,7 +89,7 @@ export function SubjectPicker({
         {needle ? (
           <>
             {list("Results", results)}
-            {results.length === 0 && <p className="text-offscript-muted">Nothing matches “{query}”. A subject is optional, so you can keep writing without one.</p>}
+            {results.length === 0 && <p className="text-offscript-muted">Nothing matches “{query}”. {kind === "thought" ? "A thought needs a subject, so try another name." : "A subject is optional for conversations."}</p>}
           </>
         ) : (
           <>
