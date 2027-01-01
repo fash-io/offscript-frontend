@@ -13,6 +13,7 @@ Each review folder has desktop/mobile source screenshots and one obvious review 
 - `thoughts-conversation/thoughts-conversation-review.html` - thoughts/conversation review
 - `discover/discover-review.html` - discover review
 - `explore/explore-review.html` - explore review
+- `onboarding/onboarding-review.html` - onboarding flow screens and interactive states
 
 The review HTML files embed their screenshots as base64, so they can be opened directly without a running application.
 
