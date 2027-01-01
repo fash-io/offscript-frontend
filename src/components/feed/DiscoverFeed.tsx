@@ -52,7 +52,7 @@ function Debate({ id, slug }: { id?: string; slug?: string }) {
       href={`/conversations/${conversation.id}`}
     >
       “{conversation.headline}”
-      <span className="mono mt-1 block">
+      <span className="meta mt-1 block">
         {conversation.replies} replies · join in
       </span>
     </Link>
@@ -130,7 +130,7 @@ function Trending() {
         shape="l"
         title={first.title}
       />
-      <p className="mono mt-3 text-offscript-lime">{reason(first)}</p>
+      <p className="meta mt-3">{reason(first)}</p>
       <Link
         className="font-display text-[clamp(28px,4vw,44px)] font-black uppercase no-underline [font-stretch:62%] hover:text-offscript-lime"
         href={titleHref(first.title)}
@@ -156,7 +156,7 @@ function Trending() {
               >
                 {item.title.name}
               </Link>
-              <p className="mono m-0">{reason(item)}</p>
+              <p className="meta m-0">{reason(item)}</p>
               <Debate slug={item.slug} />
             </div>
           </article>
@@ -243,7 +243,7 @@ function Person() {
     <section className={shell} id="discover-person">
       <div className="grid items-center gap-6 bg-offscript-surface p-6 md:grid-cols-[minmax(0,1fr)_260px]">
         <div>
-          <p className="mono mb-3 text-offscript-lime">A person worth a look</p>
+          <p className="meta mb-3">A person worth a look</p>
           <Link
             aria-label={`${name}’s profile`}
             className="inline-block"

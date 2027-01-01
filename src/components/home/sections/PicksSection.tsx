@@ -36,7 +36,7 @@ export function PicksSection({
           </h2>
         </CanvasCopy>
         <CanvasCopy x={8} y={3}>
-          <p className="mono text-offscript-lime">Pick of the week</p>
+          <p className="meta">Pick of the week</p>
         </CanvasCopy>
         <CanvasPoster
           linked={linked}
@@ -83,7 +83,7 @@ export function PicksSection({
           m={2}
         />
         <CanvasCopy x={44} y={40}>
-          <p className="mono max-w-[24ch]">{note}</p>
+          <p className="meta max-w-[24ch]">{note}</p>
         </CanvasCopy>
         {!footer && onMessage && (
           <CanvasCopy x={84} y={92} interactive>

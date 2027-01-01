@@ -16,12 +16,6 @@ const kindLabel = {
   title: "Title update",
 } as const;
 
-const feedDate = (minutesAgo: number) =>
-  new Date(Date.UTC(2026, 11, 28, 12) - minutesAgo * 60000).toLocaleDateString(
-    "en-GB",
-    { day: "numeric", month: "short", timeZone: "UTC" },
-  );
-
 function Art({ story, className }: { story: Story; className: string }) {
   const title = story.titleSlug ? findTitle(story.titleSlug) : undefined;
   if (title) {
@@ -55,13 +49,11 @@ function Art({ story, className }: { story: Story; className: string }) {
 export function StoryCard({
   story,
   reason,
-  quiet = false,
   decorativeArt = false,
   linked = false,
 }: {
   story: Story;
   reason: string;
-  quiet?: boolean;
   decorativeArt?: boolean;
   /** Headline and artwork open the story page, and the people and titles in it are links. */
   linked?: boolean;
@@ -114,7 +106,7 @@ export function StoryCard({
   return (
     <article className={`border-t border-[#333] ${major ? "py-7" : "py-5"}`}>
       {reason && (
-        <p className={`mono mb-2 ${quiet ? "" : "text-offscript-lime"}`}>
+        <p className="meta m-0 mb-2">
           {reason}
         </p>
       )}
@@ -133,30 +125,14 @@ export function StoryCard({
             recognition ? "border-l-[3px] border-offscript-lime pl-4" : ""
           }
         >
-          {linked ? (
-            <p className="m-0 mb-1.5 text-[13px] text-offscript-muted">
-              {kindLabel[story.kind]} · {formatDiscussionAge(story.minutesAgo)}
-              {unconfirmed && (
-                <span className="ml-2 border border-dashed border-current px-1.5 text-offscript-text">
-                  {story.certainty}
-                </span>
-              )}
-            </p>
-          ) : (
-            <p className="mono mb-1">
-              {kindLabel[story.kind]} · {feedDate(story.minutesAgo)} ·{" "}
-              {formatDiscussionAge(story.minutesAgo)} ·{" "}
-              <span
-                className={
-                  unconfirmed
-                    ? "border border-dashed border-current px-1.5 text-offscript-text"
-                    : ""
-                }
-              >
+          <p className="meta m-0 mb-1.5">
+            {kindLabel[story.kind]} · {formatDiscussionAge(story.minutesAgo)}
+            {unconfirmed && (
+              <span className="ml-2 border border-dashed border-current px-1.5 text-offscript-text">
                 {story.certainty}
               </span>
-            </p>
-          )}
+            )}
+          </p>
           {story.weight === "minor" ? (
             <h3 className="m-0 text-[18px] font-medium leading-snug">
               {headline(headlineClass)}
@@ -175,7 +151,7 @@ export function StoryCard({
               className="mt-3 max-w-[56ch] border-l border-[#444] bg-offscript-surface p-4"
             >
               <p className="m-0 text-sm leading-relaxed">{story.detail}</p>
-              <p className="mono mt-2">
+              <p className="meta mt-2">
                 Source: {story.source}.{story.real ? "" : " Sample story."}
               </p>
               {story.conversationId && (

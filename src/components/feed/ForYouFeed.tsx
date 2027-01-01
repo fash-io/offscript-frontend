@@ -72,10 +72,11 @@ export function ForYouFeed() {
     if (story.certainty === "Speculation" || story.certainty === "Rumour")
       continue;
     const entity = story.entities.find((item) => followedEntities.has(item.id));
-    const reason = entity
-      ? `Because you follow ${entity.name}`
-      : watched(story.titleSlug)
-        ? `Because you watched ${story.entities[0].name}`
+    // Only explain the connection when the headline doesn’t already make it.
+    const known = entity ?? (watched(story.titleSlug) ? story.entities[0] : undefined);
+    const reason =
+      known && !story.headline.includes(known.name)
+        ? `You ${entity ? "follow" : "watched"} ${known.name}`
         : "";
     candidates.push({
       id: story.id,
@@ -127,7 +128,7 @@ export function ForYouFeed() {
       node: (
         <section className="grid grid-cols-[minmax(0,1fr)_150px] items-end gap-4 border-t border-[#333] py-7 max-md:grid-cols-[minmax(0,1fr)_96px]">
           <div>
-            <p className="mono mb-2 text-offscript-lime">Worth discovering</p>
+            <p className="meta m-0 mb-2">Worth discovering</p>
             <DisplayText as="h3" className="mb-3 text-[clamp(30px,4.4vw,46px)]">
               Fast talk, faster plot.
             </DisplayText>
@@ -158,7 +159,7 @@ export function ForYouFeed() {
       subject: id,
       node: (
         <section className="border-t border-[#333] py-5">
-          <p className="mono mb-3 text-offscript-lime">{label}</p>
+          <p className="meta m-0 mb-3">{label}</p>
           <div className="grid grid-cols-3 gap-3">
             {list.map((title) => (
               <Link
@@ -167,7 +168,7 @@ export function ForYouFeed() {
                 key={title.name}
               >
                 <Artwork title={title} variant="l" preferStill />
-                <span className="mono mt-1.5 block">{title.name}</span>
+                <span className="meta mt-1.5 block">{title.name}</span>
               </Link>
             ))}
           </div>
@@ -188,7 +189,7 @@ export function ForYouFeed() {
       subject: "twin",
       node: (
         <section className="border-t border-[#333] py-5">
-          <p className="mono mb-2 text-offscript-lime">Your taste twin</p>
+          <p className="meta m-0 mb-2">Your taste twin</p>
           <div className="flex items-center gap-3">
             <Avatar hue={twin.person.hue} size="small" />
             <Link
@@ -196,7 +197,7 @@ export function ForYouFeed() {
               href={`/members/${twin.person.username}`}
             >
               <b className="block">{twin.person.name}</b>
-              <span className="mono">
+              <span className="meta">
                 You both watched {twin.shared.map((t) => t.name).join(", ")}
               </span>
             </Link>

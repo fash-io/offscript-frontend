@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { Composer } from "@/components/publish/Composer";
 import { clearDraft, emptyDraft, isWorthKeeping, loadDraft, saveFiles, saveText, type Draft, type Kind } from "@/components/publish/draft";
@@ -29,7 +29,7 @@ export type Reply = { id: number; post: string; parent: number | null; body: str
 
 type OpenOptions = PublishContext & { kind?: Kind };
 
-const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked" | "created">) => void; toggleLike: (id: number) => void; open: (options?: OpenOptions) => void } | null>(null);
+const Context = createContext<{ items: Contribution[]; seen: Record<string, Post>; register: (post: Post) => void; replies: Reply[]; addReply: (reply: Omit<Reply, "id" | "liked" | "created">) => void; toggleLike: (id: number) => void; open: (options?: OpenOptions) => void; /** Key of the post just published, while its confirmation shows. */ published: string; dismissPublished: () => void; /** Lets a page show that confirmation itself; returns the release. */ claimNotice: () => () => void } | null>(null);
 
 export function PublishingProvider({ children }: PropsWithChildren) {
   const [items, setItems] = useState<Contribution[]>([]);
@@ -53,6 +53,11 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   const [saved, setSaved] = useState(true);
   const [published, setPublished] = useState("");
   const [session, setSession] = useState(0);
+  const [claimed, setClaimed] = useState(false);
+  const claimNotice = useCallback(() => {
+    setClaimed(true);
+    return () => setClaimed(false);
+  }, []);
   const sending = useRef(false);
   const loading = useRef<Promise<void>>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -159,10 +164,10 @@ export function PublishingProvider({ children }: PropsWithChildren) {
   }, [published]);
 
   return (
-    <Context.Provider value={{ seen, register, items, replies, addReply, toggleLike, open }}>
+    <Context.Provider value={{ seen, register, items, replies, addReply, toggleLike, open, published, dismissPublished: () => setPublished(""), claimNotice }}>
       {children}
-      {published && (
-        <p role="status" className="fixed inset-x-4 bottom-36 z-[90] min-[901px]:bottom-24 mx-auto flex max-w-sm items-center justify-between gap-3 border-l-2 border-offscript-lime bg-offscript-surface px-4 py-2 text-offscript-text">
+      {published && !claimed && (
+        <p role="status" className="fixed inset-x-4 bottom-20 z-[90] min-[901px]:bottom-6 mx-auto flex max-w-sm items-center justify-between gap-3 border-l-2 border-offscript-lime bg-offscript-surface px-4 py-2 text-offscript-text">
           Published.
           <Link href={`/conversations/${published}`} onClick={() => setPublished("")} className="inline-flex min-h-11 items-center underline">
             View

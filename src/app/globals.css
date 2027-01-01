@@ -49,6 +49,10 @@
   .mono {
     @apply font-mono text-xs font-normal leading-[1.4] text-offscript-muted;
   }
+  /* Supporting information: who, when, how many. */
+  .meta {
+    @apply font-sans text-[13px] font-normal leading-snug text-offscript-muted;
+  }
   .why {
     @apply font-sans text-sm italic text-offscript-muted;
   }

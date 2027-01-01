@@ -134,14 +134,13 @@ export function SocialPost({
             >
               {person?.name ?? `@${conversation.username}`}
             </Link>
-            <span className="mono">
-              @{conversation.username} ·{" "}
+            <span className="meta">
               {formatDiscussionAge(conversation.minutesAgo)}
             </span>
           </div>
           {title ? (
             <Link
-              className="mono mt-1 flex items-center gap-2 no-underline"
+              className="meta mt-1 flex items-center gap-2 no-underline"
               href={
                 title.kind === "Series"
                   ? `/series/${slugify(title.name)}`
@@ -151,7 +150,7 @@ export function SocialPost({
               {title.name} · {title.year}
             </Link>
           ) : (
-            <span className="mono mt-1 block">General entertainment</span>
+            <span className="meta mt-1 block">General entertainment</span>
           )}
           <div className="mt-2">{headline}</div>
           {excerpt && !conversation.spoiler && (
@@ -159,8 +158,8 @@ export function SocialPost({
               {excerpt}
             </p>
           )}
-          {context && <p className="mono mt-1.5">{context}</p>}
-          <div className="mt-2 flex flex-wrap gap-5 font-mono text-xs text-offscript-muted">
+          {context && <p className="meta mt-1.5">{context}</p>}
+          <div className="meta mt-2 flex flex-wrap gap-5">
             <button
               aria-pressed={reacted}
               className={`md:hover:text-offscript-text ${
@@ -169,7 +168,7 @@ export function SocialPost({
               type="button"
               onClick={react}
             >
-              ♡ {conversation.replies + (reacted ? 1 : 0)}
+              {reacted ? "♥ Liked" : "♡ Like"}
             </button>
             {onConversationOpen ? (
               <button

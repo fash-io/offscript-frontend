@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PageShell } from "@/components/app/PageShell";
 import { SampleActivity } from "@/components/publish/SampleActivity";
-import { MyPosts } from "@/components/publish/MyPosts";
+import { HomePrompt } from "@/components/home/HomePrompt";
 import { DiscoverFeed } from "@/components/feed/DiscoverFeed";
 import { FollowingFeed } from "@/components/feed/FollowingFeed";
 import { ForYouFeed } from "@/components/feed/ForYouFeed";
@@ -45,7 +45,10 @@ export function AuthenticatedHome() {
     return (
       <main className="pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
         <h1 className="sr-only">Home</h1>
-        <div className="px-page-gutter">{tabBar}</div>
+        <div className="px-page-gutter">
+          {tabBar}
+          <HomePrompt />
+        </div>
         <DiscoverFeed />
       </main>
     );
@@ -55,6 +58,7 @@ export function AuthenticatedHome() {
     <PageShell>
       <h1 className="sr-only">Home</h1>
       {tabBar}
+      <HomePrompt />
       <PreviewStateRegion
         region={tab === "Following" ? "following" : "feed"}
         emptyActions={
@@ -69,7 +73,6 @@ export function AuthenticatedHome() {
         }
       >
         <div className="mx-auto max-w-[720px]">
-          <MyPosts share promptOnly={tab === "Following"} />
           {tab === "For You" && <SampleActivity />}
           {tab === "For You" ? <ForYouFeed /> : <FollowingFeed />}
         </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CreateButton } from "@/components/publish/Publishing";
+import { CreateButton, usePublishing } from "@/components/publish/Publishing";
 import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { InitialAvatar } from "@/components/shared/InitialAvatar";
@@ -22,6 +22,8 @@ export function ApplicationNavigation() {
   const [searchText, setSearchText] = useState("");
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const { openQuickView } = useQuickView();
+  // Home has its own publishing prompt, so navigation offers no second one there.
+  const onHome = pathname === routes.home || pathname === routes.appHome;
   const homeHref = loggedIn ? routes.appHome : routes.home;
   const isConversationDetail = pathname.startsWith(`${routes.conversations}/`);
 
@@ -105,7 +107,7 @@ export function ApplicationNavigation() {
             >
               Search
             </button>
-            <CreateButton />
+            {!onHome && <CreateButton />}
             {loggedIn ? (
               <>
                 <Link
@@ -149,6 +151,7 @@ export function ApplicationNavigation() {
                 open={profileMenuOpen}
                 setOpen={setProfileMenuOpen}
                 onLogout={() => setLoggedIn(false)}
+                canWrite={!onHome}
               />
             ) : (
               <Link
@@ -163,10 +166,6 @@ export function ApplicationNavigation() {
       </header>
 
       {!isConversationDetail && (
-        <>
-        <div className="fixed bottom-20 right-4 z-40 border border-white/20 bg-[#242424] px-4 py-3 empty:hidden min-[901px]:hidden">
-          <CreateButton />
-        </div>
         <nav
           className="fixed inset-x-0 bottom-0 z-50 hidden min-h-mobile-nav items-center justify-around border-t border-[#333] bg-[rgba(23,23,23,.94)] px-1 pb-[env(safe-area-inset-bottom,0px)] pt-1.5 backdrop-blur-xl max-[900px]:flex"
           aria-label="Primary mobile navigation"
@@ -195,7 +194,6 @@ export function ApplicationNavigation() {
             ),
           )}
         </nav>
-        </>
       )}
 
       {searchOpen && (
@@ -227,11 +225,15 @@ function ProfileMenu({
   open,
   setOpen,
   onLogout,
+  canWrite = false,
 }: {
+  canWrite?: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
   onLogout: () => void;
 }) {
+  const { open: compose } = usePublishing();
+
   return (
     <div className="relative">
       <button
@@ -249,6 +251,19 @@ function ProfileMenu({
           className="absolute right-0 top-[calc(100%+12px)] z-[60] flex min-w-[180px] flex-col border border-[#333] bg-offscript-surface py-1 shadow-[0_16px_40px_rgba(0,0,0,.4)]"
           role="menu"
         >
+          {canWrite && (
+            <button
+              className="px-3.5 py-2.5 text-left text-sm hover:bg-[#333]"
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                compose();
+              }}
+            >
+              Write
+            </button>
+          )}
           <Link
             className="px-3.5 py-2.5 text-sm text-offscript-muted no-underline hover:bg-[#333] hover:text-offscript-text"
             href={routes.profile}

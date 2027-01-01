@@ -5,8 +5,8 @@ import { usePublishing } from "@/components/publish/Publishing";
 import { titleRef } from "@/lib/data/subjects";
 
 const thoughts = [
-  { key: "sample-thought-1", subject: "nosferatu", username: "dami.d", body: "A shadow on a staircase still does more than most effects budgets." },
-  { key: "sample-thought-2", subject: "metropolis", username: "yinka.reels", body: "I watched Metropolis for the sets and stayed for the faces." },
+  { key: "sample-thought-1", subject: "nosferatu", title: "Nosferatu", username: "dami.d", name: "Dami Dosunmu", body: "A shadow on a staircase still does more than most effects budgets." },
+  { key: "sample-thought-2", subject: "metropolis", title: "Metropolis", username: "yinka.reels", name: "Yinka Bello", body: "I watched Metropolis for the sets and stayed for the faces." },
 ];
 
 /** Clearly labelled sample Thoughts for the For You feed. */
@@ -24,8 +24,8 @@ export function SampleActivity() {
         router.push(`/conversations/${thought.key}`);
       }}
     >
-      <span className="block font-mono text-xs uppercase text-offscript-muted">
-        Sample · Thought · @{thought.username} · {thought.subject}
+      <span className="meta block">
+        {thought.name} on {thought.title} · Sample thought
       </span>
       <span className="mt-2 block text-lg">{thought.body}</span>
     </button>

@@ -7,13 +7,11 @@ import { SocialPost } from "@/components/app/SocialPost";
 import { StoryCard } from "@/components/feed/StoryCard";
 import { findTitle, titleHref } from "@/components/feed/titles";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
-import { useCovered } from "@/components/publish/useCovered";
 import { usePublishing } from "@/components/publish/Publishing";
 import { communityPeople } from "@/lib/data/community";
 import { allConversations } from "@/lib/data/conversation-directory";
 import { replies, stories } from "@/lib/data/feed";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
-import { subjectNames } from "@/lib/data/subjects";
 import type { SocialConversation } from "@/lib/types/social";
 
 // Following: only what you chose to follow, ordered by latest meaningful activity.
@@ -33,7 +31,7 @@ const nameOf = (username: string) =>
   communityPeople.find((person) => person.username === username)?.name ??
   `@${username}`;
 
-const meta = "m-0 text-[13px] leading-snug text-offscript-muted";
+const meta = "meta m-0";
 const link = "no-underline hover:text-offscript-lime";
 
 function MemberLink({ username }: { username: string }) {
@@ -59,33 +57,13 @@ const headlineOf = (conversation: SocialConversation) =>
 export function FollowingFeed() {
   const { following, followedEntities, followedConversations } =
     usePrototypeState();
-  const { items: posts, replies: ownReplies } = usePublishing();
-  const covered = useCovered();
+  const { replies: ownReplies } = usePublishing();
   const [now] = useState(() => Date.now());
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
   const ageOf = (created = now) => Math.max(0, Math.floor((now - created) / 60000));
   const items: Item[] = [];
-
-  for (const post of posts) {
-    const minutesAgo = ageOf(post.created);
-    items.push({
-      id: post.key,
-      minutesAgo,
-      node: (
-        <article className="border-t border-[#333] py-5">
-          <p className={meta}>
-            Your {post.kind} · {formatDiscussionAge(minutesAgo)}
-            {post.primary && ` · ${subjectNames(post.primary, post.focus)}`}
-          </p>
-          <Link className={`${link} mt-2 line-clamp-3 block text-[18px] leading-snug`} href={`/conversations/${post.key}`}>
-            {covered(post) ? "Spoiler, open to reveal." : post.headline || post.body}
-          </Link>
-        </article>
-      ),
-    });
-  }
 
   for (const story of stories) {
     const followed = story.entities.filter((item) => followedEntities.has(item.id));
@@ -97,7 +75,7 @@ export function FollowingFeed() {
     items.push({
       id: story.id,
       minutesAgo: story.minutesAgo,
-      node: <StoryCard story={story} reason={reason} quiet linked />,
+      node: <StoryCard story={story} reason={reason} linked />,
     });
   }
 
