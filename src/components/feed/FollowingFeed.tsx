@@ -1,5 +1,7 @@
 "use client";
 
+import { profileExtras } from "@/lib/data/industry-profile";
+import { slugify } from "@/lib/utils/slug";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { EmptyState } from "@/components/app/EmptyState";
@@ -86,6 +88,28 @@ export function FollowingFeed() {
       minutesAgo: story.minutesAgo,
       node: <StoryCard story={story} reason={reason} linked />,
     });
+  }
+
+  // Confirmed projects and conversations for followed industry people.
+  const peopleSlugs = new Set<string>();
+  for (const name of following) {
+    const profile = profileExtras[slugify(name)];
+    if (!profile) continue;
+    profile.credits?.forEach((credit) => peopleSlugs.add(slugify(credit.name)));
+    profile.upcoming?.forEach((project) =>
+      items.push({
+        id: `${name}-${project.name}`,
+        minutesAgo: 60 * 24,
+        node: (
+          <div className="border-t border-[#333] py-4">
+            <p className={meta}>Upcoming from {name}</p>
+            <Link className={`${link} mt-1 block`} href={`/people/${slugify(name)}`}>
+              {project.name} · {project.detail}
+            </Link>
+          </div>
+        ),
+      }),
+    );
   }
 
   for (const reply of replies) {
@@ -198,7 +222,7 @@ export function FollowingFeed() {
           </article>
         ),
       });
-    } else if (following.has(conversation.username)) {
+    } else if (following.has(conversation.username) || peopleSlugs.has(conversation.titleSlug)) {
       items.push({
         id: conversation.id,
         minutesAgo: conversation.minutesAgo,
