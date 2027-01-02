@@ -57,7 +57,9 @@ export function CollectionPreview({
     >
       <Art
         aria-label={splitLinks ? `Open ${collection.title}` : undefined}
-        className="relative block h-[200px] overflow-hidden bg-[hsl(35_40%_14%)]"
+        className={`relative block overflow-hidden bg-[hsl(35_40%_14%)] ${
+          splitLinks ? "h-[clamp(220px,25vw,320px)]" : "h-[200px]"
+        }`}
         href={href}
       >
         {collection.titleSlugs.slice(0, 3).map((slug, index) => {

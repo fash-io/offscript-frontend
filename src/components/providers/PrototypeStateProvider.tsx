@@ -74,8 +74,15 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
   const [followedCollections, setFollowedCollections] = useState<
     ReadonlySet<string>
   >(() => new Set());
+  // Sample saves so the Library has collections to browse.
   const [savedCollections, setSavedCollections] = useState<ReadonlySet<string>>(
-    () => new Set(),
+    () =>
+      new Set([
+        "the-slow-burn-shelf",
+        "rainy-day-slow-cinema",
+        "films-that-end-too-early",
+        "quiet-films-loud-feelings",
+      ]),
   );
   const [myBest, setMyBest] = useState<string[]>([]);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -176,6 +183,11 @@ export function PrototypeStateProvider({ children }: PropsWithChildren) {
             const actionSet = next[action];
             if (actionSet.has(slug)) actionSet.delete(slug);
             else actionSet.add(slug);
+            // A watched title leaves the queues; reactions are left alone.
+            if (action === "watched" && actionSet.has(slug)) {
+              next.watchlist.delete(slug);
+              next.watching.delete(slug);
+            }
             if (action === "liked" && actionSet.has(slug))
               next.disliked.delete(slug);
             if (action === "disliked" && actionSet.has(slug))

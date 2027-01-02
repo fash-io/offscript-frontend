@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import CollectionDetailClient from "@/components/collections/CollectionDetailClient";
-import { allCollections } from "@/lib/data/collections";
+import { allCollections, myCollections } from "@/lib/data/collections";
 import { slugify } from "@/lib/utils/slug";
 import { PageShell } from "@/components/app/PageShell";
 
@@ -48,7 +48,7 @@ function CollectionLoading() {
 }
 
 export function generateStaticParams() {
-  return allCollections.map((collection) => ({
+  return [...allCollections, ...myCollections].map((collection) => ({
     slug: slugify(collection.title),
   }));
 }
@@ -67,7 +67,7 @@ async function CollectionContent({
   params,
 }: Pick<PageProps<"/collections/[slug]">, "params">) {
   const { slug } = await params;
-  const collection = allCollections.find(
+  const collection = [...allCollections, ...myCollections].find(
     (item) => slugify(item.title) === slug,
   );
   if (!collection) notFound();

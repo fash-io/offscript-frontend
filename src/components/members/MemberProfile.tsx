@@ -13,6 +13,8 @@ import { PreviewStateRegion } from "@/components/layout/PreviewStateBoundary";
 import { TabList } from "@/components/shared/TabList";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { allConversations } from "@/lib/data/conversation-directory";
+import { CollectionStack } from "@/components/collections/CollectionStack";
+import { allCollections } from "@/lib/data/collections";
 import { filmCollections } from "@/lib/data/community";
 import type { CommunityPerson } from "@/lib/types/social";
 import { titles } from "@/lib/data/titles";
@@ -207,29 +209,35 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
             Public collections
           </DisplayText>
           {publicCollections.length ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))]  md:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
-              {publicCollections.map((collection) => (
-                <article key={collection.title}>
-                  <div className="flex h-[120px] overflow-hidden bg-offscript-surface p-3">
-                    {collection.slugs.slice(0, 4).map((slug) => {
-                      const title = titleForSlug(slug);
-                      return title ? (
-                        <span
-                          className="-mr-[14px] block w-[56px] border-2 border-offscript-surface"
-                          key={slug}
-                        >
-                          <Artwork title={title} variant={title.shape} />
+            <ul className="m-0 grid list-none gap-x-8 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {publicCollections.map((collection) => {
+                // Only collections with a page of their own are links.
+                const linked = allCollections.some(
+                  (item) => item.title === collection.title,
+                );
+                const Card = linked ? Link : "div";
+                return (
+                  <li className="border-t border-[#333]" key={collection.title}>
+                    <Card
+                      className="flex items-center gap-3 py-2.5 no-underline"
+                      href={`/collections/${slugify(collection.title)}`}
+                    >
+                      <span className="flex-none">
+                        <CollectionStack slugs={collection.slugs} />
+                      </span>
+                      <span className="min-w-0">
+                        <b className="block text-[15px] leading-snug">
+                          {collection.title}
+                        </b>
+                        <span className="mono">
+                          {collection.slugs.length} titles
                         </span>
-                      ) : null;
-                    })}
-                  </div>
-                  <b className="mt-2 block">{collection.title}</b>
-                  <span className="mono">
-                    {collection.slugs.length} titles · Collection
-                  </span>
-                </article>
-              ))}
-            </div>
+                      </span>
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
           ) : (
             <p className="mono">No public collections yet.</p>
           )}

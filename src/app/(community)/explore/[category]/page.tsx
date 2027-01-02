@@ -296,7 +296,7 @@ async function ExploreCategoryContent({
           <div className="mt-20 border-t border-[#333] pt-8">
             <p className="mono mb-5 text-offscript-lime">OFFSCRIPT Editorial</p>
             {sortCollections(editorial).length ? (
-              <div className="grid grid-cols-3 gap-x-7 gap-y-10 max-md:grid-cols-1">
+              <div className="grid grid-cols-2 gap-x-7 gap-y-10 max-md:grid-cols-1">
                 {sortCollections(editorial).map((collection) => (
                   <CollectionPreview
                     collection={collection}

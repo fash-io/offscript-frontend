@@ -1,5 +1,7 @@
 "use client";
 
+import { slugify } from "@/lib/utils/slug";
+import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { useState } from "react";
 import { useSeriesProgress } from "@/components/providers/SeriesProgressProvider";
 import { SeriesConversations } from "@/components/television/SeriesConversations";
@@ -28,6 +30,7 @@ type SeriesDetailProps = {
 
 export function SeriesDetail({ title, details }: SeriesDetailProps) {
   const { watchedEpisodes, toggleSeries } = useSeriesProgress();
+  const { loggedIn, titles: library, toggleTitleAction } = usePrototypeState();
   const watched = watchedEpisodes(details.slug);
   const progress = getSeriesProgress(details, watched);
   const [selectedReactionSeason, setSelectedReactionSeason] = useState<
@@ -75,6 +78,11 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
               watched={progress.status === "Watched"}
               onToggleWatched={() => {
                 toggleSeries(details);
+                // Keep the Library's Watched list in step with the episodes.
+                const slug = slugify(title.name);
+                const marking = progress.status !== "Watched";
+                if (loggedIn && marking !== library.watched.has(slug))
+                  toggleTitleAction(slug, "watched");
                 setNotice(
                   progress.status === "Watched"
                     ? "Series progress cleared."

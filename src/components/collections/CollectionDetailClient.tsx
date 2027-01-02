@@ -9,6 +9,7 @@ import { BackButton } from "@/components/navigation/BackButton";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { ActionButton } from "@/components/shared/ActionButton";
 import { PageShell } from "@/components/app/PageShell";
+import { MembersOnly } from "@/components/app/MembersOnly";
 import { MyPosts } from "@/components/publish/MyPosts";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 
@@ -18,6 +19,7 @@ export default function CollectionDetailClient({
   collection: FilmCollection;
 }) {
   const {
+    loggedIn,
     followedCollections,
     savedCollections,
     toggleCollectionFollow,
@@ -31,6 +33,9 @@ export default function CollectionDetailClient({
       titles.find((title) => slugify(title.name) === titleSlug),
     )
     .filter((title): title is (typeof titles)[number] => Boolean(title));
+  const own = collection.username === "you";
+
+  if (own && !loggedIn) return <MembersOnly pageName="This collection" />;
 
   return (
     <PageShell className="!max-w-[1084px]">
@@ -44,9 +49,11 @@ export default function CollectionDetailClient({
       <section className="mt-7 grid min-w-0 items-center gap-8 border-b border-[#333] pb-8 md:grid-cols-[minmax(0,1fr)_minmax(220px,32%)] md:gap-10 md:pb-10">
         <div className="min-w-0">
           <p className="mono text-offscript-lime">
-            {collection.editorial
-              ? "OFFSCRIPT Editorial collection"
-              : `Community collection · @${collection.username}`}
+            {own
+              ? "Your collection"
+              : collection.editorial
+                ? "OFFSCRIPT Editorial collection"
+                : `Community collection · @${collection.username}`}
           </p>
           <DisplayText
             as="h1"
@@ -59,26 +66,30 @@ export default function CollectionDetailClient({
               {collection.description}
             </p>
           )}
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <ActionButton
-              active={following}
-              aria-pressed={following}
-              onClick={() => toggleCollectionFollow(slug)}
-            >
-              {following ? "Following" : "Follow collection"}
-            </ActionButton>
-            <ActionButton
-              active={saved}
-              aria-pressed={saved}
-              onClick={() => toggleCollectionSave(slug)}
-            >
-              {saved ? "Saved" : "Save collection"}
-            </ActionButton>
-          </div>
-          <p className="mono mt-3 max-w-[58ch]">
-            Following sends updates when the curator changes it. Saving
-            bookmarks it privately.
-          </p>
+          {!own && (
+            <>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <ActionButton
+                  active={following}
+                  aria-pressed={following}
+                  onClick={() => toggleCollectionFollow(slug)}
+                >
+                  {following ? "Following" : "Follow collection"}
+                </ActionButton>
+                <ActionButton
+                  active={saved}
+                  aria-pressed={saved}
+                  onClick={() => toggleCollectionSave(slug)}
+                >
+                  {saved ? "Saved" : "Save collection"}
+                </ActionButton>
+              </div>
+              <p className="mono mt-3 max-w-[58ch]">
+                Following sends updates when the curator changes it. Saving
+                bookmarks it privately.
+              </p>
+            </>
+          )}
         </div>
 
         <div
