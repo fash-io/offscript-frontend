@@ -6,23 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { Avatar } from "@/components/shared/Avatar";
 import { DisplayText } from "@/components/shared/DisplayText";
 import { DiscoveryTitleTile } from "@/components/community/DiscoveryTitleTile";
-import { communityPeople } from "@/lib/data/community";
-import { allConversations } from "@/lib/data/conversation-directory";
-import { allCollections } from "@/lib/data/collections";
-import { titleGenres } from "@/lib/data/genres";
-import { industryPeople } from "@/lib/data/people";
-import { series } from "@/lib/data/series";
-import { titles } from "@/lib/data/titles";
+import { search, titleOf, type Section } from "@/lib/search";
 import { slugify } from "@/lib/utils/slug";
 import { PageShell } from "@/components/app/PageShell";
 
-type Section =
-  | "Movies"
-  | "TV Shows"
-  | "Members"
-  | "Industry People"
-  | "Conversations"
-  | "Collections";
 type SearchCategory = "All" | Section;
 
 // How many results each section shows on All.
@@ -34,64 +21,6 @@ const previewSize: Record<Section, number> = {
   Conversations: 3,
   Collections: 3,
 };
-
-/**
- * Matches for the query, most relevant first: the whole name, then the start of
- * the name or of a word in it, then anywhere in it, then the other details.
- * `weight` settles ties.
- */
-function rank<T>(
-  items: readonly T[],
-  query: string,
-  names: (item: T) => (string | undefined)[],
-  details: (item: T) => (string | undefined)[],
-  weight: (item: T) => number = () => 0,
-) {
-  const score = (item: T) => {
-    const values = names(item).map((value) => value?.toLowerCase() ?? "");
-    if (values.some((value) => value === query)) return 5;
-    if (values.some((value) => value.startsWith(query))) return 4;
-    if (values.some((value) => value.split(/\W+/).some((word) => word.startsWith(query)))) return 3;
-    if (values.some((value) => value.includes(query))) return 2;
-    return details(item).some((value) => value?.toLowerCase().includes(query)) ? 1 : 0;
-  };
-  return items
-    .map((item) => ({ item, score: score(item), weight: weight(item) }))
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || b.weight - a.weight)
-    .map((entry) => entry.item);
-}
-
-const titleOf = (slug: string) =>
-  titles.find((item) => slugify(item.name) === slug);
-
-function search(query: string) {
-  const genresOf = (name: string) => {
-    const slug = slugify(name);
-    return series.find((item) => item.slug === slug)?.genres ?? titleGenres[slug] ?? [];
-  };
-  const matchingTitles = rank(
-    titles,
-    query,
-    (title) => [title.name],
-    (title) => [title.kind, title.synopsis, title.director, title.country, title.language, genresOf(title.name).join(" ")],
-  );
-  return {
-    movies: matchingTitles.filter((title) => title.kind === "Film"),
-    shows: matchingTitles.filter((title) => title.kind === "Series"),
-    members: rank(communityPeople, query, (p) => [p.name, p.username], (p) => [p.bio, ...p.genres]),
-    industry: rank(industryPeople, query, (p) => [p.name], (p) => [...p.roles]),
-    conversations: rank(
-      allConversations,
-      query,
-      (c) => [c.headline],
-      (c) => [c.username, titleOf(c.titleSlug)?.name],
-      // Spoiler threads follow readable ones, since their headlines are hidden.
-      (c) => (c.spoiler ? 0 : 1_000_000) + c.replies,
-    ),
-    collections: rank(allCollections, query, (c) => [c.title], (c) => [c.description, c.username]),
-  };
-}
 
 const rowClass =
   "flex min-h-14 items-center gap-3 border-t border-[#333] py-2.5 no-underline hover:text-offscript-lime";
@@ -108,12 +37,25 @@ export default function SearchPage() {
 function SearchExperienceFromUrl() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
-  return <SearchExperience key={initialQuery} initialQuery={initialQuery} />;
+  const initialCategory = (searchParams.get("category") ?? "All") as SearchCategory;
+  return (
+    <SearchExperience
+      key={`${initialQuery}|${initialCategory}`}
+      initialQuery={initialQuery}
+      initialCategory={initialCategory}
+    />
+  );
 }
 
-function SearchExperience({ initialQuery }: { initialQuery: string }) {
+function SearchExperience({
+  initialQuery,
+  initialCategory,
+}: {
+  initialQuery: string;
+  initialCategory: SearchCategory;
+}) {
   const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState<SearchCategory>("All");
+  const [category, setCategory] = useState<SearchCategory>(initialCategory);
   const normalized = query.trim().toLowerCase();
   const results = useMemo(() => search(normalized), [normalized]);
 

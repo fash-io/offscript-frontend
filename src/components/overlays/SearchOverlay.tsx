@@ -1,86 +1,109 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Title } from "@/lib/types/title";
 import { Artwork } from "@/components/media/Artwork";
 import Link from "next/link";
 import { Avatar } from "@/components/shared/Avatar";
-import { allCollections } from "@/lib/data/collections";
-import { communityPeople } from "@/lib/data/community";
-import { allConversations } from "@/lib/data/conversation-directory";
-import { titleGenres } from "@/lib/data/genres";
-import { industryPeople } from "@/lib/data/people";
+import { search, titleOf, type Section } from "@/lib/search";
 import { slugify } from "@/lib/utils/slug";
 
+const LIMIT = 5;
+const row = "flex min-h-12 items-center gap-3 border-t border-[#333] py-2 no-underline hover:text-offscript-lime";
+
 type SearchOverlayProps = {
-  titles: Title[];
   value: string;
   onValueChange: (value: string) => void;
   onClose: () => void;
   onSelect: (title: Title) => void;
-  onFullSearch?: () => void;
+  onFullSearch?: (category?: Section) => void;
 };
 
-export function SearchOverlay({ titles, value, onValueChange, onClose, onSelect, onFullSearch }: SearchOverlayProps) {
+export function SearchOverlay({ value, onValueChange, onClose, onSelect, onFullSearch }: SearchOverlayProps) {
   const query = value.trim().toLowerCase();
-  const filtered = titles
-    .filter((title) => {
-      const slug = slugify(title.name);
-      return [
-        title.name,
-        title.kind,
-        title.synopsis,
-        title.director,
-        title.country,
-        title.language,
-        ...(titleGenres[slug] ?? []),
-        titleGenres[slug]?.join(" "),
-      ].some((entry) => entry?.toLowerCase().includes(query));
-    })
-    .slice(0, 8);
-  const matchingIndustry = query
-    ? industryPeople
-        .filter((person) =>
-          [person.name, ...person.roles].some((entry) =>
-            entry.toLowerCase().includes(query),
-          ),
-        )
-        .slice(0, 3)
-    : [];
-  const matchingCommunity = query
-    ? communityPeople
-        .filter((person) =>
-          [person.username, person.name, person.bio, ...person.genres].some(
-            (entry) => entry.toLowerCase().includes(query),
-          ),
-        )
-        .slice(0, 3)
-    : [];
-  const matchingConversations = query
-    ? allConversations
-        .filter((conversation) =>
-          conversation.headline.toLowerCase().includes(query),
-        )
-        .slice(0, 3)
-    : [];
-  const matchingCollections = query
-    ? allCollections
-        .filter((collection) =>
-          [collection.title, collection.description, collection.username]
-        .filter((entry): entry is string => typeof entry === "string")
-        .some((entry) => entry.toLowerCase().includes(query)),
-        )
-        .slice(0, 3)
-    : [];
+  const results = search(query);
   const recentSearches = ["Nosferatu", "Silent horror"];
   const suggestions = ["Nosferatu", "Sherlock", "Thriller", "Buster Keaton", "Silent horror"];
 
+  const posters = (items: Title[]) => (
+    <div className="flex gap-3 overflow-x-auto pb-1">
+      {items.slice(0, LIMIT).map((title) => (
+        <button
+          className="w-[84px] flex-none self-start text-left"
+          key={title.name}
+          onClick={() => onSelect(title)}
+          aria-label={`Open ${title.name}`}
+          type="button"
+        >
+          <Artwork title={title} />
+          <span className="meta mt-1 block">{title.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+  const person = (key: string, href: string, hue: number, name: string, detail: string) => (
+    <Link className={row} href={href} key={key} onClick={onClose}>
+      <Avatar hue={hue} size="small" className="!size-9" />
+      <span className="min-w-0">
+        <span className="block truncate font-semibold">{name}</span>
+        <span className="meta block truncate">{detail}</span>
+      </span>
+    </Link>
+  );
+  const sections: { name: Section; count: number; body: () => ReactNode }[] = [
+    { name: "Movies", count: results.movies.length, body: () => posters(results.movies) },
+    { name: "TV Shows", count: results.shows.length, body: () => posters(results.shows) },
+    {
+      name: "Members",
+      count: results.members.length,
+      body: () => results.members.slice(0, LIMIT).map((p) => person(p.username, `/members/${p.username}`, p.hue, p.name, `@${p.username}`)),
+    },
+    {
+      name: "Industry People",
+      count: results.industry.length,
+      body: () => results.industry.slice(0, LIMIT).map((p) => person(p.name, `/people/${slugify(p.name)}`, (p.name.length * 37) % 360, p.name, p.roles.join(" / "))),
+    },
+    {
+      name: "Conversations",
+      count: results.conversations.length,
+      body: () =>
+        results.conversations.slice(0, LIMIT).map((conversation) => {
+          const title = titleOf(conversation.titleSlug);
+          return (
+            <Link className={row} href={`/conversations/${conversation.id}`} key={conversation.id} onClick={onClose}>
+              <span className="min-w-0">
+                <span className="line-clamp-2 font-semibold leading-snug">
+                  {conversation.spoiler ? "Spoiler discussion" : conversation.headline}
+                </span>
+                <span className="meta block">
+                  {title && `On ${title.name} · `}
+                  {conversation.spoiler && conversation.scope && `${conversation.scope} · `}@{conversation.username}
+                </span>
+              </span>
+            </Link>
+          );
+        }),
+    },
+    {
+      name: "Collections",
+      count: results.collections.length,
+      body: () =>
+        results.collections.slice(0, LIMIT).map((collection) => (
+          <Link className={row} href={`/collections/${slugify(collection.title)}`} key={collection.title} onClick={onClose}>
+            <span className="font-semibold">{collection.title}</span>
+          </Link>
+        )),
+    },
+  ];
+  const matched = query ? sections.filter((section) => section.count > 0) : [];
+
   return (
-    <div className="fixed inset-0 z-[80] overflow-auto bg-offscript-background px-[clamp(16px,5vw,72px)] pb-[60px] pt-[calc(24px+env(safe-area-inset-top,0px))]" role="dialog" aria-modal="true" aria-label="Search" onKeyDown={(event) => event.key === "Escape" && onClose()}>
-      <div className="mb-8 flex items-center gap-4 border-b-2 border-offscript-lime">
+    <div className="fixed inset-0 z-[80] flex h-dvh flex-col bg-offscript-background pt-[calc(16px+env(safe-area-inset-top,0px))]" role="dialog" aria-modal="true" aria-label="Search" onKeyDown={(event) => event.key === "Escape" && onClose()}>
+      <div className="mx-[clamp(16px,5vw,72px)] flex items-center gap-4 border-b-2 border-offscript-lime">
         <input
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
-          className="min-w-0 flex-1 text-ellipsis border-0 bg-transparent font-display text-[clamp(32px,6vw,72px)] max-md:text-[28px] font-black uppercase leading-[1.2] text-offscript-text outline-none [font-stretch:62%]"
+          className="min-w-0 flex-1 text-ellipsis border-0 bg-transparent font-display text-[clamp(32px,5vw,56px)] max-md:text-[28px] font-black uppercase leading-[1.2] text-offscript-text focus-visible:!outline-none [font-stretch:62%]"
           placeholder="Search titles, people"
           onKeyDown={(event) => {
             if (event.key === "Enter") onFullSearch?.();
@@ -89,6 +112,7 @@ export function SearchOverlay({ titles, value, onValueChange, onClose, onSelect,
         />
         <button className="mono min-h-11 shrink-0 px-1" type="button" onClick={onClose}>Close</button>
       </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[clamp(16px,5vw,72px)] py-5" data-search-results><div className="mx-auto max-w-3xl">
       {!query ? (
         <div className="grid gap-8">
           <section>
@@ -123,106 +147,41 @@ export function SearchOverlay({ titles, value, onValueChange, onClose, onSelect,
           </section>
         </div>
       ) : (
-        <div className="grid gap-8">
-          {filtered.length > 0 && (
-            <section>
-              <p className="mono mb-3 text-offscript-lime">Titles</p>
-              <div className="flex flex-wrap items-start gap-6">
-                {filtered.map((title) => (
+        <div className="grid gap-7">
+          {matched.map((section) => (
+            <section aria-label={section.name} className="min-w-0" key={section.name}>
+              <div className="mb-1 flex min-h-11 items-center justify-between gap-4">
+                <h2 className="m-0 text-[15px] font-semibold">{section.name}</h2>
+                {section.count > LIMIT && onFullSearch && (
                   <button
-                    className="w-24 flex-none text-left"
-                    key={title.name}
-                    onClick={() => onSelect(title)}
-                    aria-label={`Open ${title.name}`}
                     type="button"
+                    aria-label={`View all ${section.name}`}
+                    className="min-h-11 text-sm text-offscript-muted underline underline-offset-4 hover:text-offscript-lime"
+                    onClick={() => onFullSearch(section.name)}
                   >
-                    <Artwork title={title} />
-                    <span className="mt-1.5 block font-mono text-[11px] text-offscript-muted">{title.name}</span>
+                    View all
                   </button>
-                ))}
+                )}
               </div>
+              {section.body()}
             </section>
+          ))}
+          {!matched.length && (
+            <p className="mono">Nothing matches that search. Try another title, genre or name.</p>
           )}
-          {(matchingIndustry.length > 0 || matchingCommunity.length > 0) && (
-            <section>
-              <p className="mono mb-3 text-offscript-lime">People</p>
-              <div className="grid max-w-3xl gap-3">
-                {matchingIndustry.map((person) => (
-                  <Link
-                    className="flex items-center gap-3 border-t border-[#333] pt-3 no-underline"
-                    href={`/people/${slugify(person.name)}`}
-                    key={person.name}
-                    onClick={onClose}
-                  >
-                    <Avatar hue={(person.name.length * 37) % 360} size="small" />
-                    <span>{person.name}<span className="mono block">{person.roles.join(" / ")}</span></span>
-                  </Link>
-                ))}
-                {matchingCommunity.map((person) => (
-                  <Link
-                    className="flex items-center gap-3 border-t border-[#333] pt-3 no-underline"
-                    href={`/members/${person.username}`}
-                    key={person.username}
-                    onClick={onClose}
-                  >
-                    <Avatar hue={person.hue} size="small" />
-                    <span>@{person.username}<span className="mono block">{person.name}</span></span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-          {(matchingConversations.length > 0 || matchingCollections.length > 0) && (
-            <section className="grid max-w-3xl gap-5">
-              {matchingConversations.length > 0 && (
-                <div>
-                  <p className="mono mb-2 text-offscript-lime">Conversations</p>
-                  {matchingConversations.map((conversation) => (
-                    <Link
-                      className="block border-t border-[#333] py-3 no-underline"
-                      href={`/conversations/${conversation.id}`}
-                      key={conversation.id}
-                      onClick={onClose}
-                    >
-                      {conversation.headline}
-                    </Link>
-                  ))}
-                </div>
-              )}
-              {matchingCollections.length > 0 && (
-                <div>
-                  <p className="mono mb-2 text-offscript-lime">Collections</p>
-                  {matchingCollections.map((collection) => (
-                    <Link
-                      className="block border-t border-[#333] py-3 no-underline"
-                      href={`/collections/${slugify(collection.title)}`}
-                      key={collection.title}
-                      onClick={onClose}
-                    >
-                      {collection.title}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-          {!filtered.length &&
-            !matchingIndustry.length &&
-            !matchingCommunity.length &&
-            !matchingConversations.length &&
-            !matchingCollections.length && (
-              <p className="mono">Nothing matches that search. Try another title, genre or name.</p>
-            )}
         </div>
       )}
+      </div></div>
       {onFullSearch && (
-        <button
-          className="mono mt-10 border-b-2 border-offscript-lime"
-          type="button"
-          onClick={onFullSearch}
-        >
-          Open full Search
-        </button>
+        <div className="border-t border-[#333] px-[clamp(16px,5vw,72px)] pb-[env(safe-area-inset-bottom,0px)]">
+          <button
+            className="mono mx-auto block min-h-12 w-full max-w-3xl text-left underline"
+            type="button"
+            onClick={() => onFullSearch()}
+          >
+            Open full Search
+          </button>
+        </div>
       )}
     </div>
   );

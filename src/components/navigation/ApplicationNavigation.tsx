@@ -9,7 +9,6 @@ import { SearchOverlay } from "@/components/overlays/SearchOverlay";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { InitialAvatar } from "@/components/shared/InitialAvatar";
 import { routes } from "@/lib/constants/routes";
-import { titles } from "@/lib/data/titles";
 import { prototypeAlerts } from "@/lib/data/alerts";
 import { useQuickView } from "@/hooks/useQuickView";
 
@@ -225,7 +224,6 @@ export function ApplicationNavigation() {
 
       {searchOpen && (
         <SearchOverlay
-          titles={titles}
           value={searchText}
           onValueChange={setSearchText}
           onClose={() => setSearchOpen(false)}
@@ -233,14 +231,13 @@ export function ApplicationNavigation() {
             setSearchOpen(false);
             openQuickView(title.name);
           }}
-          onFullSearch={() => {
+          onFullSearch={(category) => {
             setSearchOpen(false);
             const query = searchText.trim();
-            router.push(
-              query
-                ? `${routes.search}?q=${encodeURIComponent(query)}`
-                : routes.search,
-            );
+            const params = new URLSearchParams();
+            if (query) params.set("q", query);
+            if (category) params.set("category", category);
+            router.push(params.size ? `${routes.search}?${params}` : routes.search);
           }}
         />
       )}
