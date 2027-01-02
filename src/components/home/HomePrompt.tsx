@@ -15,7 +15,10 @@ export function HomePrompt() {
         className="group flex min-h-12 w-full items-center gap-3 border-b border-white/15 pb-2 text-left"
         onClick={() => requireAuth("share on Offscript", () => open())}
       >
-        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-offscript-surface text-xs font-semibold">
+        <span
+          aria-hidden="true"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-offscript-surface text-xs font-semibold"
+        >
           T
         </span>
         <span className="text-[16px] text-offscript-muted group-hover:text-offscript-text">

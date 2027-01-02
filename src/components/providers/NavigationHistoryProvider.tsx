@@ -14,9 +14,7 @@ import { routes } from "@/lib/constants/routes";
 type SafeBack = (fallbackHref?: string) => void;
 const NavigationHistoryContext = createContext<SafeBack | null>(null);
 
-export function NavigationHistoryProvider({
-  children,
-}: PropsWithChildren) {
+export function NavigationHistoryProvider({ children }: PropsWithChildren) {
   const pathname = usePathname();
   const router = useRouter();
   // How many in-app entries sit behind the current one. It is also stamped on
@@ -63,7 +61,9 @@ export function NavigationHistoryProvider({
 export function useSafeBack() {
   const goBack = useContext(NavigationHistoryContext);
   if (!goBack) {
-    throw new Error("useSafeBack must be used within NavigationHistoryProvider");
+    throw new Error(
+      "useSafeBack must be used within NavigationHistoryProvider",
+    );
   }
   return goBack;
 }

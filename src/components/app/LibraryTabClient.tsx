@@ -71,8 +71,8 @@ export default function LibraryTabClient({
   const saved = previewEmpty.library
     ? []
     : allCollections.filter((collection) =>
-    savedCollections.has(slugify(collection.title)),
-  );
+        savedCollections.has(slugify(collection.title)),
+      );
   const counts: Record<LibraryTab, number> = {
     watchlist: library.watchlist.size,
     watching: library.watching.size,

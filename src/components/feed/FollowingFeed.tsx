@@ -5,7 +5,10 @@ import { useState, type ReactNode } from "react";
 import { EmptyState } from "@/components/app/EmptyState";
 import { SocialPost } from "@/components/app/SocialPost";
 import { ActivityRow, nameOf } from "@/components/feed/ActivityRow";
-import { sampleThoughts, SampleThought } from "@/components/publish/SampleActivity";
+import {
+  sampleThoughts,
+  SampleThought,
+} from "@/components/publish/SampleActivity";
 import { StoryCard } from "@/components/feed/StoryCard";
 import { findTitle, titleHref } from "@/components/feed/titles";
 import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
@@ -33,7 +36,10 @@ const link = "no-underline hover:text-offscript-lime";
 
 function MemberLink({ username }: { username: string }) {
   return (
-    <Link className={`${link} font-semibold text-offscript-text`} href={`/members/${username}`}>
+    <Link
+      className={`${link} font-semibold text-offscript-text`}
+      href={`/members/${username}`}
+    >
       {nameOf(username)}
     </Link>
   );
@@ -42,7 +48,10 @@ function MemberLink({ username }: { username: string }) {
 function TitleLink({ slug }: { slug: string }) {
   const title = findTitle(slug);
   return title ? (
-    <Link className="inline-block py-1 underline underline-offset-4 hover:text-offscript-lime" href={titleHref(title)}>
+    <Link
+      className="inline-block py-1 underline underline-offset-4 hover:text-offscript-lime"
+      href={titleHref(title)}
+    >
       {title.name}
     </Link>
   ) : null;
@@ -59,11 +68,14 @@ export function FollowingFeed() {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const ageOf = (created = now) => Math.max(0, Math.floor((now - created) / 60000));
+  const ageOf = (created = now) =>
+    Math.max(0, Math.floor((now - created) / 60000));
   const items: Item[] = [];
 
   for (const story of stories) {
-    const followed = story.entities.filter((item) => followedEntities.has(item.id));
+    const followed = story.entities.filter((item) =>
+      followedEntities.has(item.id),
+    );
     if (!followed.length) continue;
     // Only explain the connection when the headline doesn't already make it.
     const reason = followed.some((item) => story.headline.includes(item.name))
@@ -112,7 +124,10 @@ export function FollowingFeed() {
                 ? "Reply hidden: spoiler discussion"
                 : reply.text}
             </blockquote>
-            <Link className={`${link} meta mt-2 block`} href={`/conversations/${conversation.id}`}>
+            <Link
+              className={`${link} meta mt-2 block`}
+              href={`/conversations/${conversation.id}`}
+            >
               In: {headlineOf(conversation)}
             </Link>
             <p className={`${meta} mt-1`}>
@@ -158,12 +173,19 @@ export function FollowingFeed() {
         node: (
           <article className="my-3 bg-offscript-surface p-4">
             <p className={meta}>Following this conversation</p>
-            <Link className={`${link} mt-2 block text-[18px] font-medium leading-snug`} href={href}>
+            <Link
+              className={`${link} mt-2 block text-[18px] font-medium leading-snug`}
+              href={href}
+            >
               {headlineOf(conversation)}
             </Link>
             {fresh?.text && !conversation.spoiler && (
               <p className="m-0 mt-2 line-clamp-2 text-sm text-offscript-muted">
-                {fresh.username ? <MemberLink username={fresh.username} /> : "You"}
+                {fresh.username ? (
+                  <MemberLink username={fresh.username} />
+                ) : (
+                  "You"
+                )}
                 : {fresh.text}
               </p>
             )}
@@ -188,7 +210,10 @@ export function FollowingFeed() {
               minutesAgo={conversation.minutesAgo}
               action="started a conversation"
             >
-              <Link className={`${link} mt-2 block text-[18px] font-medium`} href={href}>
+              <Link
+                className={`${link} mt-2 block text-[18px] font-medium`}
+                href={href}
+              >
                 Spoiler discussion
               </Link>
               <p className={`${meta} mt-1`}>

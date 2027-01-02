@@ -25,7 +25,9 @@ async function ConversationContent({
   const { id } = await params;
   const conversation = allConversations.find((item) => item.id === id);
   if (!conversation) return <ContributionDetail id={id} />;
-  const title = titles.find((item) => slugify(item.name) === conversation.titleSlug);
+  const title = titles.find(
+    (item) => slugify(item.name) === conversation.titleSlug,
+  );
 
   return <ConversationDetailClient conversation={conversation} title={title} />;
 }

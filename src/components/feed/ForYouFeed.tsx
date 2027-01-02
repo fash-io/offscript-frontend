@@ -14,7 +14,10 @@ import { socialConversations, YOUR_WATCHED_TITLES } from "@/lib/data/community";
 import { excerpts, replies, stories } from "@/lib/data/feed";
 import { nameOf } from "@/components/feed/ActivityRow";
 import { findTitle, titleHref } from "@/components/feed/titles";
-import { sampleThoughts, SampleThought } from "@/components/publish/SampleActivity";
+import {
+  sampleThoughts,
+  SampleThought,
+} from "@/components/publish/SampleActivity";
 import { titleGenres } from "@/lib/data/genres";
 
 // For You: candidates are scored on relevance, then ordered so neighbours sit well together.
@@ -95,7 +98,9 @@ export function ForYouFeed() {
   // Interests come from the genres of what the member has watched or kept.
   const kept = [...actions.liked, ...actions.watchlist, ...actions.watched];
   const interests = new Set(
-    [...YOUR_WATCHED_TITLES, ...kept].flatMap((slug) => titleGenres[slug] ?? []),
+    [...YOUR_WATCHED_TITLES, ...kept].flatMap(
+      (slug) => titleGenres[slug] ?? [],
+    ),
   );
   const affinity = (slug?: string) => {
     if (!slug) return 0;
@@ -110,7 +115,8 @@ export function ForYouFeed() {
       continue;
     const entity = story.entities.find((item) => followedEntities.has(item.id));
     // Only explain the connection when the headline doesn’t already make it.
-    const known = entity ?? (watched(story.titleSlug) ? story.entities[0] : undefined);
+    const known =
+      entity ?? (watched(story.titleSlug) ? story.entities[0] : undefined);
     const reason =
       known && !story.headline.includes(known.name)
         ? `You ${entity ? "follow" : "watched"} ${known.name}`
@@ -157,7 +163,9 @@ export function ForYouFeed() {
     // One per author, so the pool introduces more people.
     .filter(
       (item, index, all) =>
-        all.findIndex((other) => other.conversation.username === item.conversation.username) === index,
+        all.findIndex(
+          (other) => other.conversation.username === item.conversation.username,
+        ) === index,
     )
     .slice(0, CONVERSATION_POOL);
 

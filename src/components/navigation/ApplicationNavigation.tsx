@@ -237,7 +237,9 @@ export function ApplicationNavigation() {
             const params = new URLSearchParams();
             if (query) params.set("q", query);
             if (category) params.set("category", category);
-            router.push(params.size ? `${routes.search}?${params}` : routes.search);
+            router.push(
+              params.size ? `${routes.search}?${params}` : routes.search,
+            );
           }}
         />
       )}

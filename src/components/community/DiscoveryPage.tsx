@@ -132,202 +132,206 @@ export function DiscoveryPage({
                 Good taste, good company
               </DisplayText>
               <LeadText>Overlap is just titles you’ve both watched.</LeadText>
-              {loggedIn ? (() => {
-                const tasteTwins = communityPeople
-                  .filter(
+              {loggedIn ? (
+                (() => {
+                  const tasteTwins = communityPeople.filter(
                     (person) =>
                       person.watched.filter((slug) =>
                         YOUR_WATCHED_TITLES.includes(slug),
                       ).length >= 3,
                   );
-                const firstTwin = tasteTwins[0] ?? communityPeople[0];
-                const secondTwin = tasteTwins[1];
-                const shared = (person: (typeof communityPeople)[number]) =>
-                  person.watched.filter((slug) =>
-                    YOUR_WATCHED_TITLES.includes(slug),
-                  );
-                const unseen = (person: (typeof communityPeople)[number]) =>
-                  person.recommends.filter(
-                    (slug) => !YOUR_WATCHED_TITLES.includes(slug),
-                  );
+                  const firstTwin = tasteTwins[0] ?? communityPeople[0];
+                  const secondTwin = tasteTwins[1];
+                  const shared = (person: (typeof communityPeople)[number]) =>
+                    person.watched.filter((slug) =>
+                      YOUR_WATCHED_TITLES.includes(slug),
+                    );
+                  const unseen = (person: (typeof communityPeople)[number]) =>
+                    person.recommends.filter(
+                      (slug) => !YOUR_WATCHED_TITLES.includes(slug),
+                    );
 
-                return (
-                  <>
-                    <article className="mt-10 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-[clamp(20px,4vw,64px)] max-md:grid-cols-1">
-                      <div>
-                        <DisplayText
-                          as="p"
-                          className="mb-6 text-[clamp(56px,9vw,130px)] text-offscript-lime"
-                        >
-                          Taste twin
-                        </DisplayText>
-                        <div className="flex items-center gap-3.5 text-left">
-                          <Avatar hue={firstTwin.hue} />
-                          <span>
-                            <h3 className="m-0 text-[18px] font-semibold">
-                              @{firstTwin.username}
-                            </h3>
-                            <span className="mono">{firstTwin.name}</span>
-                          </span>
-                        </div>
-                        <p className="my-[18px] font-sans text-[clamp(20px,2.4vw,30px)] font-medium italic leading-[1.2]">
-                          “Apparently, we watch the same things.”
-                        </p>
-                        <p className="mono">
-                          {shared(firstTwin).length} of{" "}
-                          {firstTwin.watched.length} titles they’ve watched,
-                          you’ve watched too
-                        </p>
-                        <ul className="my-[14px] mb-[22px] p-0 font-sans text-[15px] font-medium">
-                          {shared(firstTwin).map((slug) => {
-                            const title = getTitle(slug);
-                            return title ? (
-                              <li
-                                className="border-t border-[#333] py-[7px]"
-                                key={slug}
-                              >
-                                {title.name}
-                              </li>
-                            ) : null;
-                          })}
-                        </ul>
-                        <ActionButton
-                          active={following.has(firstTwin.username)}
-                          aria-pressed={following.has(firstTwin.username)}
-                          onClick={() => toggleFollow(firstTwin.username)}
-                        >
-                          {following.has(firstTwin.username)
-                            ? "Following"
-                            : "Follow"}
-                        </ActionButton>
-                      </div>
-                      <div>
-                        <p className="mono">
-                          What @{firstTwin.username} watches
-                        </p>
-                        <div className="mt-2.5 flex flex-wrap items-start gap-3">
-                          {firstTwin.watched.map((slug) => {
-                            const title = getTitle(slug);
-                            return title ? (
-                              <DiscoveryTitleTile
-                                title={title}
-                                width={72}
-                                hideLabel
-                                key={slug}
-                              />
-                            ) : null;
-                          })}
-                        </div>
-                        <div className="mt-7 bg-offscript-surface p-6">
-                          <p className="mono text-offscript-lime">
-                            You haven’t seen these
-                          </p>
-                          <p className="mono">Recommended by @{firstTwin.username}</p>
-                          <div className="mt-2.5 flex flex-wrap items-start gap-3">
-                            {unseen(firstTwin)
-                              .slice(0, 3)
-                              .map((slug) => {
-                                const title = getTitle(slug);
-                                return title ? (
-                                  <DiscoveryTitleTile
-                                    title={title}
-                                    width={140}
-                                    hideLabel
-                                    key={slug}
-                                  />
-                                ) : null;
-                              })}
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-
-                    {secondTwin && (
-                      <article className="mt-14 grid grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)] items-start gap-6 border-t border-[#333] pt-6 max-md:grid-cols-1">
+                  return (
+                    <>
+                      <article className="mt-10 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-[clamp(20px,4vw,64px)] max-md:grid-cols-1">
                         <div>
+                          <DisplayText
+                            as="p"
+                            className="mb-6 text-[clamp(56px,9vw,130px)] text-offscript-lime"
+                          >
+                            Taste twin
+                          </DisplayText>
                           <div className="flex items-center gap-3.5 text-left">
-                            <Avatar hue={secondTwin.hue} />
+                            <Avatar hue={firstTwin.hue} />
                             <span>
                               <h3 className="m-0 text-[18px] font-semibold">
-                                @{secondTwin.username}
+                                @{firstTwin.username}
                               </h3>
-                              <span className="mono">{secondTwin.name}</span>
+                              <span className="mono">{firstTwin.name}</span>
                             </span>
                           </div>
-                          <p className="my-[14px] mono">
-                            {shared(secondTwin).length} titles in common:{" "}
-                            {shared(secondTwin)
-                              .map((slug) => getTitle(slug)?.name)
-                              .filter(Boolean)
-                              .join(", ")}
+                          <p className="my-[18px] font-sans text-[clamp(20px,2.4vw,30px)] font-medium italic leading-[1.2]">
+                            “Apparently, we watch the same things.”
                           </p>
+                          <p className="mono">
+                            {shared(firstTwin).length} of{" "}
+                            {firstTwin.watched.length} titles they’ve watched,
+                            you’ve watched too
+                          </p>
+                          <ul className="my-[14px] mb-[22px] p-0 font-sans text-[15px] font-medium">
+                            {shared(firstTwin).map((slug) => {
+                              const title = getTitle(slug);
+                              return title ? (
+                                <li
+                                  className="border-t border-[#333] py-[7px]"
+                                  key={slug}
+                                >
+                                  {title.name}
+                                </li>
+                              ) : null;
+                            })}
+                          </ul>
                           <ActionButton
-                            active={following.has(secondTwin.username)}
-                            aria-pressed={following.has(secondTwin.username)}
-                            onClick={() => toggleFollow(secondTwin.username)}
+                            active={following.has(firstTwin.username)}
+                            aria-pressed={following.has(firstTwin.username)}
+                            onClick={() => toggleFollow(firstTwin.username)}
                           >
-                            {following.has(secondTwin.username)
+                            {following.has(firstTwin.username)
                               ? "Following"
                               : "Follow"}
                           </ActionButton>
                         </div>
                         <div>
-                          <p className="mono">Watches</p>
-                          <div className="mt-2.5 flex flex-wrap gap-3">
-                            {secondTwin.watched.slice(0, 4).map((slug) => {
+                          <p className="mono">
+                            What @{firstTwin.username} watches
+                          </p>
+                          <div className="mt-2.5 flex flex-wrap items-start gap-3">
+                            {firstTwin.watched.map((slug) => {
                               const title = getTitle(slug);
                               return title ? (
                                 <DiscoveryTitleTile
                                   title={title}
-                                  width={64}
+                                  width={72}
                                   hideLabel
                                   key={slug}
                                 />
                               ) : null;
                             })}
                           </div>
-                        </div>
-                        <div>
-                          <p className="mono">
-                            Recommends · dots are new to you
-                          </p>
-                          <div className="mt-2.5 flex flex-wrap gap-3">
-                            {secondTwin.recommends.slice(0, 3).map((slug) => {
-                              const title = getTitle(slug);
-                              const unseenToYou =
-                                !YOUR_WATCHED_TITLES.includes(slug);
-                              return title ? (
-                                <div className="relative" key={slug}>
-                                  {unseenToYou && (
-                                    <span
-                                      className="absolute right-1.5 top-1.5 z-[1] size-2 rounded-full bg-offscript-lime"
-                                      aria-hidden="true"
+                          <div className="mt-7 bg-offscript-surface p-6">
+                            <p className="mono text-offscript-lime">
+                              You haven’t seen these
+                            </p>
+                            <p className="mono">
+                              Recommended by @{firstTwin.username}
+                            </p>
+                            <div className="mt-2.5 flex flex-wrap items-start gap-3">
+                              {unseen(firstTwin)
+                                .slice(0, 3)
+                                .map((slug) => {
+                                  const title = getTitle(slug);
+                                  return title ? (
+                                    <DiscoveryTitleTile
+                                      title={title}
+                                      width={140}
+                                      hideLabel
+                                      key={slug}
                                     />
-                                  )}
-                                  <DiscoveryTitleTile
-                                    title={title}
-                                    width={84}
-                                    hideLabel
-                                  />
-                                </div>
-                              ) : null;
-                            })}
+                                  ) : null;
+                                })}
+                            </div>
                           </div>
                         </div>
                       </article>
-                    )}
 
-                    <Link
-                      className="mt-6 border-b-2 border-offscript-lime font-mono text-xs font-medium uppercase"
-                      href={routes.people}
-                    >
-                      Find people
-                    </Link>
-                  </>
-                );
-              })() : (
+                      {secondTwin && (
+                        <article className="mt-14 grid grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)] items-start gap-6 border-t border-[#333] pt-6 max-md:grid-cols-1">
+                          <div>
+                            <div className="flex items-center gap-3.5 text-left">
+                              <Avatar hue={secondTwin.hue} />
+                              <span>
+                                <h3 className="m-0 text-[18px] font-semibold">
+                                  @{secondTwin.username}
+                                </h3>
+                                <span className="mono">{secondTwin.name}</span>
+                              </span>
+                            </div>
+                            <p className="my-[14px] mono">
+                              {shared(secondTwin).length} titles in common:{" "}
+                              {shared(secondTwin)
+                                .map((slug) => getTitle(slug)?.name)
+                                .filter(Boolean)
+                                .join(", ")}
+                            </p>
+                            <ActionButton
+                              active={following.has(secondTwin.username)}
+                              aria-pressed={following.has(secondTwin.username)}
+                              onClick={() => toggleFollow(secondTwin.username)}
+                            >
+                              {following.has(secondTwin.username)
+                                ? "Following"
+                                : "Follow"}
+                            </ActionButton>
+                          </div>
+                          <div>
+                            <p className="mono">Watches</p>
+                            <div className="mt-2.5 flex flex-wrap gap-3">
+                              {secondTwin.watched.slice(0, 4).map((slug) => {
+                                const title = getTitle(slug);
+                                return title ? (
+                                  <DiscoveryTitleTile
+                                    title={title}
+                                    width={64}
+                                    hideLabel
+                                    key={slug}
+                                  />
+                                ) : null;
+                              })}
+                            </div>
+                          </div>
+                          <div>
+                            <p className="mono">
+                              Recommends · dots are new to you
+                            </p>
+                            <div className="mt-2.5 flex flex-wrap gap-3">
+                              {secondTwin.recommends.slice(0, 3).map((slug) => {
+                                const title = getTitle(slug);
+                                const unseenToYou =
+                                  !YOUR_WATCHED_TITLES.includes(slug);
+                                return title ? (
+                                  <div className="relative" key={slug}>
+                                    {unseenToYou && (
+                                      <span
+                                        className="absolute right-1.5 top-1.5 z-[1] size-2 rounded-full bg-offscript-lime"
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                    <DiscoveryTitleTile
+                                      title={title}
+                                      width={84}
+                                      hideLabel
+                                    />
+                                  </div>
+                                ) : null;
+                              })}
+                            </div>
+                          </div>
+                        </article>
+                      )}
+
+                      <Link
+                        className="mt-6 border-b-2 border-offscript-lime font-mono text-xs font-medium uppercase"
+                        href={routes.people}
+                      >
+                        Find people
+                      </Link>
+                    </>
+                  );
+                })()
+              ) : (
                 <p className="mono mt-8 border-t border-[#333] pt-5 text-offscript-muted">
-                  Sign in to discover members who share your entertainment taste.
+                  Sign in to discover members who share your entertainment
+                  taste.
                 </p>
               )}
             </section>

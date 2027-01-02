@@ -26,7 +26,10 @@ export function NewsStory({ story }: { story: Story }) {
         <p className="max-w-[60ch] text-lg leading-relaxed">{story.detail}</p>
         <p className="text-sm text-offscript-muted">Source: {story.source}</p>
         {story.conversationId && (
-          <Link className="inline-block py-2 text-offscript-lime" href={`/conversations/${story.conversationId}`}>
+          <Link
+            className="inline-block py-2 text-offscript-lime"
+            href={`/conversations/${story.conversationId}`}
+          >
             Join the related conversation
           </Link>
         )}
@@ -34,8 +37,14 @@ export function NewsStory({ story }: { story: Story }) {
           {story.entities.map((entity) => {
             const active = followedEntities.has(entity.id);
             return (
-              <li key={entity.id} className="flex items-center justify-between gap-3 border-t border-[#333] py-3">
-                <Link className="py-2 text-lg font-medium no-underline hover:text-offscript-lime" href={entityHref(entity)}>
+              <li
+                key={entity.id}
+                className="flex items-center justify-between gap-3 border-t border-[#333] py-3"
+              >
+                <Link
+                  className="py-2 text-lg font-medium no-underline hover:text-offscript-lime"
+                  href={entityHref(entity)}
+                >
                   {entity.name}
                 </Link>
                 <ActionButton

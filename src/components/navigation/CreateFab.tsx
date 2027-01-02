@@ -8,9 +8,9 @@ import { routes } from "@/lib/constants/routes";
 
 // The visible reply box: Next can keep an earlier page mounted but hidden.
 const replyBox = () =>
-  [...document.querySelectorAll<HTMLTextAreaElement>('textarea[name="reply"]')].find(
-    (box) => box.getClientRects().length > 0,
-  );
+  [
+    ...document.querySelectorAll<HTMLTextAreaElement>('textarea[name="reply"]'),
+  ].find((box) => box.getClientRects().length > 0);
 
 const shape =
   "fixed right-4 z-[49] grid h-14 place-items-center min-[901px]:right-6 min-[901px]:!bottom-6 hover:bg-offscript-text rounded-full bg-offscript-lime text-offscript-background shadow-[0_10px_28px_rgba(0,0,0,.5)]";
@@ -28,7 +28,9 @@ export function CreateFab({ hasBottomNav }: { hasBottomNav: boolean }) {
     if (!replying) return;
     const check = () => {
       const rect = replyBox()?.getBoundingClientRect();
-      setBoxOnScreen(Boolean(rect && rect.top < window.innerHeight && rect.bottom > 0));
+      setBoxOnScreen(
+        Boolean(rect && rect.top < window.innerHeight && rect.bottom > 0),
+      );
     };
     const timer = setTimeout(check, 300);
     window.addEventListener("scroll", check, { passive: true });
@@ -43,6 +45,9 @@ export function CreateFab({ hasBottomNav }: { hasBottomNav: boolean }) {
   const position = {
     bottom: `calc(${hasBottomNav ? "var(--mobile-nav-height) + " : ""}env(safe-area-inset-bottom, 0px) + 16px)`,
   };
+
+  // The Conversations page has its own “Start a conversation” beside the heading.
+  if (pathname === routes.conversations) return null;
 
   if (replying)
     return boxOnScreen ? null : (

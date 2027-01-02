@@ -37,7 +37,8 @@ const initialNotifications: NotificationItem[] = [
     group: "Today",
     type: "conv",
     username: "maro.k",
-    message: "Sample · @maro.k replied in your conversation, answering another member",
+    message:
+      "Sample · @maro.k replied in your conversation, answering another member",
     age: "5m",
     unread: true,
     href: "/conversations/phantom-tragic",

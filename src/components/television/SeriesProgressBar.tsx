@@ -1,4 +1,10 @@
-export function SeriesProgressBar({ watched, total }: { watched: number; total: number }) {
+export function SeriesProgressBar({
+  watched,
+  total,
+}: {
+  watched: number;
+  total: number;
+}) {
   const percentage = total ? Math.round((watched / total) * 100) : 0;
   return (
     <div
@@ -9,7 +15,10 @@ export function SeriesProgressBar({ watched, total }: { watched: number; total: 
       aria-valuemax={total}
       aria-valuenow={watched}
     >
-      <i className="block h-full bg-offscript-lime" style={{ width: `${percentage}%` }} />
+      <i
+        className="block h-full bg-offscript-lime"
+        style={{ width: `${percentage}%` }}
+      />
     </div>
   );
 }

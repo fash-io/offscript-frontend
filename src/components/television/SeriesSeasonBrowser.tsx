@@ -10,10 +10,7 @@ import { SeriesProgressBar } from "@/components/television/SeriesProgressBar";
 import { SeriesReactionCompact } from "@/components/television/SeriesReactionCompact";
 import { routes } from "@/lib/constants/routes";
 import type { SeriesDetails } from "@/lib/types/series";
-import {
-  getSeasonProgress,
-  isSeriesEpisodeAired,
-} from "@/lib/utils/series";
+import { getSeasonProgress, isSeriesEpisodeAired } from "@/lib/utils/series";
 
 export function SeriesSeasonBrowser({
   details,
@@ -164,7 +161,9 @@ export function EpisodeList({
                 {episode.title}
               </Link>
               {aired && episode.synopsis && (
-                <p className="m-0 mb-1 line-clamp-2 max-w-[62ch] text-sm text-offscript-muted">{episode.synopsis}</p>
+                <p className="m-0 mb-1 line-clamp-2 max-w-[62ch] text-sm text-offscript-muted">
+                  {episode.synopsis}
+                </p>
               )}
               <span className="mono">
                 {new Intl.DateTimeFormat("en", {

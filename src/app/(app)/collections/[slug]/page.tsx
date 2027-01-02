@@ -48,7 +48,9 @@ function CollectionLoading() {
 }
 
 export function generateStaticParams() {
-  return allCollections.map((collection) => ({ slug: slugify(collection.title) }));
+  return allCollections.map((collection) => ({
+    slug: slugify(collection.title),
+  }));
 }
 
 export default async function CollectionPage({
@@ -65,7 +67,9 @@ async function CollectionContent({
   params,
 }: Pick<PageProps<"/collections/[slug]">, "params">) {
   const { slug } = await params;
-  const collection = allCollections.find((item) => slugify(item.title) === slug);
+  const collection = allCollections.find(
+    (item) => slugify(item.title) === slug,
+  );
   if (!collection) notFound();
   return <CollectionDetailClient collection={collection} />;
 }

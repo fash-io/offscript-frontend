@@ -7,14 +7,29 @@ function useAnswersState() {
   const [photo, setPhoto] = useState("");
   const [genres, setGenres] = useState<string[]>([]);
   const [watching, setWatching] = useState<string[]>([]);
-  return { username, setUsername, photo, setPhoto, genres, setGenres, watching, setWatching };
+  return {
+    username,
+    setUsername,
+    photo,
+    setPhoto,
+    genres,
+    setGenres,
+    watching,
+    setWatching,
+  };
 }
 
 const Answers = createContext<ReturnType<typeof useAnswersState> | null>(null);
 
 /** Keeps answers while moving between onboarding steps. */
-export function OnboardingAnswersProvider({ children }: { children: ReactNode }) {
-  return <Answers.Provider value={useAnswersState()}>{children}</Answers.Provider>;
+export function OnboardingAnswersProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <Answers.Provider value={useAnswersState()}>{children}</Answers.Provider>
+  );
 }
 
 export function useOnboardingAnswers() {

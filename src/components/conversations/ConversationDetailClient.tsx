@@ -80,10 +80,8 @@ export function ConversationDetailClient({
 }) {
   const [participantsOpen, setParticipantsOpen] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
-  const {
-    followedConversations,
-    toggleConversationFollow,
-  } = usePrototypeState();
+  const { followedConversations, toggleConversationFollow } =
+    usePrototypeState();
 
   const person = communityPeople.find(
     (candidate) => candidate.username === conversation.username,
@@ -94,7 +92,9 @@ export function ConversationDetailClient({
       new Set([
         conversation.username,
         ...sampleReplies.map((reply) => reply.username),
-        ...(replies.some((reply) => reply.post === conversation.id) ? ["you"] : []),
+        ...(replies.some((reply) => reply.post === conversation.id)
+          ? ["you"]
+          : []),
       ]),
     );
   }, [conversation.id, conversation.username, replies]);
@@ -222,11 +222,22 @@ export function ConversationDetailClient({
             </div>
           </article>
 
-          <DisplayText as="h2" className="text-[32px]">Replies</DisplayText>
+          <DisplayText as="h2" className="text-[32px]">
+            Replies
+          </DisplayText>
           <PreviewStateRegion region="replies">
             <Replies
               key={conversation.id}
-              post={{ key: conversation.id, primary: conversation.titleSlug ? titleRef(conversation.titleSlug) : undefined, seeds: sampleReplies.map((reply) => [reply.username, reply.text, reply.spoiler] as const) }}
+              post={{
+                key: conversation.id,
+                primary: conversation.titleSlug
+                  ? titleRef(conversation.titleSlug)
+                  : undefined,
+                seeds: sampleReplies.map(
+                  (reply) =>
+                    [reply.username, reply.text, reply.spoiler] as const,
+                ),
+              }}
             />
           </PreviewStateRegion>
         </div>
@@ -322,7 +333,6 @@ export function ConversationDetailClient({
           {reportMessage}
         </div>
       )}
-
     </PageShell>
   );
 }

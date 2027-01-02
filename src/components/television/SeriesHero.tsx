@@ -17,7 +17,6 @@ type SeriesHeroProps = {
 
 export function SeriesHero({
   title,
-  details,
   heading,
   meta,
   actions,

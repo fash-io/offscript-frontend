@@ -24,7 +24,9 @@ async function IndustryPersonContent({
   params,
 }: Pick<PageProps<"/people/[slug]">, "params">) {
   const { slug } = await params;
-  const person = industryPeople.find((candidate) => slugify(candidate.name) === slug);
+  const person = industryPeople.find(
+    (candidate) => slugify(candidate.name) === slug,
+  );
   if (!person) {
     const sample = sampleEntity(slug, "actor", "director");
     if (sample) return <SampleEntity entity={sample} />;

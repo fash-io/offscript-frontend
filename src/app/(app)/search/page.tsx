@@ -37,7 +37,8 @@ export default function SearchPage() {
 function SearchExperienceFromUrl() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
-  const initialCategory = (searchParams.get("category") ?? "All") as SearchCategory;
+  const initialCategory = (searchParams.get("category") ??
+    "All") as SearchCategory;
   return (
     <SearchExperience
       key={`${initialQuery}|${initialCategory}`}
@@ -64,21 +65,41 @@ function SearchExperience({
       className={`flex flex-wrap gap-3 ${limit === previewSize.Movies ? "max-md:[&>*:nth-child(n+4)]:hidden" : ""}`}
     >
       {items.slice(0, limit).map((title) => (
-        <DiscoveryTitleTile title={title} width={88} key={slugify(title.name)} />
+        <DiscoveryTitleTile
+          title={title}
+          width={88}
+          key={slugify(title.name)}
+        />
       ))}
     </div>
   );
 
-  const sections: { name: Section; count: number; render: (limit: number) => ReactNode }[] = [
-    { name: "Movies", count: results.movies.length, render: (limit) => posters(results.movies, limit) },
-    { name: "TV Shows", count: results.shows.length, render: (limit) => posters(results.shows, limit) },
+  const sections: {
+    name: Section;
+    count: number;
+    render: (limit: number) => ReactNode;
+  }[] = [
+    {
+      name: "Movies",
+      count: results.movies.length,
+      render: (limit) => posters(results.movies, limit),
+    },
+    {
+      name: "TV Shows",
+      count: results.shows.length,
+      render: (limit) => posters(results.shows, limit),
+    },
     {
       name: "Members",
       count: results.members.length,
       render: (limit) => (
         <div className={pairClass}>
           {results.members.slice(0, limit).map((person) => (
-            <Link className={rowClass} href={`/members/${person.username}`} key={person.username}>
+            <Link
+              className={rowClass}
+              href={`/members/${person.username}`}
+              key={person.username}
+            >
               <Avatar hue={person.hue} size="small" className="!size-9" />
               <span className="min-w-0">
                 <strong className="block truncate">{person.name}</strong>
@@ -95,11 +116,21 @@ function SearchExperience({
       render: (limit) => (
         <div className={pairClass}>
           {results.industry.slice(0, limit).map((person) => (
-            <Link className={rowClass} href={`/people/${slugify(person.name)}`} key={person.name}>
-              <Avatar hue={(person.name.length * 37) % 360} size="small" className="!size-9" />
+            <Link
+              className={rowClass}
+              href={`/people/${slugify(person.name)}`}
+              key={person.name}
+            >
+              <Avatar
+                hue={(person.name.length * 37) % 360}
+                size="small"
+                className="!size-9"
+              />
               <span className="min-w-0">
                 <strong className="block truncate">{person.name}</strong>
-                <span className="meta block truncate">{person.roles.join(" / ")}</span>
+                <span className="meta block truncate">
+                  {person.roles.join(" / ")}
+                </span>
               </span>
             </Link>
           ))}
@@ -113,15 +144,23 @@ function SearchExperience({
         results.conversations.slice(0, limit).map((conversation) => {
           const title = titleOf(conversation.titleSlug);
           return (
-            <Link className={rowClass} href={`/conversations/${conversation.id}`} key={conversation.id}>
+            <Link
+              className={rowClass}
+              href={`/conversations/${conversation.id}`}
+              key={conversation.id}
+            >
               <span className="min-w-0">
                 <strong className="line-clamp-2 leading-snug">
-                  {conversation.spoiler ? "Spoiler discussion" : conversation.headline}
+                  {conversation.spoiler
+                    ? "Spoiler discussion"
+                    : conversation.headline}
                 </strong>
                 <span className="meta block">
                   {title?.name ? `On ${title.name} · ` : ""}
-                  {conversation.spoiler && conversation.scope ? `${conversation.scope} · ` : ""}@{conversation.username} ·{" "}
-                  {conversation.replies} replies
+                  {conversation.spoiler && conversation.scope
+                    ? `${conversation.scope} · `
+                    : ""}
+                  @{conversation.username} · {conversation.replies} replies
                 </span>
               </span>
             </Link>
@@ -133,11 +172,17 @@ function SearchExperience({
       count: results.collections.length,
       render: (limit) =>
         results.collections.slice(0, limit).map((collection) => (
-          <Link className={rowClass} href={`/collections/${slugify(collection.title)}`} key={collection.title}>
+          <Link
+            className={rowClass}
+            href={`/collections/${slugify(collection.title)}`}
+            key={collection.title}
+          >
             <span className="min-w-0">
               <strong className="block">{collection.title}</strong>
               <span className="meta block">
-                {collection.editorial ? "OFFSCRIPT Editorial" : `Community · @${collection.username}`}
+                {collection.editorial
+                  ? "OFFSCRIPT Editorial"
+                  : `Community · @${collection.username}`}
                 {" · "}
                 {collection.titleSlugs.length} titles
               </span>
@@ -147,9 +192,16 @@ function SearchExperience({
     },
   ];
   // Only categories with something to show, on All and in the tabs.
-  const matched = normalized ? sections.filter((section) => section.count > 0) : [];
-  const active = matched.some((section) => section.name === category) ? category : "All";
-  const shown = active === "All" ? matched : matched.filter((section) => section.name === active);
+  const matched = normalized
+    ? sections.filter((section) => section.count > 0)
+    : [];
+  const active = matched.some((section) => section.name === category)
+    ? category
+    : "All";
+  const shown =
+    active === "All"
+      ? matched
+      : matched.filter((section) => section.name === active);
 
   return (
     <PageShell className="min-h-screen px-[clamp(16px,5vw,72px)] pb-[120px] pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:px-4 max-md:pt-[calc(var(--header-height)+24px)]">
@@ -170,7 +222,12 @@ function SearchExperience({
           role="tablist"
           aria-label="Search categories"
         >
-          {(["All", ...matched.map((section) => section.name)] as SearchCategory[]).map((item) => (
+          {(
+            [
+              "All",
+              ...matched.map((section) => section.name),
+            ] as SearchCategory[]
+          ).map((item) => (
             <button
               aria-selected={active === item}
               className={`min-h-11 shrink-0 whitespace-nowrap border-b-2 text-sm font-medium ${
@@ -211,7 +268,11 @@ function SearchExperience({
 
       <div className="max-w-[880px]">
         {shown.map((section) => (
-          <section className="mb-8" key={section.name} aria-label={section.name}>
+          <section
+            className="mb-8"
+            key={section.name}
+            aria-label={section.name}
+          >
             <div className="mb-2 flex items-center justify-between gap-4">
               <h2 className="m-0 text-[17px] font-semibold">{section.name}</h2>
               {active === "All" && (
@@ -228,7 +289,9 @@ function SearchExperience({
                 </button>
               )}
             </div>
-            {section.render(active === "All" ? previewSize[section.name] : section.count)}
+            {section.render(
+              active === "All" ? previewSize[section.name] : section.count,
+            )}
           </section>
         ))}
       </div>

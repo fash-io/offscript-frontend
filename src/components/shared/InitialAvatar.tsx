@@ -6,7 +6,11 @@ type InitialAvatarProps = {
   large?: boolean;
 };
 
-export function InitialAvatar({ hue, initials, large = false }: InitialAvatarProps) {
+export function InitialAvatar({
+  hue,
+  initials,
+  large = false,
+}: InitialAvatarProps) {
   return (
     <span
       aria-hidden="true"

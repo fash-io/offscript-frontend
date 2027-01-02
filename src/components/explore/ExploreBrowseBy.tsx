@@ -6,15 +6,39 @@ import { genres } from "@/lib/data/genres";
 import { titles } from "@/lib/data/titles";
 
 const movieTitles = titles.filter((title) => title.kind === "Film");
-const decades = [...new Set(movieTitles.map((title) => `${Math.floor(title.year / 10) * 10}s`))].sort();
-const countries = [...new Set(movieTitles.map((title) => title.country).filter(Boolean))].sort();
-const languages = [...new Set(movieTitles.map((title) => title.language).filter(Boolean))].sort();
+const decades = [
+  ...new Set(
+    movieTitles.map((title) => `${Math.floor(title.year / 10) * 10}s`),
+  ),
+].sort();
+const countries = [
+  ...new Set(movieTitles.map((title) => title.country).filter(Boolean)),
+].sort();
+const languages = [
+  ...new Set(movieTitles.map((title) => title.language).filter(Boolean)),
+].sort();
 
 const browseGroups = [
-  { label: "Genre", param: "genre", options: genres.map((value) => ({ label: value, value })) },
-  { label: "Decade", param: "decade", options: decades.map((value) => ({ label: value, value })) },
-  { label: "Country", param: "country", options: countries.map((value) => ({ label: value, value: value! })) },
-  { label: "Language", param: "language", options: languages.map((value) => ({ label: value, value: value! })) },
+  {
+    label: "Genre",
+    param: "genre",
+    options: genres.map((value) => ({ label: value, value })),
+  },
+  {
+    label: "Decade",
+    param: "decade",
+    options: decades.map((value) => ({ label: value, value })),
+  },
+  {
+    label: "Country",
+    param: "country",
+    options: countries.map((value) => ({ label: value, value: value! })),
+  },
+  {
+    label: "Language",
+    param: "language",
+    options: languages.map((value) => ({ label: value, value: value! })),
+  },
   {
     label: "Runtime",
     param: "runtime",
@@ -53,9 +77,18 @@ export function ExploreBrowseBy() {
           </button>
         ))}
         <span className="mono">TV:</span>
-        <Link className="mono no-underline" href="/explore/shows?status=Ended">Ended</Link>
-        <Link className="mono no-underline" href="/explore/shows?status=Ongoing">Ongoing</Link>
-        <Link className="mono no-underline" href="/explore/shows?runtime=short">Short episodes</Link>
+        <Link className="mono no-underline" href="/explore/shows?status=Ended">
+          Ended
+        </Link>
+        <Link
+          className="mono no-underline"
+          href="/explore/shows?status=Ongoing"
+        >
+          Ongoing
+        </Link>
+        <Link className="mono no-underline" href="/explore/shows?runtime=short">
+          Short episodes
+        </Link>
       </div>
       {browseGroups.map((group) =>
         openGroup === group.label ? (

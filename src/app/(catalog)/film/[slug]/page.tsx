@@ -23,7 +23,9 @@ export async function generateMetadata({
   const title = getTitleBySlug(slug);
   return title?.kind === "Film"
     ? { title: `${title.name} (${title.year}) — OFFSCRIPT.` }
-    : { title: `${sampleEntity(slug, "film")?.name ?? "Film not found"} — OFFSCRIPT.` };
+    : {
+        title: `${sampleEntity(slug, "film")?.name ?? "Film not found"} — OFFSCRIPT.`,
+      };
 }
 
 export default function FilmPage({ params }: FilmPageProps) {

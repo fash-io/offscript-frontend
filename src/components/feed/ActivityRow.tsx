@@ -28,17 +28,31 @@ export function ActivityRow({
   const name = nameOf(username);
   return (
     <article className="grid grid-cols-[52px_minmax(0,1fr)] gap-[14px] py-5 [overflow-wrap:anywhere]">
-      <Link aria-label={`Open @${username}`} className="justify-self-center self-start no-underline" href={`/members/${username}`}>
+      <Link
+        aria-label={`Open @${username}`}
+        className="justify-self-center self-start no-underline"
+        href={`/members/${username}`}
+      >
         <Avatar
-          hue={communityPeople.find((person) => person.username === username)?.hue ?? 30}
-          initials={name.split(" ").map((part) => part[0]).slice(0, 2).join("")}
+          hue={
+            communityPeople.find((person) => person.username === username)
+              ?.hue ?? 30
+          }
+          initials={name
+            .split(" ")
+            .map((part) => part[0])
+            .slice(0, 2)
+            .join("")}
           size="medium"
           className={light ? "!size-8 !text-[11px]" : ""}
         />
       </Link>
       <div className="min-w-0">
         <p className="meta m-0">
-          <Link className="font-semibold text-offscript-text no-underline hover:text-offscript-lime" href={`/members/${username}`}>
+          <Link
+            className="font-semibold text-offscript-text no-underline hover:text-offscript-lime"
+            href={`/members/${username}`}
+          >
             {name}
           </Link>{" "}
           {action} · {formatDiscussionAge(minutesAgo)}

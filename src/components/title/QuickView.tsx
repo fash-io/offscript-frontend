@@ -198,7 +198,11 @@ export function QuickView() {
               >
                 {watched ? "✓ Watched" : "Mark as Watched"}
               </button>
-              <div className="flex justify-center gap-2" role="group" aria-label="Your reaction">
+              <div
+                className="flex justify-center gap-2 ml-auto"
+                role="group"
+                aria-label="Your reaction"
+              >
                 {(["liked", "disliked"] as const).map((action) => {
                   const on = marks[action].has(slug);
                   return (
@@ -209,7 +213,13 @@ export function QuickView() {
                       onClick={() => toggleTitleAction(slug, action)}
                       className={`min-h-11 min-w-20 border-b-2 px-3 text-sm ${on ? "border-offscript-lime text-offscript-text" : "border-transparent text-offscript-muted hover:text-offscript-text"}`}
                     >
-                      {action === "liked" ? (on ? "Liked" : "Like") : on ? "Disliked" : "Dislike"}
+                      {action === "liked"
+                        ? on
+                          ? "Liked"
+                          : "Like"
+                        : on
+                          ? "Disliked"
+                          : "Dislike"}
                     </button>
                   );
                 })}
@@ -230,7 +240,11 @@ export function QuickView() {
                       aria-hidden="true"
                       className="relative grid size-10 place-items-center overflow-hidden rounded-full bg-[#3a3a3a] text-xs font-semibold text-offscript-muted"
                     >
-                      {credit.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}
+                      {credit.name
+                        .split(" ")
+                        .map((part) => part[0])
+                        .slice(0, 2)
+                        .join("")}
                       {credit.portrait && (
                         // A portrait that fails to load leaves the initials showing.
                         // eslint-disable-next-line @next/next/no-img-element
@@ -289,7 +303,9 @@ export function QuickView() {
                     href={`/conversations/${discussion.id}`}
                   >
                     <span className="line-clamp-2 text-[15px] font-semibold leading-snug">
-                      {discussion.spoiler ? "Spoiler discussion" : discussion.headline}
+                      {discussion.spoiler
+                        ? "Spoiler discussion"
+                        : discussion.headline}
                     </span>
                     <span className="meta mt-1 block">
                       @{discussion.username} · {discussion.replies} replies ·{" "}

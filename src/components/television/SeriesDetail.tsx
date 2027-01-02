@@ -43,10 +43,7 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
 
   return (
     <main className="min-h-screen">
-      <SeriesPageBar
-        backHref="/explore/shows"
-        breadcrumb={title.name}
-      />
+      <SeriesPageBar backHref="/explore/shows" breadcrumb={title.name} />
       <SeriesHero
         title={title}
         details={details}
@@ -73,19 +70,19 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-          <TitleActions
-            title={title}
-            watched={progress.status === "Watched"}
-            onToggleWatched={() => {
-              toggleSeries(details);
-              setNotice(
-                progress.status === "Watched"
-                  ? "Series progress cleared."
-                  : "Series marked watched.",
-              );
-            }}
-          />
-          <TrailerButton name={title.name} slug={details.slug} />
+            <TitleActions
+              title={title}
+              watched={progress.status === "Watched"}
+              onToggleWatched={() => {
+                toggleSeries(details);
+                setNotice(
+                  progress.status === "Watched"
+                    ? "Series progress cleared."
+                    : "Series marked watched.",
+                );
+              }}
+            />
+            <TrailerButton name={title.name} slug={details.slug} />
           </div>
         }
       />
@@ -113,22 +110,22 @@ export function SeriesDetail({ title, details }: SeriesDetailProps) {
             <PeopleLinks names={details.creators} />
           </p>
           <Disclosure label="More details">
-          <TitleFacts
-            items={[
-              { label: "Status", value: details.status },
-              { label: "Run", value: details.run },
-              ...(episodeCount > 0
-                ? [
-                    {
-                      label: "Seasons",
-                      value: `${details.seasons.length}, with ${episodeCount} episodes${details.note ? `. ${details.note}` : ""}`,
-                    },
-                  ]
-                : []),
-              { label: "Episode length", value: details.runtime },
-              ...details.facts,
-            ]}
-          />
+            <TitleFacts
+              items={[
+                { label: "Status", value: details.status },
+                { label: "Run", value: details.run },
+                ...(episodeCount > 0
+                  ? [
+                      {
+                        label: "Seasons",
+                        value: `${details.seasons.length}, with ${episodeCount} episodes${details.note ? `. ${details.note}` : ""}`,
+                      },
+                    ]
+                  : []),
+                { label: "Episode length", value: details.runtime },
+                ...details.facts,
+              ]}
+            />
           </Disclosure>
         </section>
 

@@ -34,12 +34,16 @@ async function FeatureContent({
         {feature.title}
       </DisplayText>
       <p className="why max-w-[46ch]">{feature.intro}</p>
-      <p className="mt-8 max-w-[62ch] text-[18px] leading-[1.6]">{feature.body}</p>
+      <p className="mt-8 max-w-[62ch] text-[18px] leading-[1.6]">
+        {feature.body}
+      </p>
       <section className="mt-12">
         <p className="mono text-offscript-lime">In this feature</p>
         <div className="mt-4 flex flex-wrap gap-5">
           {feature.titleSlugs.map((titleSlug) => {
-            const title = titles.find((item) => slugify(item.name) === titleSlug);
+            const title = titles.find(
+              (item) => slugify(item.name) === titleSlug,
+            );
             return title ? (
               <DiscoveryTitleTile title={title} width={110} key={titleSlug} />
             ) : null;

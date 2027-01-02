@@ -29,7 +29,9 @@ export function TitlePageBar({
         </BackButton>
         <span className="min-w-0 text-center">
           <span className="mono line-clamp-2 break-words">{breadcrumb}</span>
-          {marker && <span className="mono block text-offscript-lime">{marker}</span>}
+          {marker && (
+            <span className="mono block text-offscript-lime">{marker}</span>
+          )}
         </span>
         <CopyLinkButton onMessage={setToast} />
       </div>

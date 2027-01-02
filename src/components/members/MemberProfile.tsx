@@ -47,7 +47,9 @@ export function MemberProfile({ person }: { person: CommunityPerson }) {
     (conversation) => conversation.username === person.username,
   );
   const activityPosts =
-    activity === "Thoughts" ? allConversations.slice(0, 2) : personConversations;
+    activity === "Thoughts"
+      ? allConversations.slice(0, 2)
+      : personConversations;
   const ownProfile = loggedIn && person.username === "tola_3am";
 
   const titleForSlug = (slug: string) =>

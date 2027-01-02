@@ -59,16 +59,22 @@ export function PeopleDirectoryPage() {
   }, [memberQuery]);
 
   const allQueryNormalized = allQuery.trim().toLowerCase();
-  const matches = (text: string) => !allQueryNormalized || text.toLowerCase().includes(allQueryNormalized);
+  const matches = (text: string) =>
+    !allQueryNormalized || text.toLowerCase().includes(allQueryNormalized);
   const [genre, setGenre] = useState("All");
 
   const shared = (person: (typeof communityPeople)[number]) =>
     person.watched.filter((slug) => YOUR_WATCHED_TITLES.includes(slug)).length;
-  const talk = (username: string) => allConversations.filter((item) => item.username === username).length;
+  const talk = (username: string) =>
+    allConversations.filter((item) => item.username === username).length;
 
   const industryList = industryMatches
-    .filter((person) => profession === "All" || person.roles.includes(profession))
-    .sort((a, b) => (peopleSort === "A–Z" ? a.name.localeCompare(b.name) : b.count - a.count));
+    .filter(
+      (person) => profession === "All" || person.roles.includes(profession),
+    )
+    .sort((a, b) =>
+      peopleSort === "A–Z" ? a.name.localeCompare(b.name) : b.count - a.count,
+    );
   const memberList = memberMatches
     .filter((person) => genre === "All" || person.genres.includes(genre))
     .sort((a, b) =>
@@ -81,11 +87,19 @@ export function PeopleDirectoryPage() {
 
   // All: people with a story to tell, alternating industry and member.
   const industryAll = industryPeople
-    .filter((person) => industryProfiles[slugify(person.name)] || allQueryNormalized)
-    .filter((person) => matches([person.name, ...person.roles, ...person.titleSlugs].join(" ")))
+    .filter(
+      (person) => industryProfiles[slugify(person.name)] || allQueryNormalized,
+    )
+    .filter((person) =>
+      matches([person.name, ...person.roles, ...person.titleSlugs].join(" ")),
+    )
     .slice(0, 6);
   const membersAll = [...communityPeople]
-    .filter((person) => matches([person.name, person.username, person.bio, ...person.genres].join(" ")))
+    .filter((person) =>
+      matches(
+        [person.name, person.username, person.bio, ...person.genres].join(" "),
+      ),
+    )
     .sort((a, b) => shared(b) - shared(a))
     .slice(0, 6);
 
@@ -125,12 +139,19 @@ export function PeopleDirectoryPage() {
           </p>
           {industryAll.length + membersAll.length ? (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-6">
-              {Array.from({ length: Math.max(industryAll.length, membersAll.length) }, (_, index) => (
-                <Fragment key={index}>
-                  {industryAll[index] && <IndustryCard person={industryAll[index]} />}
-                  {membersAll[index] && <MemberCard person={membersAll[index]} />}
-                </Fragment>
-              ))}
+              {Array.from(
+                { length: Math.max(industryAll.length, membersAll.length) },
+                (_, index) => (
+                  <Fragment key={index}>
+                    {industryAll[index] && (
+                      <IndustryCard person={industryAll[index]} />
+                    )}
+                    {membersAll[index] && (
+                      <MemberCard person={membersAll[index]} />
+                    )}
+                  </Fragment>
+                ),
+              )}
             </div>
           ) : (
             <p className="mono py-8">No one matches “{allQuery}”.</p>
@@ -160,15 +181,16 @@ export function PeopleDirectoryPage() {
                 <option>A–Z</option>
               </select>
             </label>
-            <span className="mono">
-              {industryList.length} results
-            </span>
+            <span className="mono">{industryList.length} results</span>
           </div>
           {industryFiltersOpen && (
             <div className="mb-7 border-y border-[#333] py-5">
               <p className="mono mb-2">Profession</p>
               <div className="flex flex-wrap gap-2">
-                {["All", ...new Set(industryPeople.flatMap((person) => person.roles))].map((role) => (
+                {[
+                  "All",
+                  ...new Set(industryPeople.flatMap((person) => person.roles)),
+                ].map((role) => (
                   <button
                     aria-pressed={profession === role}
                     className={`mono border px-3 py-1.5 ${profession === role ? "border-offscript-lime text-offscript-lime" : "border-[#444]"}`}
@@ -247,7 +269,12 @@ export function PeopleDirectoryPage() {
             <div className="mb-7 border-y border-[#333] py-5">
               <p className="mono mb-2">Interest</p>
               <div className="flex flex-wrap gap-2">
-                {["All", ...new Set(communityPeople.flatMap((person) => person.genres))].map((item) => (
+                {[
+                  "All",
+                  ...new Set(
+                    communityPeople.flatMap((person) => person.genres),
+                  ),
+                ].map((item) => (
                   <button
                     aria-pressed={genre === item}
                     className={`mono min-h-10 border px-3 ${genre === item ? "border-offscript-lime text-offscript-lime" : "border-[#444]"}`}

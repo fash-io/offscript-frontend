@@ -7,38 +7,83 @@ import { usePublishing } from "@/components/publish/Publishing";
 import { subjectNames, type SubjectRef } from "@/lib/data/subjects";
 
 /** The member's own Thoughts and Conversations, newest first. */
-export function MyPosts({ about, only }: { about?: SubjectRef; only?: "thought" | "conversation" }) {
+export function MyPosts({
+  about,
+  only,
+}: {
+  about?: SubjectRef;
+  only?: "thought" | "conversation";
+}) {
   const { items, replies } = usePublishing();
   const covered = useCovered();
-  const [tab, setTab] = useState<"thought" | "conversation" | "reply">("thought");
+  const [tab, setTab] = useState<"thought" | "conversation" | "reply">(
+    "thought",
+  );
   const shown = about
-    ? items.filter((item) => item.primary === about || item.focus?.includes(about))
+    ? items.filter(
+        (item) => item.primary === about || item.focus?.includes(about),
+      )
     : items.filter((item) => item.kind === (only ?? tab));
   if ((about || only) && shown.length === 0) return null;
 
   return (
     <section aria-label="Your posts" className="[overflow-wrap:anywhere]">
       {!about && !only && (
-        <div role="group" aria-label="Your activity" className="flex flex-wrap gap-5">
-          {([["thought", "Thoughts"], ["conversation", "Conversations"], ["reply", "Replies"]] as const).map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className="min-h-11 border-b-2 border-transparent aria-pressed:border-[#D8FF3E]">{label}</button>
+        <div
+          role="group"
+          aria-label="Your activity"
+          className="flex flex-wrap gap-5"
+        >
+          {(
+            [
+              ["thought", "Thoughts"],
+              ["conversation", "Conversations"],
+              ["reply", "Replies"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={tab === value}
+              onClick={() => setTab(value)}
+              className="min-h-11 border-b-2 border-transparent aria-pressed:border-[#D8FF3E]"
+            >
+              {label}
+            </button>
           ))}
         </div>
       )}
-      {!about && !only && (tab === "reply" ? replies.length : shown.length) === 0 && <p className="py-4">Nothing here yet.</p>}
-      {!about && !only && tab === "reply" &&
+      {!about &&
+        !only &&
+        (tab === "reply" ? replies.length : shown.length) === 0 && (
+          <p className="py-4">Nothing here yet.</p>
+        )}
+      {!about &&
+        !only &&
+        tab === "reply" &&
         replies.map((reply) => (
-          <Link key={reply.id} href={`/conversations/${reply.post}`} className="block border-t border-white/15 py-4 no-underline">
+          <Link
+            key={reply.id}
+            href={`/conversations/${reply.post}`}
+            className="block border-t border-white/15 py-4 no-underline"
+          >
             {reply.spoiler ? "Spoiler reply, open to view." : reply.body}
           </Link>
         ))}
       {shown.map((item) => (
-        <Link key={item.id} href={`/conversations/mine-${item.id}`} className="block border-t border-white/15 py-4 no-underline">
+        <Link
+          key={item.id}
+          href={`/conversations/mine-${item.id}`}
+          className="block border-t border-white/15 py-4 no-underline"
+        >
           <span className="meta block">
-            Your {item.kind}{item.primary && ` · ${subjectNames(item.primary, item.focus)}`}
+            Your {item.kind}
+            {item.primary && ` · ${subjectNames(item.primary, item.focus)}`}
           </span>
           <span className="mt-2 block text-lg">
-            {covered(item) ? "Spoiler, open to reveal." : item.headline || item.body}
+            {covered(item)
+              ? "Spoiler, open to reveal."
+              : item.headline || item.body}
           </span>
         </Link>
       ))}

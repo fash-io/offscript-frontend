@@ -27,7 +27,9 @@ export default function CollectionDetailClient({
   const following = followedCollections.has(slug);
   const saved = savedCollections.has(slug);
   const collectionTitles = collection.titleSlugs
-    .map((titleSlug) => titles.find((title) => slugify(title.name) === titleSlug))
+    .map((titleSlug) =>
+      titles.find((title) => slugify(title.name) === titleSlug),
+    )
     .filter((title): title is (typeof titles)[number] => Boolean(title));
 
   return (
@@ -116,7 +118,8 @@ export default function CollectionDetailClient({
             </h2>
           </div>
           <span className="mono">
-            Curated by {collection.editorial ? "OFFSCRIPT" : `@${collection.username}`}
+            Curated by{" "}
+            {collection.editorial ? "OFFSCRIPT" : `@${collection.username}`}
           </span>
         </div>
 
@@ -144,7 +147,8 @@ export default function CollectionDetailClient({
                     {title.name}
                   </strong>
                   <span className="mono">
-                    {title.year} · {title.kind === "Series" ? "TV Show" : "Film"}
+                    {title.year} ·{" "}
+                    {title.kind === "Series" ? "TV Show" : "Film"}
                   </span>
                 </article>
               );

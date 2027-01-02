@@ -56,14 +56,23 @@ export function ConversationThreads({
   const [sort, setSort] = useState<"Latest" | "Popular">("Latest");
   const [limit, setLimit] = useState(full ? Infinity : subject ? 4 : 5);
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<"thought" | "conversation">(full ? "conversation" : "thought");
+  const [view, setView] = useState<"thought" | "conversation">(
+    full ? "conversation" : "thought",
+  );
   const thinking = view === "thought";
   const viewingAll = full || (Boolean(at) && limit === Infinity);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
   const mine: Thread[] = items
-    .filter((item) => subject && [item.primary, ...(item.focus ?? [])].includes(titleRef(subject)) && item.kind === view && item.at?.season === at?.season && item.at?.episode === at?.episode)
+    .filter(
+      (item) =>
+        subject &&
+        [item.primary, ...(item.focus ?? [])].includes(titleRef(subject)) &&
+        item.kind === view &&
+        item.at?.season === at?.season &&
+        item.at?.episode === at?.episode,
+    )
     .map((item) => ({
       id: `mine-${item.id}`,
       headline: item.headline || item.body,
@@ -72,7 +81,11 @@ export function ConversationThreads({
       replies: shared.filter((reply) => reply.post === item.key).length,
       minutesAgo: 0,
       spoiler: item.spoiler,
-      context: (item.kind === "thought" ? "Thought" : "Conversation") + (item.at ? ` · S${item.at.season}${item.at.episode ? ` E${item.at.episode}` : ""}` : ""),
+      context:
+        (item.kind === "thought" ? "Thought" : "Conversation") +
+        (item.at
+          ? ` · S${item.at.season}${item.at.episode ? ` E${item.at.episode}` : ""}`
+          : ""),
     }));
   const isMine = (thread: Thread) => thread.id.startsWith("mine-");
   const needle = query.trim().toLowerCase();
@@ -81,13 +94,23 @@ export function ConversationThreads({
     ? []
     : sampleThoughts
         .filter((item) => item.subject === subject)
-        .map((item) => ({ id: item.key, headline: item.body, username: item.username, replies: 0, minutesAgo: item.minutesAgo, spoiler: false, context: "Sample thought" }));
+        .map((item) => ({
+          id: item.key,
+          headline: item.body,
+          username: item.username,
+          replies: 0,
+          minutesAgo: item.minutesAgo,
+          spoiler: false,
+          context: "Sample thought",
+        }));
   const pool = [...mine, ...(thinking ? samples : threads)];
   const matches = pool.filter((thread) =>
     `${thread.headline} ${thread.body ?? ""}`.toLowerCase().includes(needle),
   );
   const sorted = matches.sort((a, b) =>
-    thinking || sort === "Latest" ? a.minutesAgo - b.minutesAgo : b.replies - a.replies,
+    thinking || sort === "Latest"
+      ? a.minutesAgo - b.minutesAgo
+      : b.replies - a.replies,
   );
   const count = (thread: Thread) => thread.replies;
 
@@ -97,23 +120,32 @@ export function ConversationThreads({
         <DisplayText as="h2" className="text-[clamp(34px,5.2vw,90px)]">
           {heading}
         </DisplayText>
-          <div className="flex flex-wrap gap-2">
-            {(["thought", "conversation"] as const).map((kind) => (
-              <button
-                className={`min-h-11 border px-4 text-sm font-semibold ${kind === view ? "border-offscript-lime bg-offscript-lime text-[#171717]" : "border-[#4a4a4a] hover:border-offscript-lime"}`}
-                key={kind}
-                type="button"
-                onClick={() => {
-                  const start = () => compose({ primary: subject ? titleRef(subject) : undefined, kind, at });
-                  requireAuth("share on Offscript", start);
-                }}
-              >
-                {kind === "thought" ? "Share a thought" : "Start a conversation"}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap gap-2">
+          {(["thought", "conversation"] as const).map((kind) => (
+            <button
+              className={`min-h-11 border px-4 text-sm font-semibold ${kind === view ? "border-offscript-lime bg-offscript-lime text-[#171717]" : "border-[#4a4a4a] hover:border-offscript-lime"}`}
+              key={kind}
+              type="button"
+              onClick={() => {
+                const start = () =>
+                  compose({
+                    primary: subject ? titleRef(subject) : undefined,
+                    kind,
+                    at,
+                  });
+                requireAuth("share on Offscript", start);
+              }}
+            >
+              {kind === "thought" ? "Share a thought" : "Start a conversation"}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="mt-5 flex gap-6 border-b border-[#3a3a3a]" role="group" aria-label="Community view">
+      <div
+        className="mt-5 flex gap-6 border-b border-[#3a3a3a]"
+        role="group"
+        aria-label="Community view"
+      >
         {(["thought", "conversation"] as const).map((kind) => (
           <button
             aria-pressed={view === kind}
@@ -128,7 +160,11 @@ export function ConversationThreads({
       </div>
       {!thinking && (
         <>
-          <div className="mt-3 flex flex-wrap items-center gap-5" role="group" aria-label="Sort conversations">
+          <div
+            className="mt-3 flex flex-wrap items-center gap-5"
+            role="group"
+            aria-label="Sort conversations"
+          >
             {(["Latest", "Popular"] as const).map((item) => (
               <button
                 aria-pressed={sort === item}
@@ -156,7 +192,13 @@ export function ConversationThreads({
       )}
       <div className="mt-3">
         {sorted.length === 0 && (
-          <p className="mono py-6">{needle ? "Nothing found. Try another search." : thinking ? "No thoughts yet. Be the first to share yours." : "No conversations yet. Start one."}</p>
+          <p className="mono py-6">
+            {needle
+              ? "Nothing found. Try another search."
+              : thinking
+                ? "No thoughts yet. Be the first to share yours."
+                : "No conversations yet. Start one."}
+          </p>
         )}
         {sorted.slice(0, limit).map((thread, index) => {
           const hidden =
@@ -197,7 +239,17 @@ export function ConversationThreads({
                   type="button"
                   onClick={() => {
                     if (!isMine(thread))
-                      register({ key: thread.id, kind: view, primary: subject ? titleRef(subject) : undefined, at, headline: thinking ? "" : thread.headline, body: thinking ? thread.headline : thread.body ?? "", spoiler: thread.spoiler, username: thread.username, seeds: sampleReplies });
+                      register({
+                        key: thread.id,
+                        kind: view,
+                        primary: subject ? titleRef(subject) : undefined,
+                        at,
+                        headline: thinking ? "" : thread.headline,
+                        body: thinking ? thread.headline : (thread.body ?? ""),
+                        spoiler: thread.spoiler,
+                        username: thread.username,
+                        seeds: sampleReplies,
+                      });
                     router.push(`/conversations/${thread.id}`);
                   }}
                 >
@@ -208,7 +260,8 @@ export function ConversationThreads({
                 @{thread.username} ·{" "}
                 {count(thread) > 0 && `${count(thread)} replies · `}
                 {formatDiscussionAge(thread.minutesAgo)}
-                {thinking && ` · ${thread.context.replace(/^Thought( · )?/, "") || "Your thought"}`}
+                {thinking &&
+                  ` · ${thread.context.replace(/^Thought( · )?/, "") || "Your thought"}`}
                 {thinking && thread.spoiler && " · Spoilers"}
               </p>
             </article>
@@ -216,7 +269,10 @@ export function ConversationThreads({
         })}
       </div>
       {!thinking && !full && !at && subject && (
-        <Link className="mono inline-block min-h-11 underline" href={`/discussions/${subject}`}>
+        <Link
+          className="mono inline-block min-h-11 underline"
+          href={`/discussions/${subject}`}
+        >
           View all conversations ({pool.length})
         </Link>
       )}
@@ -229,7 +285,6 @@ export function ConversationThreads({
           {subject ? "View all discussions" : "More conversations"}
         </button>
       )}
-
     </section>
   );
 }

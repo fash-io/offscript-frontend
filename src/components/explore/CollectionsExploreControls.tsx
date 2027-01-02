@@ -100,9 +100,13 @@ export function CollectionsExploreControls({
               <div className="flex flex-wrap gap-2">
                 {dimensionOptions[key].map((option) => (
                   <Link
-                    aria-pressed={active[key] === option || (!active[key] && option === "All")}
+                    aria-pressed={
+                      active[key] === option ||
+                      (!active[key] && option === "All")
+                    }
                     className={`mono border px-3 py-1.5 no-underline ${
-                      active[key] === option || (!active[key] && option === "All")
+                      active[key] === option ||
+                      (!active[key] && option === "All")
                         ? "border-offscript-lime text-offscript-lime"
                         : "border-[#444] hover:border-offscript-lime"
                     }`}

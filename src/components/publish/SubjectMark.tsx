@@ -4,7 +4,13 @@ import { Artwork } from "@/components/media/Artwork";
 import type { Subject } from "@/lib/data/subjects";
 
 /** Poster for titles, initials for people, a lettered tile for everything else. */
-export function SubjectMark({ subject, small = false }: { subject: Subject; small?: boolean }) {
+export function SubjectMark({
+  subject,
+  small = false,
+}: {
+  subject: Subject;
+  small?: boolean;
+}) {
   const size = small ? "w-6" : "w-10";
   if (subject.title)
     return (
@@ -13,7 +19,11 @@ export function SubjectMark({ subject, small = false }: { subject: Subject; smal
       </span>
     );
   const person = subject.type === "person";
-  const initials = subject.name.split(" ").map((word) => word[0]).slice(0, 2).join("");
+  const initials = subject.name
+    .split(" ")
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join("");
   return (
     <span
       aria-hidden="true"

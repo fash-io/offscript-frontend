@@ -57,7 +57,9 @@ function emptyCopyFor(pathname: string): EmptyCopy {
     );
     return {
       eyebrow: "Collection",
-      title: collection ? "No titles in this collection yet." : "No titles here yet.",
+      title: collection
+        ? "No titles in this collection yet."
+        : "No titles here yet.",
       description:
         "The collection is still taking shape. Check back when its curator has added a few titles.",
       action: "Explore collections",
@@ -83,7 +85,10 @@ function emptyCopyFor(pathname: string): EmptyCopy {
       href: routes.conversations,
     };
   }
-  if (pathname.startsWith("/people") || pathname.startsWith("/explore/people")) {
+  if (
+    pathname.startsWith("/people") ||
+    pathname.startsWith("/explore/people")
+  ) {
     return {
       eyebrow: "People",
       title: "No recommendations yet.",
@@ -190,7 +195,8 @@ function SkeletonLine({ className = "" }: { className?: string }) {
 function LoadingPreview({ pathname }: { pathname: string }) {
   const isLanding = pathname === "/";
   const isHomeFeed = pathname === "/home";
-  const isTitle = pathname.startsWith("/film") || pathname.startsWith("/series");
+  const isTitle =
+    pathname.startsWith("/film") || pathname.startsWith("/series");
   const isCollection = pathname.startsWith("/collections/");
   const isMyBest = pathname === "/profile/edit-mybest";
   const isConversationDetail = pathname.startsWith("/conversations/");
@@ -358,7 +364,10 @@ function LoadingPreview({ pathname }: { pathname: string }) {
             <SkeletonLine className="my-[18px] aspect-[1/1] w-full min-[901px]:min-h-[300px]" />
             <SkeletonLine className="mb-2 mt-4 h-4 w-40" />
             {Array.from({ length: 5 }, (_, index) => (
-              <SkeletonLine className="h-12 w-full border-t border-[#333]" key={index} />
+              <SkeletonLine
+                className="h-12 w-full border-t border-[#333]"
+                key={index}
+              />
             ))}
             <SkeletonLine className="mt-4 h-10 w-36" />
           </div>
@@ -530,7 +539,12 @@ type PreviewRegion =
 
 const regionCopy: Record<
   PreviewRegion,
-  { eyebrow: string; title: string; description: string; networkError?: boolean }
+  {
+    eyebrow: string;
+    title: string;
+    description: string;
+    networkError?: boolean;
+  }
 > = {
   feed: {
     eyebrow: "Home feed",
@@ -626,10 +640,7 @@ export function PreviewStateRegion({
     : "The feed didn’t load. Your navigation and everything else still work.";
 
   return (
-    <section
-      className="max-w-[620px] border-t border-[#333] py-6"
-      role="alert"
-    >
+    <section className="max-w-[620px] border-t border-[#333] py-6" role="alert">
       <p className="mono text-offscript-lime">Couldn’t load this section</p>
       <DisplayText as="h2" className="mt-3 text-[clamp(34px,6vw,52px)]">
         {errorTitle}

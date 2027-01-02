@@ -23,11 +23,7 @@ export function TabList<T extends string>({
       : "shrink-0 border-b-[3px] px-0 py-2 font-display text-[clamp(26px,4.2vw,46px)] max-[350px]:text-[22px] font-black uppercase leading-none [font-stretch:62%]";
 
   return (
-    <div
-      aria-label={label}
-      className={`flex ${className}`}
-      role="tablist"
-    >
+    <div aria-label={label} className={`flex ${className}`} role="tablist">
       {items.map((item) => (
         <button
           aria-selected={value === item}

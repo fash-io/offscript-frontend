@@ -16,12 +16,7 @@ const stateOptions: { value: PreviewState; label: string }[] = [
   { value: "error", label: "Error" },
 ];
 const themeOptions: ThemePreference[] = ["dark", "light", "system"];
-const privateRoutes = [
-  "/library",
-  "/profile",
-  "/notifications",
-  "/settings",
-];
+const privateRoutes = ["/library", "/profile", "/notifications", "/settings"];
 const routeGroups = [
   {
     label: "Authentication",
@@ -73,7 +68,11 @@ const routeGroups = [
     items: [
       { label: "Account", href: "/settings/account", private: true },
       { label: "Privacy", href: "/settings/privacy", private: true },
-      { label: "Notifications", href: "/settings/notifications", private: true },
+      {
+        label: "Notifications",
+        href: "/settings/notifications",
+        private: true,
+      },
       { label: "Viewing", href: "/settings/viewing", private: true },
       { label: "Appearance", href: "/settings/appearance", private: true },
     ],
@@ -97,17 +96,15 @@ export function PreviewControls() {
   const router = useRouter();
 
   const navigate = (href: string, requiresAuth = false) => {
-    if (
-      requiresAuth ||
-      privateRoutes.some((route) => href.startsWith(route))
-    ) {
+    if (requiresAuth || privateRoutes.some((route) => href.startsWith(route))) {
       setLoggedIn(true);
     }
     router.push(href);
   };
   const toggleEmpty = (key: "library" | "notifications") => {
     togglePreviewEmpty(key);
-    const target = key === "library" ? "/library/watchlist" : routes.notifications;
+    const target =
+      key === "library" ? "/library/watchlist" : routes.notifications;
     if (!pathname.startsWith(target)) navigate(target, true);
   };
   const cycleTheme = () => {

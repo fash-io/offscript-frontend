@@ -36,7 +36,13 @@ const sortOptions = [
 ] as const;
 
 /** Poster with one quiet community line under it. */
-function CatalogueItem({ title, following }: { title: Title; following: ReadonlySet<string> }) {
+function CatalogueItem({
+  title,
+  following,
+}: {
+  title: Title;
+  following: ReadonlySet<string>;
+}) {
   const slug = slugify(title.name);
   const talk = allConversations.filter((item) => item.titleSlug === slug);
   const followed = talk.find((item) => following.has(item.username));
@@ -178,10 +184,7 @@ export function ExploreTitleBrowser({
         </DisplayText>
       </section>
 
-      <ExploreCategoryNavigation
-        active={category}
-        previewLinks
-      />
+      <ExploreCategoryNavigation active={category} previewLinks />
 
       <section className="py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-5">
@@ -255,13 +258,18 @@ export function ExploreTitleBrowser({
           </div>
         )}
 
-        <form action={basePath} className="mb-5 flex max-w-[620px] items-center gap-2">
+        <form
+          action={basePath}
+          className="mb-5 flex max-w-[620px] items-center gap-2"
+        >
           {Object.entries(filters)
             .filter(([key]) => key !== "sort")
             .map(([key, value]) => (
               <input key={key} name={key} type="hidden" value={value} />
             ))}
-          {filters.sort && <input name="sort" type="hidden" value={filters.sort} />}
+          {filters.sort && (
+            <input name="sort" type="hidden" value={filters.sort} />
+          )}
           <label className="sr-only" htmlFor="explore-title-search">
             Search {label.toLowerCase()}
           </label>
@@ -298,7 +306,9 @@ export function ExploreTitleBrowser({
                     : `${key[0].toUpperCase()}${key.slice(1)}: ${
                         filterGroups
                           .find((group) => group.key === key)
-                          ?.options.find((option) => option[1] === value)?.[0] ?? value
+                          ?.options.find(
+                            (option) => option[1] === value,
+                          )?.[0] ?? value
                       }`}
                   {" ×"}
                 </Link>

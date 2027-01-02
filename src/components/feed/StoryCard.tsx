@@ -94,7 +94,12 @@ export function StoryCard({
     const image = <Art story={story} className={className} />;
     if (linked)
       return (
-        <Link aria-hidden="true" className="block no-underline" href={href} tabIndex={-1}>
+        <Link
+          aria-hidden="true"
+          className="block no-underline"
+          href={href}
+          tabIndex={-1}
+        >
           {image}
         </Link>
       );
@@ -109,12 +114,16 @@ export function StoryCard({
   };
 
   return (
-    <article className={ranked ? (major ? "py-7" : "py-4") : `border-t border-[#333] ${major ? "py-7" : "py-5"}`}>
-      {reason && (
-        <p className="meta m-0 mb-2">
-          {reason}
-        </p>
-      )}
+    <article
+      className={
+        ranked
+          ? major
+            ? "py-7"
+            : "py-4"
+          : `border-t border-[#333] ${major ? "py-7" : "py-5"}`
+      }
+    >
+      {reason && <p className="meta m-0 mb-2">{reason}</p>}
       <div
         className={
           major
@@ -139,7 +148,9 @@ export function StoryCard({
             )}
           </p>
           {story.weight === "minor" || brief ? (
-            <h3 className={`m-0 font-semibold leading-snug ${story.weight === "minor" ? "text-[16px]" : "text-[19px]"}`}>
+            <h3
+              className={`m-0 font-semibold leading-snug ${story.weight === "minor" ? "text-[16px]" : "text-[19px]"}`}
+            >
               {headline(headlineClass)}
             </h3>
           ) : (
@@ -147,7 +158,9 @@ export function StoryCard({
               as="h3"
               className={`!leading-[.92] ${ranked ? "text-[clamp(28px,3.6vw,38px)]" : major ? "text-[clamp(34px,5vw,52px)]" : "text-[clamp(24px,3.2vw,32px)]"}`}
             >
-              {headline(`${headlineClass} uppercase [font:inherit] [letter-spacing:inherit]`)}
+              {headline(
+                `${headlineClass} uppercase [font:inherit] [letter-spacing:inherit]`,
+              )}
             </DisplayText>
           )}
           {open && (
@@ -186,22 +199,22 @@ export function StoryCard({
           )}
           {linked ? (
             ranked && story.weight === "minor" ? null : (
-            <p className="m-0 mt-2 flex flex-wrap items-center gap-x-4 text-sm">
-              {story.entities.map((entity) => (
-                <Link
-                  key={entity.id}
-                  className="py-1.5 text-offscript-muted underline underline-offset-4 hover:text-offscript-lime"
-                  href={entityHref(entity)}
-                >
-                  {entity.name}
-                </Link>
-              ))}
-              {!brief && (
-                <Link className="ml-auto py-1.5" href={href}>
-                  Read story
-                </Link>
-              )}
-            </p>
+              <p className="m-0 mt-2 flex flex-wrap items-center gap-x-4 text-sm">
+                {story.entities.map((entity) => (
+                  <Link
+                    key={entity.id}
+                    className="py-1.5 text-offscript-muted underline underline-offset-4 hover:text-offscript-lime"
+                    href={entityHref(entity)}
+                  >
+                    {entity.name}
+                  </Link>
+                ))}
+                {!brief && (
+                  <Link className="ml-auto py-1.5" href={href}>
+                    Read story
+                  </Link>
+                )}
+              </p>
             )
           ) : (
             <button

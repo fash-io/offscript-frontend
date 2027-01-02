@@ -24,15 +24,25 @@ export function SampleEntity({ entity }: { entity: Entity }) {
         <DisplayText as="h1" className="my-4 text-[clamp(44px,9vw,96px)]">
           {entity.name}
         </DisplayText>
-        <ActionButton active={active} aria-pressed={active} onClick={() => toggleEntityFollow(entity.id)}>
+        <ActionButton
+          active={active}
+          aria-pressed={active}
+          onClick={() => toggleEntityFollow(entity.id)}
+        >
           {active ? "Following" : "Follow"}
         </ActionButton>
         <h2 className="mt-10 text-lg font-semibold">In the news</h2>
         {stories
-          .filter((story) => story.entities.some((item) => item.id === entity.id))
+          .filter((story) =>
+            story.entities.some((item) => item.id === entity.id),
+          )
           .sort((a, b) => a.minutesAgo - b.minutesAgo)
           .map((story) => (
-            <Link key={story.id} className="block border-t border-[#333] py-4 no-underline hover:text-offscript-lime" href={`/news/${story.id}`}>
+            <Link
+              key={story.id}
+              className="block border-t border-[#333] py-4 no-underline hover:text-offscript-lime"
+              href={`/news/${story.id}`}
+            >
               <span className="block text-lg">{story.headline}</span>
               <span className="mt-1 block text-[13px] text-offscript-muted">
                 {formatDiscussionAge(story.minutesAgo)} · {story.certainty}

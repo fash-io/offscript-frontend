@@ -21,7 +21,9 @@ async function MemberContent({
   params,
 }: Pick<PageProps<"/members/[username]">, "params">) {
   const { username } = await params;
-  const person = communityPeople.find((candidate) => candidate.username === username);
+  const person = communityPeople.find(
+    (candidate) => candidate.username === username,
+  );
   if (!person) notFound();
 
   return <MemberProfile person={person} />;

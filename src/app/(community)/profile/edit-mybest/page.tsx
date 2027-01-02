@@ -11,7 +11,9 @@ import { titles } from "@/lib/data/titles";
 import { memberProfiles } from "@/lib/data/member-industry-profiles";
 import { slugify } from "@/lib/utils/slug";
 
-const titleBySlug = new Map(titles.map((title) => [slugify(title.name), title]));
+const titleBySlug = new Map(
+  titles.map((title) => [slugify(title.name), title]),
+);
 const initialMyBest =
   memberProfiles.tola_3am?.bestSlugs ??
   titles.slice(0, 5).map((title) => slugify(title.name));
@@ -166,7 +168,8 @@ function EditMyBest() {
             })}
             {selected.length < 5 && (
               <span className="mono absolute bottom-2 left-2 z-[2] border border-[#333] bg-[#0f0f0f] px-2.5 py-1.5 text-offscript-lime">
-                {5 - selected.length} slot{5 - selected.length === 1 ? "" : "s"} open
+                {5 - selected.length} slot{5 - selected.length === 1 ? "" : "s"}{" "}
+                open
               </span>
             )}
           </div>
@@ -207,7 +210,9 @@ function EditMyBest() {
                     className="mono whitespace-nowrap bg-transparent p-0 text-offscript-muted hover:text-offscript-text"
                     type="button"
                     onClick={() =>
-                      setSelected((current) => current.filter((item) => item !== slug))
+                      setSelected((current) =>
+                        current.filter((item) => item !== slug),
+                      )
                     }
                   >
                     REMOVE
@@ -229,7 +234,9 @@ function EditMyBest() {
             <button
               className="min-h-10 rounded-[3px] border border-[#4a4a4a] bg-transparent px-4 text-offscript-text hover:border-offscript-text"
               type="button"
-              onClick={() => router.push(onboarding ? "/onboarding/3" : "/profile")}
+              onClick={() =>
+                router.push(onboarding ? "/onboarding/3" : "/profile")
+              }
             >
               Cancel
             </button>

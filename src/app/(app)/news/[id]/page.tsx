@@ -8,9 +8,13 @@ export function generateStaticParams() {
   return stories.map((story) => ({ id: story.id }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/news/[id]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/news/[id]">): Promise<Metadata> {
   const { id } = await params;
-  return { title: `${stories.find((story) => story.id === id)?.headline ?? "Story not found"} — OFFSCRIPT.` };
+  return {
+    title: `${stories.find((story) => story.id === id)?.headline ?? "Story not found"} — OFFSCRIPT.`,
+  };
 }
 
 export default function NewsPage({ params }: PageProps<"/news/[id]">) {
@@ -21,7 +25,9 @@ export default function NewsPage({ params }: PageProps<"/news/[id]">) {
   );
 }
 
-async function NewsContent({ params }: Pick<PageProps<"/news/[id]">, "params">) {
+async function NewsContent({
+  params,
+}: Pick<PageProps<"/news/[id]">, "params">) {
   const { id } = await params;
   const story = stories.find((item) => item.id === id);
   if (!story) notFound();

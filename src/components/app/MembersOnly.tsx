@@ -11,7 +11,8 @@ export function MembersOnly({ pageName }: { pageName: string }) {
           {pageName}
         </DisplayText>
         <p className="why mt-5 max-w-[46ch]">
-          Sign in to access this page and keep your activity, preferences and library in one place.
+          Sign in to access this page and keep your activity, preferences and
+          library in one place.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link

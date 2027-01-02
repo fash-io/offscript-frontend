@@ -21,7 +21,7 @@ type ConversationFilter =
   | "Movies"
   | "TV"
   | "Actors"
-  | "Industry"
+  | "Industry People"
   | "General";
 
 export default function ConversationsPage() {
@@ -39,7 +39,8 @@ export default function ConversationsPage() {
       if (filter === "Movies") return title?.kind === "Film";
       if (filter === "TV") return title?.kind === "Series";
       if (filter === "Actors") return conversation.category === "people";
-      if (filter === "Industry") return conversation.category === "general";
+      if (filter === "Industry People")
+        return conversation.category === "general";
       return conversation.category === "general";
     });
     if (tab === "Trending") {
@@ -65,11 +66,14 @@ export default function ConversationsPage() {
   return (
     <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))]">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <DisplayText as="h1" className="text-[clamp(56px,11vw,140px)] max-md:text-[13vw]">
+        <DisplayText
+          as="h1"
+          className="text-[clamp(56px,11vw,140px)] max-md:text-[13vw]"
+        >
           Conversations<span className="text-offscript-lime">.</span>
         </DisplayText>
         <button
-          className="mb-3 border-b border-offscript-muted pb-0.5 text-sm text-offscript-muted"
+          className="mb-2 min-h-11 text-sm font-medium underline decoration-offscript-lime decoration-2 underline-offset-[6px]"
           type="button"
           onClick={startConversation}
         >
@@ -78,7 +82,7 @@ export default function ConversationsPage() {
       </div>
 
       <TabList
-        className="mb-5 gap-[clamp(18px,3.4vw,40px)] overflow-x-auto"
+        className="mb-3 gap-[clamp(18px,3.4vw,40px)] overflow-x-auto border-b border-[#3a3a3a] [scrollbar-width:none] max-md:-mx-4 max-md:px-4 [&::-webkit-scrollbar]:hidden"
         items={["For You", "Trending", "Following", "Recent"] as const}
         label="Conversation feeds"
         value={tab}
@@ -86,27 +90,34 @@ export default function ConversationsPage() {
       />
 
       <div
-        className="mb-[22px] flex gap-2 overflow-x-auto"
+        className="mb-[22px] flex gap-1.5 overflow-x-auto [scrollbar-width:none] max-md:-mx-4 max-md:px-4 [&::-webkit-scrollbar]:hidden"
         role="group"
         aria-label="Conversation topics"
       >
-        {(["All", "Movies", "TV", "Actors", "Industry", "General"] as const).map(
-          (item) => (
-            <button
-              aria-pressed={filter === item}
-              className={`shrink-0 rounded-[3px] border px-[13px] py-[6px] font-sans text-[13px] ${
-                filter === item
-                  ? "border-offscript-text bg-offscript-text text-offscript-background"
-                  : "border-[#333] text-offscript-muted"
-              }`}
-              key={item}
-              type="button"
-              onClick={() => setFilter(item)}
-            >
-              {item}
-            </button>
-          ),
-        )}
+        {(
+          [
+            "All",
+            "Movies",
+            "TV",
+            "Actors",
+            "Industry People",
+            "General",
+          ] as const
+        ).map((item) => (
+          <button
+            aria-pressed={filter === item}
+            className={`min-h-9 shrink-0 rounded-full px-3.5 font-sans text-[13px] ${
+              filter === item
+                ? "bg-offscript-text font-semibold text-offscript-background"
+                : "bg-offscript-surface text-offscript-muted"
+            }`}
+            key={item}
+            type="button"
+            onClick={() => setFilter(item)}
+          >
+            {item}
+          </button>
+        ))}
       </div>
 
       {filter === "All" && (tab === "For You" || tab === "Recent") && (
@@ -130,13 +141,6 @@ export default function ConversationsPage() {
               onClick={() => setFilter("All")}
             >
               Clear filter
-            </button>
-            <button
-              className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
-              type="button"
-              onClick={startConversation}
-            >
-              Start a conversation
             </button>
           </>
         }
@@ -189,7 +193,6 @@ export default function ConversationsPage() {
           </EmptyState>
         )}
       </PreviewStateRegion>
-
     </PageShell>
   );
 }

@@ -172,19 +172,40 @@ export function EpisodeDetail({
           }}
           heading="This episode"
         />
-        <nav className="grid grid-cols-2 gap-4 border-t border-[#333] pt-3" aria-label="Episode navigation">
+        <nav
+          className="grid grid-cols-2 gap-4 border-t border-[#333] pt-3"
+          aria-label="Episode navigation"
+        >
           {previous ? (
-            <Link className="min-w-0 py-2 no-underline hover:text-offscript-lime " href={routes.episode(details.slug, previous.season, previous.episode)}>
-              <span className="meta block">← S{previous.season} · E{previous.episode}</span>
-              <span className="block truncate text-sm font-semibold">{previous.title}</span>
+            <Link
+              className="min-w-0 py-2 no-underline hover:text-offscript-lime "
+              href={routes.episode(
+                details.slug,
+                previous.season,
+                previous.episode,
+              )}
+            >
+              <span className="meta block">
+                ← S{previous.season} · E{previous.episode}
+              </span>
+              <span className="block truncate text-sm font-semibold">
+                {previous.title}
+              </span>
             </Link>
           ) : (
             <span />
           )}
           {next ? (
-            <Link className="min-w-0 py-2 no-underline hover:text-offscript-lime text-right" href={routes.episode(details.slug, next.season, next.episode)}>
-              <span className="meta block">S{next.season} · E{next.episode} →</span>
-              <span className="block truncate text-sm font-semibold">{next.title}</span>
+            <Link
+              className="min-w-0 py-2 no-underline hover:text-offscript-lime text-right"
+              href={routes.episode(details.slug, next.season, next.episode)}
+            >
+              <span className="meta block">
+                S{next.season} · E{next.episode} →
+              </span>
+              <span className="block truncate text-sm font-semibold">
+                {next.title}
+              </span>
             </Link>
           ) : (
             <span />

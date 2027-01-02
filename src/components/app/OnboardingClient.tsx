@@ -12,7 +12,19 @@ import { usePrototypeState } from "@/components/providers/PrototypeStateProvider
 import { titles } from "@/lib/data/titles";
 import { slugify } from "@/lib/utils/slug";
 
-const genreNames = ["Drama", "Comedy", "Thriller", "Horror", "Sci-Fi", "Romance", "Animation", "Action", "Fantasy", "Crime", "Mystery"];
+const genreNames = [
+  "Drama",
+  "Comedy",
+  "Thriller",
+  "Horror",
+  "Sci-Fi",
+  "Romance",
+  "Animation",
+  "Action",
+  "Fantasy",
+  "Crime",
+  "Mystery",
+];
 const watchOptions = ["Movies", "TV Shows", "Anime", "Documentaries"];
 const bannerPositions = [
   { desktop: ["17%", "6%", "140px", "-3deg"], mobile: ["8%", "4%", "42%"] },
@@ -49,8 +61,16 @@ export default function OnboardingClient({
 }) {
   const router = useRouter();
   const step = stepParam === "done" ? 4 : Number(stepParam);
-  const { username, setUsername, photo, setPhoto, genres, setGenres, watching, setWatching } =
-    useOnboardingAnswers();
+  const {
+    username,
+    setUsername,
+    photo,
+    setPhoto,
+    genres,
+    setGenres,
+    watching,
+    setWatching,
+  } = useOnboardingAnswers();
   const { setLoggedIn, myBest } = usePrototypeState();
   // Both ways out are member pages.
   const enter = (href: string) => {
@@ -67,7 +87,11 @@ export default function OnboardingClient({
             You&apos;re in.
           </DisplayText>
           <p className="mt-4 max-w-[50ch] text-offscript-muted">
-            {username || photo || genres.length || watching.length || myBest.length
+            {username ||
+            photo ||
+            genres.length ||
+            watching.length ||
+            myBest.length
               ? "Your choices are saved."
               : "No setup needed."}{" "}
             Anything you skipped can be finished later from your profile.
@@ -178,7 +202,10 @@ export default function OnboardingClient({
                 )}
               </div>
             </div>
-            <label className="mb-1.5 block text-[13px] font-medium" htmlFor="username">
+            <label
+              className="mb-1.5 block text-[13px] font-medium"
+              htmlFor="username"
+            >
               Username
             </label>
             <div className="relative">
@@ -190,7 +217,9 @@ export default function OnboardingClient({
                 className="w-full rounded-[2px] border border-[#333] bg-offscript-surface p-3 pl-7"
                 value={username}
                 onChange={(event) =>
-                  setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))
+                  setUsername(
+                    event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""),
+                  )
                 }
                 placeholder="username"
                 maxLength={20}
@@ -211,7 +240,11 @@ export default function OnboardingClient({
               Help OFFSCRIPT understand the kind of entertainment you enjoy.
               Pick as many as you like.
             </p>
-            <div className="mt-6 grid grid-cols-3 gap-x-4 max-[600px]:grid-cols-2" role="group" aria-label="Genres">
+            <div
+              className="mt-6 grid grid-cols-3 gap-x-4 max-[600px]:grid-cols-2"
+              role="group"
+              aria-label="Genres"
+            >
               {genreNames.map((genre) => {
                 const on = genres.includes(genre);
                 return (
@@ -223,13 +256,22 @@ export default function OnboardingClient({
                     onClick={() => toggle(genre, genres, setGenres)}
                   >
                     {genre}
-                    <span aria-hidden="true" className={`font-sans text-sm ${on ? "" : "invisible"}`}>✓</span>
+                    <span
+                      aria-hidden="true"
+                      className={`font-sans text-sm ${on ? "" : "invisible"}`}
+                    >
+                      ✓
+                    </span>
                   </button>
                 );
               })}
             </div>
             <h2 className="mt-10 text-[17px] font-semibold">What you watch</h2>
-            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="What you watch">
+            <div
+              className="mt-3 flex flex-wrap gap-2"
+              role="group"
+              aria-label="What you watch"
+            >
               {watchOptions.map((option) => {
                 const on = watching.includes(option);
                 return (
@@ -255,8 +297,8 @@ export default function OnboardingClient({
               Your taste. Your picks.
             </DisplayText>
             <p className="mt-3 max-w-[56ch] text-sm text-offscript-muted">
-              My Best is up to five films or shows that represent your taste. Add
-              one now and fill the other places whenever you like.
+              My Best is up to five films or shows that represent your taste.
+              Add one now and fill the other places whenever you like.
             </p>
             <div
               className="app-mybest-preview relative mt-5 h-[300px] overflow-hidden"
@@ -293,7 +335,9 @@ export default function OnboardingClient({
               Example arrangement. Yours will use the titles you choose.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <ActionButton onClick={() => enter("/profile/edit-mybest?from=onboarding")}>
+              <ActionButton
+                onClick={() => enter("/profile/edit-mybest?from=onboarding")}
+              >
                 Build My Best
               </ActionButton>
               <button

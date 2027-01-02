@@ -51,10 +51,12 @@ export function TitleHero({
       const longestWord = element.scrollWidth;
       element.style.width = "";
       // 0.99 leaves a hair of room for rounding.
-      let scale = longestWord > available ? (available / longestWord) * 0.99 : 1;
+      let scale =
+        longestWord > available ? (available / longestWord) * 0.99 : 1;
       element.style.setProperty("--heading-fit-scale", String(scale));
       // Measured, not guessed from character count: keep it to three lines.
-      const lines = () => element.offsetHeight / parseFloat(getComputedStyle(element).lineHeight);
+      const lines = () =>
+        element.offsetHeight / parseFloat(getComputedStyle(element).lineHeight);
       while (lines() > 3.2 && scale > 0.5) {
         scale *= 0.92;
         element.style.setProperty("--heading-fit-scale", String(scale));

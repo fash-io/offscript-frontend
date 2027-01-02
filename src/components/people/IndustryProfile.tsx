@@ -96,7 +96,10 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
           {person.name}
         </DisplayText>
         <div className="absolute bottom-0 left-0 z-[3] grid max-w-[560px] gap-3 max-md:relative max-md:mt-3.5">
-          <ShareAbout primary={`person:${slugify(person.name)}`} name={person.name} />
+          <ShareAbout
+            primary={`person:${slugify(person.name)}`}
+            name={person.name}
+          />
           <MyPosts about={`person:${slugify(person.name)}`} />
           <div className="flex flex-wrap gap-2">
             {person.roles.map((role) => (
@@ -250,7 +253,11 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
             <button
               className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
               type="button"
-              onClick={() => requireAuth("share on Offscript", () => open({ primary: `person:${slugify(person.name)}` }))}
+              onClick={() =>
+                requireAuth("share on Offscript", () =>
+                  open({ primary: `person:${slugify(person.name)}` }),
+                )
+              }
             >
               Share a thought
             </button>
@@ -275,7 +282,11 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
                 <button
                   className="rounded-[3px] border border-offscript-text px-4 py-2 text-sm"
                   type="button"
-                  onClick={() => requireAuth("share on Offscript", () => open({ primary: `person:${slugify(person.name)}` }))}
+                  onClick={() =>
+                    requireAuth("share on Offscript", () =>
+                      open({ primary: `person:${slugify(person.name)}` }),
+                    )
+                  }
                 >
                   Share a thought
                 </button>

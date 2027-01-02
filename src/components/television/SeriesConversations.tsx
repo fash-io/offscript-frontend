@@ -43,15 +43,13 @@ export function SeriesConversations({
     [details, title],
   );
   // The show page can browse every level. Season and episode pages stay narrow.
-  const scoped = generated.discussions.filter(
-    (discussion) => {
-      if (scope.type === "show")
-        return level === "all" || discussion.level === level;
-      if (discussion.level !== scope.type || discussion.season !== scope.season)
-        return false;
-      return scope.type !== "episode" || discussion.episode === scope.episode;
-    },
-  );
+  const scoped = generated.discussions.filter((discussion) => {
+    if (scope.type === "show")
+      return level === "all" || discussion.level === level;
+    if (discussion.level !== scope.type || discussion.season !== scope.season)
+      return false;
+    return scope.type !== "episode" || discussion.episode === scope.episode;
+  });
 
   const seasonFinished = (seasonNumber: number) => {
     const aired = getAiredEpisodeKeys(details).filter(
@@ -153,7 +151,14 @@ export function SeriesConversations({
       about={title}
       subject={details.slug}
       full={full}
-      at={scope.type === "show" ? undefined : { season: scope.season, episode: scope.type === "episode" ? scope.episode : undefined }}
+      at={
+        scope.type === "show"
+          ? undefined
+          : {
+              season: scope.season,
+              episode: scope.type === "episode" ? scope.episode : undefined,
+            }
+      }
       controls={controls}
       heading={heading}
       isHidden={isHidden}
