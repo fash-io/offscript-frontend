@@ -43,6 +43,18 @@ export type Post = {
   /** Set on the member’s own posts. */
   created?: number;
   seeds?: readonly (readonly [string, string, ...unknown[]])[];
+  /** Sample replies with threading; takes the place of `seeds`. */
+  sampleThread?: readonly SampleReply[];
+};
+/** `parent` and `replyTo` are indexes into the same list. */
+export type SampleReply = {
+  username: string;
+  body: string;
+  minutes: number;
+  reactions: number;
+  spoiler?: boolean;
+  parent?: number;
+  replyTo?: number;
 };
 type Contribution = Post & { id: number };
 
@@ -50,6 +62,8 @@ export type Reply = {
   id: number;
   post: string;
   parent: number | null;
+  /** The reply being answered; differs from `parent` inside a thread. */
+  replyTo?: number;
   body: string;
   spoiler: boolean;
   liked: boolean;

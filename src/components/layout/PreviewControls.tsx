@@ -115,7 +115,7 @@ export function PreviewControls() {
   if (!open) {
     return (
       <button
-        className="fixed bottom-3 left-3 z-[95] rounded-[3px] border border-[#3a3a3a] bg-offscript-surface px-3 py-2 font-mono text-[10px] uppercase text-offscript-muted max-[900px]:bottom-[calc(72px+env(safe-area-inset-bottom,0px))]"
+        className="fixed bottom-3 left-3 z-[95] rounded-[3px] border border-[#3a3a3a] bg-offscript-surface px-3 py-2 font-mono text-[10px] uppercase text-offscript-muted max-[900px]:bottom-[max(calc(var(--reply-bar,0px)+8px),calc(72px+env(safe-area-inset-bottom,0px)))]"
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open prototype controls"
@@ -127,7 +127,7 @@ export function PreviewControls() {
 
   return (
     <aside
-      className="fixed bottom-3 left-3 z-[95] flex max-h-[72vh] w-[min(320px,calc(100vw-24px))] flex-col overflow-auto border border-[#333] bg-[#0f0f0f] font-mono text-[11px] text-[#f4f0e8] shadow-[0_12px_36px_rgba(0,0,0,.45)] max-[900px]:bottom-[calc(72px+env(safe-area-inset-bottom,0px))]"
+      className="fixed bottom-3 left-3 z-[95] flex max-h-[72vh] w-[min(320px,calc(100vw-24px))] flex-col overflow-auto border border-[#333] bg-[#0f0f0f] font-mono text-[11px] text-[#f4f0e8] shadow-[0_12px_36px_rgba(0,0,0,.45)] max-[900px]:bottom-[max(calc(var(--reply-bar,0px)+8px),calc(72px+env(safe-area-inset-bottom,0px)))]"
       aria-label="Prototype controls"
     >
       <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[#333] bg-[#0f0f0f] px-2.5 py-2">

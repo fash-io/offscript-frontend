@@ -5,7 +5,10 @@ import { useMemo, useState } from "react";
 import { Artwork } from "@/components/media/Artwork";
 import { Avatar } from "@/components/shared/Avatar";
 import { DisplayText } from "@/components/shared/DisplayText";
-import { usePublishing } from "@/components/publish/Publishing";
+import {
+  usePublishing,
+  type SampleReply,
+} from "@/components/publish/Publishing";
 import { titleRef } from "@/lib/data/subjects";
 import { Replies } from "@/components/publish/Replies";
 import { PageShell } from "@/components/app/PageShell";
@@ -22,52 +25,80 @@ import type { SocialConversation } from "@/lib/types/social";
 import type { Title } from "@/lib/types/title";
 import { slugify } from "@/lib/utils/slug";
 
-type Reply = {
-  id: string;
-  username: string;
-  text: string;
-  age: string;
-  spoiler: boolean;
-  reactionCount: number;
-  quote?: { username: string; text: string };
-};
-
-const sampleReplies: Reply[] = [
+// `parent` and `replyTo` point at positions in this list.
+const sampleReplies: SampleReply[] = [
   {
-    id: "r1",
     username: "tola_3am",
-    text: "Same. I needed ten minutes of silence before I could talk about it.",
-    age: "1h",
-    spoiler: false,
-    reactionCount: 42,
+    body: "Same. I needed ten minutes of silence before I could talk about it.",
+    minutes: 60,
+    reactions: 42,
   },
   {
-    id: "r2",
     username: "sade.s",
-    text: "@maro.k the ending hit me later, on the bus.",
-    age: "55m",
-    spoiler: false,
-    reactionCount: 31,
-    quote: {
-      username: "maro.k",
-      text: "What is the first film that made you go quiet",
-    },
+    body: "@maro.k the ending hit me later, on the bus.",
+    minutes: 55,
+    reactions: 31,
   },
   {
-    id: "r3",
     username: "dami.d",
-    text: "The last ten minutes change what the first hour meant.",
-    age: "40m",
+    body: "The last ten minutes change what the first hour meant.",
+    minutes: 40,
+    reactions: 57,
     spoiler: true,
-    reactionCount: 57,
   },
   {
-    id: "r4",
     username: "yinka.reels",
-    text: "Hard disagree, but I respect the take.",
-    age: "22m",
-    spoiler: false,
-    reactionCount: 12,
+    body: "Hard disagree, but I respect the take.",
+    minutes: 22,
+    reactions: 12,
+  },
+  {
+    username: "maro.k",
+    body: "Ten minutes is quick. I was still there when the lights came up.",
+    minutes: 52,
+    reactions: 18,
+    parent: 0,
+    replyTo: 0,
+  },
+  {
+    username: "dami.d",
+    body: "Silence is the right response to that one.",
+    minutes: 44,
+    reactions: 9,
+    parent: 0,
+    replyTo: 0,
+  },
+  {
+    username: "ife_watches",
+    body: "Did the room stay quiet when you saw it? Ours did.",
+    minutes: 31,
+    reactions: 6,
+    parent: 0,
+    replyTo: 4,
+  },
+  {
+    username: "sade.s",
+    body: "Completely. Nobody reached for their coat.",
+    minutes: 18,
+    reactions: 11,
+    parent: 0,
+    replyTo: 6,
+  },
+  {
+    username: "maro.k",
+    body: "Go on then. Which ending beats it for you?",
+    minutes: 15,
+    reactions: 8,
+    parent: 3,
+    replyTo: 3,
+  },
+  {
+    username: "yinka.reels",
+    body: "Give me a rewatch first. I might be talking myself round.",
+    minutes: 9,
+    reactions: 5,
+    parent: 3,
+    replyTo: 8,
   },
 ];
 
@@ -118,7 +149,7 @@ export function ConversationDetailClient({
   };
 
   return (
-    <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-md:pb-[150px]">
+    <PageShell className="pt-[calc(var(--page-top-offset)+env(safe-area-inset-top,0px))] max-[900px]:pb-10">
       <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-[clamp(24px,4vw,64px)] max-md:grid-cols-1">
         <div className="min-w-0">
           <BackButton
@@ -157,7 +188,7 @@ export function ConversationDetailClient({
                 >
                   <DisplayText
                     as="h1"
-                    className="max-w-[16ch] text-[clamp(34px,5.4vw,68px)]"
+                    className="max-w-[16ch] text-[clamp(34px,5.4vw,68px)] max-md:text-[28px] max-md:leading-[.9]"
                   >
                     {conversation.headline}
                   </DisplayText>
@@ -165,7 +196,7 @@ export function ConversationDetailClient({
               ) : (
                 <DisplayText
                   as="h1"
-                  className="max-w-[16ch] text-[clamp(34px,5.4vw,68px)]"
+                  className="max-w-[16ch] text-[clamp(34px,5.4vw,68px)] max-md:text-[28px] max-md:leading-[.9]"
                 >
                   {conversation.headline}
                 </DisplayText>
@@ -233,10 +264,7 @@ export function ConversationDetailClient({
                 primary: conversation.titleSlug
                   ? titleRef(conversation.titleSlug)
                   : undefined,
-                seeds: sampleReplies.map(
-                  (reply) =>
-                    [reply.username, reply.text, reply.spoiler] as const,
-                ),
+                sampleThread: sampleReplies,
               }}
             />
           </PreviewStateRegion>
@@ -328,7 +356,7 @@ export function ConversationDetailClient({
       {reportMessage && (
         <div
           aria-live="polite"
-          className="fixed bottom-20 left-1/2 z-[100] -translate-x-1/2 rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-medium text-offscript-background"
+          className="fixed bottom-[calc(var(--reply-bar,64px)+16px)] left-1/2 z-[100] -translate-x-1/2 rounded-[3px] bg-offscript-lime px-4 py-2 text-sm font-medium text-offscript-background"
         >
           {reportMessage}
         </div>

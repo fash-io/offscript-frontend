@@ -1,105 +1,201 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   usePublishing,
   type Post,
   type Reply,
 } from "@/components/publish/Publishing";
+import { ReplyComposer } from "@/components/publish/ReplyComposer";
 import { useCovered } from "@/components/publish/useCovered";
+import { formatDiscussionAge } from "@/lib/data/series-discussions";
 
-/** Replies to any post, nested one level at most. */
+/** Replies shown in a thread before it is expanded. */
+const RECENT = 2;
+
+type Entry = Reply & {
+  username: string;
+  minutes: number;
+  reactions: number;
+};
+
+/** Main replies, each with one level of replies beneath. Never deeper. */
 export function Replies({
   post,
 }: {
-  post: Pick<Post, "key" | "primary" | "focus" | "at" | "seeds">;
+  post: Pick<
+    Post,
+    "key" | "primary" | "focus" | "at" | "seeds" | "sampleThread"
+  >;
 }) {
   const id = post.key;
   const { replies, addReply, toggleLike } = usePublishing();
   const covered = useCovered();
-  const [sort, setSort] = useState<"Latest" | "Popular">("Latest");
-  const [target, setTarget] = useState<Reply | null>(null);
+  const [sort, setSort] = useState<"Most Relevant" | "Newest">("Most Relevant");
+  const [target, setTarget] = useState<Entry | null>(null);
   const [revealed, setRevealed] = useState<string[]>([]);
-  const [error, setError] = useState("");
-  const thread = [
-    ...(post.seeds ?? []).map(([username, body, spoiler], index) => ({
-      id: -index - 1,
-      post: id,
-      parent: null,
-      body: String(body),
-      username: String(username),
+  const [expanded, setExpanded] = useState<number[]>([]);
+  const [posted, setPosted] = useState<number | null>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const rows = useRef(new Map<number, HTMLElement>());
+
+  // Seeded samples take negative ids; the member's replies are positive.
+  const seedId = (index: number) => -index - 1;
+  const samples =
+    post.sampleThread ??
+    (post.seeds ?? []).map(([username, body, spoiler]) => ({
+      username,
+      body,
       spoiler: spoiler === true,
+    }));
+  const thread: Entry[] = [
+    ...samples.map((sample, index) => ({
+      id: seedId(index),
+      post: id,
+      parent: "parent" in sample ? seedId(sample.parent!) : null,
+      replyTo: "replyTo" in sample ? seedId(sample.replyTo!) : undefined,
+      username: sample.username,
+      body: sample.body,
+      spoiler: sample.spoiler === true,
+      minutes: "minutes" in sample ? sample.minutes! : 60,
+      reactions: "reactions" in sample ? sample.reactions! : 0,
       liked: false,
       created: 0,
     })),
     ...replies
       .filter((reply) => reply.post === id)
-      .map((reply) => ({ ...reply, username: "you" })),
+      .map((reply) => ({
+        ...reply,
+        username: "you",
+        minutes: 0,
+        reactions: 0,
+      })),
   ];
+  const oldestFirst = (a: Entry, b: Entry) =>
+    a.created && b.created
+      ? a.id - b.id
+      : a.created - b.created || b.minutes - a.minutes;
   const childrenOf = (parent: number) =>
-    thread.filter((reply) => reply.parent === parent);
-  const score = (reply: Reply) =>
-    Number(reply.liked) + childrenOf(reply.id).length;
+    thread.filter((reply) => reply.parent === parent).sort(oldestFirst);
+  const score = (reply: Entry) =>
+    reply.reactions + Number(reply.liked) + childrenOf(reply.id).length * 10;
   const top = thread
     .filter((reply) => reply.parent === null)
     .sort((a, b) =>
-      sort === "Popular" ? score(b) - score(a) || b.id - a.id : b.id - a.id,
+      sort === "Most Relevant"
+        ? score(b) - score(a) || oldestFirst(b, a)
+        : oldestFirst(b, a),
     );
 
-  const guard = (key: string, spoiler: boolean, body: string) =>
-    covered({ ...post, spoiler }) && !revealed.includes(key) ? (
-      <button
-        type="button"
-        className="min-h-11 underline"
-        onClick={() => setRevealed([...revealed, key])}
-      >
-        Reveal spoiler
-      </button>
-    ) : (
-      <p className="my-2 whitespace-pre-wrap leading-relaxed">{body}</p>
-    );
+  const hidden = (reply: Entry) =>
+    covered({ ...post, spoiler: reply.spoiler }) &&
+    !revealed.includes(`r${reply.id}`);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const body = String(data.get("reply")).trim();
-    if (!body) return setError("Write your reply first.");
-    // A reply to a nested reply joins the same parent, so depth never passes one.
+  // A new reply may sort far down the page, so bring it into view.
+  useEffect(() => {
+    if (posted === null) return;
+    const newest = Math.max(
+      0,
+      ...replies.filter((reply) => reply.post === id).map((reply) => reply.id),
+    );
+    rows.current.get(newest)?.scrollIntoView({ block: "nearest" });
+  }, [posted, replies, id]);
+
+  const replyTo = (reply: Entry) => {
+    setTarget(reply);
+    // Focus inside the tap, or a phone won't open its keyboard.
+    box.current?.focus();
+    // Once the box has grown, keep the reply being answered above it.
+    setTimeout(() => {
+      const form = box.current?.form;
+      const row = rows.current.get(reply.id);
+      if (!form || !row || getComputedStyle(form).position !== "fixed") return;
+      const overlap =
+        row.getBoundingClientRect().bottom - form.getBoundingClientRect().top;
+      if (overlap > -8) window.scrollBy({ top: overlap + 8 });
+    }, 60);
+  };
+
+  const submit = (body: string, spoiler: boolean) => {
+    // Answering a nested reply stays in its thread, so depth never passes one.
     addReply({
       post: id,
       parent: target ? (target.parent ?? target.id) : null,
+      replyTo: target?.id,
       body,
-      spoiler: data.has("spoiler"),
+      spoiler,
     });
-    event.currentTarget.reset();
+    setPosted((count) => (count ?? 0) + 1);
     setTarget(null);
-    setError("");
   };
 
-  const row = (reply: Reply) => {
-    const answered = thread.find((entry) => entry.id === reply.parent);
+  const row = (reply: Entry) => {
+    const nested = reply.parent !== null;
+    // Only set when the reply answers someone other than the main reply.
+    const other =
+      nested && reply.replyTo !== reply.parent
+        ? thread.find((entry) => entry.id === reply.replyTo)
+        : undefined;
     return (
-      <div className="border-t border-white/15 py-4">
-        <p className="font-mono text-xs text-offscript-muted">
-          @{"username" in reply ? String(reply.username) : "you"}
-          {answered && ` · replying to @${answered.username}`}
+      <div
+        ref={(node) => {
+          if (node) rows.current.set(reply.id, node);
+          else rows.current.delete(reply.id);
+        }}
+        className={`scroll-mt-24 ${nested ? "pt-3" : "pt-4"}`}
+      >
+        <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-sm">
+          <b className={nested ? "font-medium" : "font-semibold"}>
+            @{reply.username}
+          </b>
+          {other && (
+            <span className="text-offscript-muted">
+              replying to{" "}
+              <b className="font-medium text-offscript-lime">
+                @{other.username}
+              </b>
+            </span>
+          )}
+          <span className="font-mono text-xs text-offscript-muted">
+            {reply.created ? "just now" : formatDiscussionAge(reply.minutes)}
+          </span>
         </p>
-        {guard(`r${reply.id}`, reply.spoiler, reply.body)}
-        <div className="flex gap-5 text-sm">
+        {other && (
+          <p className="m-0 mt-1.5 truncate rounded-[3px] bg-offscript-surface px-3 py-2 text-[13px] text-offscript-muted">
+            {hidden(other) ? "Spoiler reply" : other.body}
+          </p>
+        )}
+        {hidden(reply) ? (
+          <button
+            type="button"
+            className="min-h-11 underline"
+            onClick={() => setRevealed([...revealed, `r${reply.id}`])}
+          >
+            Reveal spoiler
+          </button>
+        ) : (
+          <p
+            className={`my-1.5 whitespace-pre-wrap leading-relaxed ${nested ? "text-[15px]" : ""}`}
+          >
+            {reply.body}
+          </p>
+        )}
+        <div className="flex gap-5 text-sm text-offscript-muted">
           {reply.id > 0 && (
             <button
               type="button"
-              className="min-h-11"
+              className="min-h-11 min-w-11 text-left"
               aria-pressed={reply.liked}
               onClick={() => toggleLike(reply.id)}
             >
-              {reply.liked ? "Liked · 1" : "Like"}
+              {reply.liked ? "Liked (1)" : "Like"}
             </button>
           )}
           <button
             type="button"
-            className="min-h-11"
-            onClick={() => setTarget(reply)}
+            className="min-h-11 min-w-11 text-left hover:text-offscript-text"
+            aria-label={`Reply to @${reply.username}`}
+            onClick={() => replyTo(reply)}
           >
             Reply
           </button>
@@ -110,46 +206,30 @@ export function Replies({
 
   return (
     <div className="[overflow-wrap:anywhere]">
-      <form onSubmit={submit} className="mt-8 grid gap-3">
-        {target && (
-          <p className="text-sm">
-            Replying: “
-            {target.spoiler ? "spoiler reply" : target.body.slice(0, 60)}”{" "}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => setTarget(null)}
-            >
-              Cancel
-            </button>
-          </p>
-        )}
-        <textarea
-          name="reply"
-          rows={3}
-          aria-label="Your reply"
-          className="w-full border border-white/20 bg-transparent p-3"
-        />
-        <label className="flex gap-2">
-          <input type="checkbox" name="spoiler" /> Contains spoilers
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button
-          type="submit"
-          className="justify-self-start bg-[#D8FF3E] px-5 py-2 text-[#171717]"
-        >
-          Post reply
-        </button>
-      </form>
+      <ReplyComposer
+        boxRef={box}
+        target={
+          target && {
+            username: target.username,
+            excerpt: hidden(target) ? "spoiler reply" : target.body,
+          }
+        }
+        onCancelTarget={() => setTarget(null)}
+        onSubmit={submit}
+      />
 
-      <div className="mt-8 flex gap-5" role="group" aria-label="Sort replies">
-        {(["Latest", "Popular"] as const).map((value) => (
+      <div
+        className="mt-6 flex gap-5 max-[900px]:mt-2"
+        role="group"
+        aria-label="Sort replies"
+      >
+        {(["Most Relevant", "Newest"] as const).map((value) => (
           <button
             key={value}
             type="button"
             aria-pressed={sort === value}
             onClick={() => setSort(value)}
-            className="min-h-11 border-b-2 border-transparent aria-pressed:border-[#D8FF3E]"
+            className="min-h-11 border-b-2 border-transparent text-sm text-offscript-muted aria-pressed:border-[#D8FF3E] aria-pressed:text-offscript-text"
           >
             {value}
           </button>
@@ -158,16 +238,45 @@ export function Replies({
       {top.length === 0 && (
         <p className="py-6">No replies yet. Be the first.</p>
       )}
-      {top.map((reply) => (
-        <div key={reply.id}>
-          {row(reply)}
-          <div className="border-l border-white/15 pl-4">
-            {childrenOf(reply.id).map((child) => (
-              <div key={child.id}>{row(child)}</div>
-            ))}
+      {top.map((reply) => {
+        const children = childrenOf(reply.id);
+        const all = expanded.includes(reply.id);
+        const shown = all ? children : children.slice(-RECENT);
+        return (
+          <div key={reply.id} className="border-t border-white/15 pb-2">
+            {row(reply)}
+            {children.length > 0 && (
+              <div
+                id={`thread-${id}-${reply.id}`}
+                className="ml-1.5 border-l border-white/20 pl-4 sm:pl-5"
+              >
+                {children.length > RECENT && (
+                  <button
+                    type="button"
+                    aria-expanded={all}
+                    aria-controls={`thread-${id}-${reply.id}`}
+                    className="min-h-11 text-sm font-medium underline decoration-offscript-lime underline-offset-4"
+                    onClick={() =>
+                      setExpanded(
+                        all
+                          ? expanded.filter((item) => item !== reply.id)
+                          : [...expanded, reply.id],
+                      )
+                    }
+                  >
+                    {all
+                      ? "Show recent only"
+                      : `View all ${children.length} replies`}
+                  </button>
+                )}
+                {shown.map((child) => (
+                  <div key={child.id}>{row(child)}</div>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

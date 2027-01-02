@@ -54,7 +54,8 @@ export function CreateFab({ hasBottomNav }: { hasBottomNav: boolean }) {
       <button
         data-fab
         type="button"
-        className={`${shape} px-6 font-semibold`}
+        // Phones have the reply box docked already.
+        className={`${shape} px-6 font-semibold max-[900px]:hidden`}
         style={position}
         onClick={() => {
           const box = replyBox();
