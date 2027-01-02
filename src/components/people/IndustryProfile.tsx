@@ -44,7 +44,10 @@ function Poster({ credit }: { credit: Credit }) {
   return <Artwork title={title} />;
 }
 
-function CreditRow({ credit, role }: { credit: Credit; role: string }) {
+function CreditRow({ credit, profession }: { credit: Credit; profession: string }) {
+  const role = credit.roles[profession] ?? Object.values(credit.roles)[0];
+  // Episode and season counts describe on-screen appearances, so only show them for acting.
+  const acting = role === credit.roles.Actor;
   const href = hrefOf(credit.name);
   return (
     <li className="grid grid-cols-[48px_minmax(0,1fr)] gap-3 border-t border-[#333] py-4 md:grid-cols-[48px_minmax(0,1fr)_auto]">
@@ -53,8 +56,9 @@ function CreditRow({ credit, role }: { credit: Credit; role: string }) {
         {href ? <Link className="font-semibold underline-offset-4 hover:underline" href={href}>{credit.name}</Link> : <b>{credit.name}</b>}
         <span className="meta block">{role}</span>
         <span className="mono block">
-          {credit.year}{credit.end ? `–${credit.end}` : credit.ongoing ? "–present" : ""}
-          {credit.seasons ? ` · ${credit.seasons} ${credit.seasons === 1 ? "season" : "seasons"}` : ""}
+          {credit.year}{credit.end && credit.end !== credit.year ? `–${credit.end}` : credit.ongoing ? "–present" : ""}
+          {acting && credit.seasons ? ` · ${credit.seasons} ${credit.seasons === 1 ? "season" : "seasons"}` : ""}
+          {acting && credit.episodes ? ` · ${credit.episodes} ${credit.episodes === 1 ? "episode" : "episodes"}` : ""}
         </span>
       </div>
       <span className="mono col-start-2 md:col-start-3">
@@ -88,9 +92,9 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
     setFilter(next);
     setQuery("");
     setLimit(PAGE);
-    if (next) filmography.current?.scrollIntoView({ behavior: "auto" });
+    // Scroll after the list has re-rendered, so the target position is final.
+    requestAnimationFrame(() => filmography.current?.scrollIntoView({ behavior: "auto" }));
   };
-  const roleOf = (credit: Credit) => credit.roles[profession] ?? Object.values(credit.roles)[0];
   const recent = data.credits.filter((credit) => credit.year >= 2024).slice(0, 4);
   const slugs = data.credits.map((credit) => slugify(credit.name));
   const conversations = allConversations.filter((item) => slugs.includes(item.titleSlug)).slice(0, 4);
@@ -127,7 +131,7 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
 
       {data.knownFor.length > 0 && (
         <Section title="Known for">
-          <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-5">
+          <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-4">
             {data.knownFor.map((credit) => (
               <li className="min-w-0" key={credit.name}>
                 <Poster credit={credit} />
@@ -148,14 +152,6 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
               <a className="meta underline" href={item.url} rel="noreferrer" target="_blank">Source: {item.source}</a>
             </p>
           ))}
-        </Section>
-      )}
-
-      {recent.length > 0 && (
-        <Section title="Recent work">
-          <ul className="m-0 list-none p-0">
-            {recent.map((credit) => <CreditRow credit={credit} role={roleOf(credit)} key={credit.name} />)}
-          </ul>
         </Section>
       )}
 
@@ -191,8 +187,9 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
               )}
             </p>
             <ul className="m-0 list-none p-0">
-              {matches.slice(0, limit).map((credit) => <CreditRow credit={credit} role={roleOf(credit)} key={credit.name} />)}
+              {matches.slice(0, limit).map((credit) => <CreditRow credit={credit} profession={profession} key={credit.name} />)}
             </ul>
+            {matches.some((credit) => credit.episodes) && <p className="mono">TV episode counts from TMDB.</p>}
             {matches.length > limit && (
               <button className={chip} onClick={() => setLimit(limit + PAGE)} type="button">Show more credits</button>
             )}
@@ -229,6 +226,14 @@ export function IndustryProfile({ person }: { person: IndustryPerson }) {
               </button>
             ))}
           </div>
+        </Section>
+      )}
+
+      {recent.length > 0 && (
+        <Section title="Recent work">
+          <ul className="m-0 list-none p-0">
+            {recent.map((credit) => <CreditRow credit={credit} profession={data.primary} key={credit.name} />)}
+          </ul>
         </Section>
       )}
 

@@ -1,0 +1,51 @@
+{
+  "benedict-cumberbatch": {
+    "Sherlock": {
+      "character": "Sherlock Holmes",
+      "episodes": 15
+    },
+    "Patrick Melrose": {
+      "character": "Patrick Melrose",
+      "episodes": 5,
+      "seasons": 1
+    },
+    "Eric": {
+      "character": "Vincent",
+      "episodes": 6,
+      "seasons": 1,
+      "firstYear": 2024,
+      "lastYear": 2024,
+      "ongoing": false
+    }
+  },
+  "martin-freeman": {
+    "Sherlock": {
+      "character": "John Watson",
+      "episodes": 13
+    }
+  },
+  "mark-gatiss": {
+    "Sherlock": {
+      "character": "Mycroft Holmes",
+      "episodes": 12
+    }
+  },
+  "andrew-scott": {
+    "Sherlock": {
+      "character": "Jim Moriarty",
+      "episodes": 10
+    }
+  },
+  "una-stubbs": {
+    "Sherlock": {
+      "character": "Mrs. Hudson",
+      "episodes": 14
+    }
+  },
+  "rupert-graves": {
+    "Sherlock": {
+      "character": "DI Greg Lestrade",
+      "episodes": 14
+    }
+  }
+}
