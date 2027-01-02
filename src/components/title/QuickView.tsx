@@ -3,22 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Artwork } from "@/components/media/Artwork";
-import { TitleActions } from "@/components/title/TitleActions";
+import { usePrototypeState } from "@/components/providers/PrototypeStateProvider";
 import { routes } from "@/lib/constants/routes";
 import { socialConversations } from "@/lib/data/community";
-import { getFilmCast } from "@/lib/data/film-cast";
+import { getFilmCast, type CastCredit } from "@/lib/data/film-cast";
 import { titleGenres } from "@/lib/data/genres";
 import { titles } from "@/lib/data/titles";
 import { formatDiscussionAge } from "@/lib/data/series-discussions";
 import { getSeriesByTitle } from "@/lib/utils/series";
 import { slugify } from "@/lib/utils/slug";
 import { DisplayText } from "@/components/shared/DisplayText";
-import { InitialAvatar } from "@/components/shared/InitialAvatar";
 import { useQuickView } from "@/hooks/useQuickView";
 import { getTitleBySlug } from "@/lib/utils/title-lookup";
 
 export function QuickView() {
   const { slug, closeQuickView } = useQuickView();
+  const { titles: marks, toggleTitleAction } = usePrototypeState();
   const [visible, setVisible] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
 
@@ -73,7 +73,7 @@ export function QuickView() {
     selectedTitle.kind === "Series"
       ? getSeriesByTitle(selectedTitle)
       : undefined;
-  const cast =
+  const cast: CastCredit[] =
     selectedTitle.kind === "Film"
       ? getFilmCast(selectedTitle)
       : (series?.cast ?? []);
@@ -98,6 +98,8 @@ export function QuickView() {
   const discussions = socialConversations
     .filter((item) => item.titleSlug === slug)
     .slice(0, 2);
+  const listed = marks.watchlist.has(slug);
+  const watched = marks.watched.has(slug);
 
   return (
     <div
@@ -110,7 +112,7 @@ export function QuickView() {
       onMouseDown={closeView}
     >
       <aside
-        className={`fixed inset-y-0 right-0 z-[101] flex w-[min(520px,100vw)] flex-col overflow-hidden bg-offscript-surface max-md:inset-x-3 max-md:bottom-0 max-md:top-auto max-md:h-auto max-md:max-h-[min(72dvh,720px)] max-md:w-auto max-md:rounded-t-[10px] ${
+        className={`fixed inset-y-0 right-0 z-[101] flex w-[min(520px,100vw)] flex-col overflow-hidden bg-offscript-surface max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:h-[94dvh] max-md:w-auto max-md:rounded-t-[10px] ${
           visible
             ? "visible translate-x-0 max-md:translate-y-0 [transition:transform_.4s_cubic-bezier(0.2,0.7,0.2,1)]"
             : "invisible translate-x-full max-md:translate-x-0 max-md:translate-y-full [transition:transform_.4s_cubic-bezier(0.2,0.7,0.2,1),visibility_0s_.4s]"
@@ -179,25 +181,67 @@ export function QuickView() {
                 </p>
               </div>
             </div>
-            <TitleActions title={selectedTitle} />
+            <div className="grid gap-2">
+              <button
+                type="button"
+                aria-pressed={listed}
+                onClick={() => toggleTitleAction(slug, "watchlist")}
+                className={`min-h-12 rounded-[3px] border border-offscript-lime px-4 text-sm font-semibold ${listed ? "text-offscript-lime" : "bg-offscript-lime text-[#171717]"}`}
+              >
+                {listed ? "✓ On watchlist" : "Add to Watchlist"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={watched}
+                onClick={() => toggleTitleAction(slug, "watched")}
+                className={`min-h-11 rounded-[3px] border px-4 text-sm font-semibold ${watched ? "border-offscript-text" : "border-[#555] hover:border-offscript-text"}`}
+              >
+                {watched ? "✓ Watched" : "Mark as Watched"}
+              </button>
+              <div className="flex justify-center gap-2" role="group" aria-label="Your reaction">
+                {(["liked", "disliked"] as const).map((action) => {
+                  const on = marks[action].has(slug);
+                  return (
+                    <button
+                      key={action}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleTitleAction(slug, action)}
+                      className={`min-h-11 min-w-20 border-b-2 px-3 text-sm ${on ? "border-offscript-lime text-offscript-text" : "border-transparent text-offscript-muted hover:text-offscript-text"}`}
+                    >
+                      {action === "liked" ? (on ? "Liked" : "Like") : on ? "Disliked" : "Dislike"}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <p className="mb-2 leading-[1.55]">{selectedTitle.synopsis}</p>
             <div>
-              <p className="mono mb-2.5">Featured cast</p>
+              <p className="meta mb-2.5">Featured cast</p>
               <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
-                {cast.slice(0, 5).map((credit, index) => (
+                {cast.slice(0, 4).map((credit) => (
                   <Link
                     onClick={closeView}
                     href={`/people/${slugify(credit.name)}`}
                     className="grid min-w-0 grid-cols-[40px_minmax(0,1fr)] items-center gap-x-2.5"
                     key={credit.name}
                   >
-                    <InitialAvatar
-                      hue={(titleIndex * 40 + index * 55) % 360}
-                      initials={credit.name
-                        .split(" ")
-                        .map((part) => part[0])
-                        .join("")}
-                    />
+                    <span
+                      aria-hidden="true"
+                      className="relative grid size-10 place-items-center overflow-hidden rounded-full bg-[#3a3a3a] text-xs font-semibold text-offscript-muted"
+                    >
+                      {credit.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}
+                      {credit.portrait && (
+                        // A portrait that fails to load leaves the initials showing.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          alt=""
+                          className="absolute inset-0 size-full object-cover"
+                          src={credit.portrait}
+                          onError={(event) => event.currentTarget.remove()}
+                        />
+                      )}
+                    </span>
                     <div>
                       <b className="block break-words text-sm font-semibold leading-[1.5]">
                         {credit.name}
@@ -211,7 +255,7 @@ export function QuickView() {
               </div>
             </div>
             <div>
-              <p className="mono my-2.5">Community</p>
+              <p className="meta my-2.5">Community verdict</p>
               {reaction ? (
                 <>
                   <p className="my-1.5">
@@ -235,30 +279,35 @@ export function QuickView() {
               )}
             </div>
             <div>
-              <p className="mono my-2.5 mt-5">Conversations</p>
+              <p className="meta my-2.5">Conversations</p>
               {discussions.length ? (
                 discussions.map((discussion) => (
                   <Link
-                    className="w-full py-2.5 text-left block"
+                    className="block border-t border-[#3a3a3a] py-3 no-underline hover:text-offscript-lime"
                     key={discussion.id}
                     onClick={closeView}
                     href={`/conversations/${discussion.id}`}
                   >
-                    <q className="text-[clamp(20px,2.6vw,32px)] text-lg font-semibold leading-[1.15] tracking-[-.02em] [quotes:none]">
-                      {discussion.headline}
-                    </q>
-                    <span className="mono block">
+                    <span className="line-clamp-2 text-[15px] font-semibold leading-snug">
+                      {discussion.spoiler ? "Spoiler discussion" : discussion.headline}
+                    </span>
+                    <span className="meta mt-1 block">
                       @{discussion.username} · {discussion.replies} replies ·{" "}
                       {formatDiscussionAge(discussion.minutesAgo)}
                     </span>
                   </Link>
                 ))
               ) : (
-                <p className="mono">
-                  Nobody’s talking about this one yet. Start it.
-                </p>
+                <p className="meta">Nobody’s talking about this one yet.</p>
               )}
             </div>
+            <Link
+              className="justify-self-start border-b border-offscript-lime py-2 text-sm font-semibold no-underline"
+              href={fullPageHref}
+              onClick={closeView}
+            >
+              See the full title page
+            </Link>
           </div>
         </div>
       </aside>

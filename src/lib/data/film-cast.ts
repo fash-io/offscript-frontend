@@ -4,6 +4,8 @@ import { slugify } from "@/lib/utils/slug";
 export type CastCredit = {
   name: string;
   character: string;
+  /** A real portrait, when one is available. */
+  portrait?: string;
 };
 
 const castRows: Record<string, string> = {
